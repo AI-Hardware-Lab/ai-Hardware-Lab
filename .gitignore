@@ -1,0 +1,34 @@
+# 本地构建与测试
+/preview.html
+/PulseLab 电路仿真器.html
+/archive-*/
+node_modules/
+coverage/
+test-results/
+playwright-report/
+*.log
+*.zip
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 凭据、学习备份与个人导出
+.env*
+.local/
+*.pem
+*.key
+*.pfx
+*.csv
+*.json
+!package.json
+!package-lock.json
+!polaris/example.json
+!sirius/content/[0-9]*.json
+!sirius/tests/fixtures/*.json
+*备份*
+*学习记录*
+*学习进度*
+*笔记*.txt

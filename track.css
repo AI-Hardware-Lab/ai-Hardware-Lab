@@ -1,0 +1,18 @@
+.trackedBoard{width:100%;overflow-x:auto;min-width:0;position:relative;scrollbar-width:thin;overscroll-behavior-x:contain}
+#figure .trackedBoard svg{max-width:930px;max-height:480px;margin:auto}
+#advancedView{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 18px 10px}
+#advancedView[hidden]{display:none}
+#advancedView button{font-size:13px;min-height:32px;padding:5px 9px}
+#advancedView [data-overlay]{margin-left:auto;color:var(--green)}
+.watchList{display:grid;gap:7px;font-size:13px}
+.watchList div{border-left:3px solid #2859b7;padding:5px 10px;background:white}
+.watchList b{font:600 13px var(--mono);color:#2859b7}
+.watchList div:last-child{border-color:#007968}
+.watchList div:last-child b{color:#007968}
+.watchList small{display:block}
+#menu [data-id]{font-size:14px}
+#menu button span{min-width:22px}
+#shortcuts button{padding-inline:3px}
+#advancedView:not([hidden])+#figure{min-width:0;overflow:hidden}
+@media(max-width:540px){#advancedView{padding-inline:12px}#advancedView [data-overlay]{margin-left:0}.watchList{grid-template-columns:1fr 1fr}.watchList>small{grid-column:1/-1}}
+@media print{#advancedView{display:none!important}.trackedBoard svg{min-width:0!important}}

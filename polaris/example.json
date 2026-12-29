@@ -1,0 +1,15 @@
+{
+  "api": 1, "lesson": 40, "id": "demo40",
+  "title": "接入示例 · 上拉与测点",
+  "intro": "固定总线总电容，从接收端观察一次释放。不含真实仪器数据。",
+  "prediction": {"prompt":"再并一只同值上拉，其他条件不变，哪项符合预期？","choices":["上升更慢，低态电流变小","上升更快，低态电流变大","两者都不变"],"correct":1,"feedback":"先求并联等效电阻，再分别代入充电和灌电流公式。"},
+  "probe": {"prompt":"在哪里观察接收器实际看到的 SDA 电压？","choices":["接收端 SDA 对本地 GND","发送端 VDD 对地","接收端 SCL 对地"],"correct":0,"feedback":"确认探头尖端的信号和地夹的参考点都属于接收端。"},
+  "definition": {"prompt":"用哪个时间检查上升时间限值？","choices":["释放至 70%","同次释放的 30% 至 70%","两个不同周期的交点差"],"correct":1,"feedback":"先确认两个阈值，再沿同一条曲线读时间差。"},
+  "evidence": {"prompt":"仅有 SDA 上升时间和低态电流，能否定位无应答？","choices":["可以断定地址错误","可以断定上拉错误","还要看 SCL、地址帧、ACK 和配置"],"correct":2,"feedback":"两项电气约束不能替代帧解码。"},
+  "hints":["总电容只计一次。","相同电阻并联，等效值为每只阻值除以数量。"],
+  "solution":"慢沿用较大电阻计算，灌电流用较小电阻计算，两项限值要分别核对。",
+  "cases":[
+    {"id":"B","label":"模块对照","retest":false,"rK":4.7,"count":2,"cPf":150,"tolPct":0,"limitNs":300,"vddV":3.3,"volV":0.4,"maxMa":3},
+    {"id":"F","label":"换负载","retest":true,"rK":3.3,"count":2,"cPf":220,"tolPct":5,"limitNs":300,"vddV":3.3,"volV":0.4,"maxMa":3}
+  ]
+}

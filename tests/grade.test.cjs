@@ -1,0 +1,53 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+for(const m of ['devices','device-art','macros','model','engine','boards'])require('../sim/'+m);
+for(const m of ['kits','measure','grade'])require('../'+m);
+require('./load-track.cjs');
+const {make,wire}=CircuitDoc;
+const {get,draft}=LabKits;
+const {grade,getTarget,graph}=LabGrade;
+const rename=(doc,id,b)=>{
+ doc.parts.find(p=>p.id===id).id=b;
+ for(const w of doc.wires)for(const k of ['from','to'])if(w[k].startsWith(id+':'))w[k]=b+w[k].slice(id.length);
+ for(const ch of doc.channels)if(ch.id===id)ch.id=b;
+};
+for(let j=1;j<=LabKits.list.length;j++)test('任务 '+j+' · 参数、拓扑与实测自动批改',()=>{
+ const kit=get(j),doc=kit.doc,target=getTarget(kit);
+ assert.equal(kit.options.length,3);
+ assert.ok(Number.isFinite(target.value));
+ assert.ok(Math.abs(target.value)>1e-12);
+ let pass=grade(kit,doc);assert.equal(pass.level,3,pass.msg);
+ const init=draft(kit,'build'),gap=grade(kit,init);
+ assert.equal(gap.level,0,gap.msg);
+ init.wires.push(doc.wires.find(w=>w.from===kit.detach||w.to===kit.detach));
+ const need=grade(kit,init);
+ assert.equal(need.level,1,need.msg);
+ const wrongVal=LabMeter.read(init,kit.probe);
+ assert.ok(Math.abs(wrongVal.value-target.value)>.001*Math.abs(target.value),'调参读数太接近');
+ const fault=draft(kit,'fault'),mal=grade(kit,fault);
+ assert.equal(mal.level,1,mal.msg);
+ const wrong=LabMeter.read(fault,kit.probe);
+ assert.ok(Math.abs(wrong.value-target.value)>.001*Math.abs(target.value),'故障读数太接近');
+ const alt=structuredClone(doc);
+ let index=0;
+ for(const p of alt.parts)rename(alt,p.id,'TMP'+(++index));
+ alt.parts.reverse();alt.wires.reverse();
+ pass=grade(kit,alt);assert.equal(pass.level,3,pass.msg);
+ for(const m of ['fault','build','reference','empty'])assert.deepEqual(CircuitDoc.validate(draft(kit,m)),draft(kit,m));
+});
+test('仪表与额外连接点，错线、断路、旁路与开关状态',()=>{
+ const kit=get(1),doc=draft(kit,'reference'),R1=doc.parts.find(p=>p.id==='R1');
+ const first=doc.wires.find(w=>w.from==='R1:0'||w.to==='R1:0');
+ const field=first.from==='R1:0'?'from':'to';
+ doc.parts.push(make('ammeter','AM1',0,0),make('voltmeter','VM1',0,0),make('junction','J9',0,0));
+ first[field]='AM1:0';doc.wires.push(wire('AM1:1','J9:0'),wire('J9:0','R1:0'),wire('VM1:0','R2:0'),wire('VM1:1','GND1:0'));
+ assert.equal(grade(kit,doc).level,3);
+ doc.wires.push(wire('R2:1','R2:0'));assert.equal(grade(kit,doc).level,0);
+ doc.wires.pop();R1.value*=2;assert.equal(grade(kit,doc).level,1);
+});
+test('方向反转的被动元件与多余电源',()=>{
+ const kit=get(2),doc=draft(kit,'reference');
+ for(const w of doc.wires)for(const k of ['from','to'])if(w[k].startsWith('R3:'))w[k]='R3:'+(w[k].endsWith('0')?'1':'0');
+ assert.equal(grade(kit,doc).level,3);
+ doc.parts.push(make('dc','V3',20,30));assert.equal(grade(kit,doc).level,0);
+});

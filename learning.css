@@ -1,0 +1,138 @@
+/* Course and study-centre controls share the same typography and 8px radius scale. */
+#studyLog{color:#006650;background:#e0f5ed;border-color:#a9d9cd;font-weight:600}
+#studyLog.warn,#learnFoot.warn{background:#fff0dc;color:#8f440d}
+#mission{margin-top:13px}
+.modeRail button{padding-inline:11px}
+#learnCenter{padding:0;width:min(960px,96vw);max-width:96vw;height:min(850px,92dvh);max-height:94dvh;border:0;border-radius:18px;background:#f5f8f7;box-shadow:0 20px 95px #04272433;color:var(--ink)}
+#learnCenter::backdrop{background:#091f28a6}
+#learnCenter[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+body:has(#learnCenter[open]){overflow:hidden}
+#learnCenter :is(input,select,textarea){color:var(--ink);max-width:100%;min-width:0}
+#learnCenter :is(button,input,select){font-size:14px}
+#learnCenter :is(button,select){min-height:35px;padding:6px 11px;line-height:1.55}
+#learnCenter h3{margin:0;font-size:16px;line-height:1.6}
+#learnCenter p{font-size:14px;line-height:1.8}
+#learnCenter :is(h3,p)+p{margin-top:5px}
+#learnCenter small,#learnCenter .lcFine{font-size:13px;color:var(--sub)}
+#learnCenter .lcFine{line-height:1.7}
+.lcTop,#learnFoot,.lcRow,.lcListRow,.lcHero{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lcTop{background:white;padding:18px 26px 9px;flex-wrap:nowrap}
+.lcTop h2{font-size:22px;outline:0}
+#learnCenter .lcTop small{color:var(--green)}
+#learnExit{white-space:nowrap}
+#learnNav{background:white;display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 22px 9px}
+#learnNav button{border-color:transparent;color:var(--sub);background:transparent;box-shadow:none;font-weight:600;padding:6px 12px}
+#learnNav button:is([aria-pressed=true],:hover){background:#e3f3ef;color:#006454}
+#learnBody{padding:20px 26px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere}
+#learnBody>*+*{margin-top:15px}
+#learnFoot{font-size:12px;color:var(--sub);background:white;border-top:1px solid var(--line);padding:9px 26px;flex-wrap:nowrap}
+#learnFoot button{border:none;background:none;color:var(--green);padding:3px;min-height:28px;font-size:13px;white-space:nowrap}
+.lcBar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.lcBar button,#mission .lcBar button{padding:6px 11px;min-height:35px;font-size:13px}
+.lcLevels,.lcStats,.lcColumns,.lcFeatures,.lcTasks,.lcTiles,.lcFields,.lcSkills,.lcChain{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.lcLevels,.lcStats{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.lcLevels{margin-top:12px}
+.lcLevels button,#learnCenter .lcLevels button{display:grid;text-align:left;padding:9px 12px;gap:2px;font-size:14px}
+.lcLevels b{font:600 13px/1.6 var(--mono);color:var(--green)}
+.lcBox,.lcFeatures article,.lcStats div,#lcDrill,#lcPaper{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;min-width:0}
+.lcColumns,.lcTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lcFeatures article:first-child{background:#e1f5ef;border-color:#c7e7e1}
+.lcFeatures article h3{margin:3px 0 5px!important}
+.lcFeatures article small{font:600 14px var(--mono);color:var(--green)!important}
+.lcHero{background:#073f3b;color:#e2f9f3;padding:20px 21px;border-radius:13px}
+#learnCenter .lcHero small,.lcHero h3 span{color:#a7dfcf;font-size:13px;font-weight:400}
+#learnCenter .lcHero h3{font-size:22px;color:white}
+.lcHero progress{display:block;accent-color:#59d9b2;height:7px;width:100%;margin:8px 0 0}
+.lcHero>div{flex:1 1 auto}
+.lcHero>div:last-child{text-align:right}
+.lcHero button{border-color:#32786c;color:white;background:#155650;margin:3px}
+.lcHero button:first-child{background:#84e9ca;border-color:#84e9ca;color:#073b37;font-weight:600}
+.lcStats div{padding:10px 12px}
+.lcStats b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.lcRadar,.lcTrend{width:100%;max-height:220px;display:block;margin:12px auto}
+.lcRadar{max-width:292px}
+.lcTrend{max-width:680px}
+.lcSkills{text-align:center;font-size:14px;gap:6px}
+.lcSkills span{background:#f7faf9;border-radius:8px;padding:6px 3px}
+.lcSkills small,.lcSkills b{font-variant-numeric:tabular-nums}
+.lcSkills small{display:block}
+.lcSkills+p{margin-top:12px}
+.lcMonth{display:grid;gap:5px;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin:10px 0}
+.lcMonth small{align-self:center}
+#learnCenter .lcMonth .day{font:13px var(--mono);background:#f4f7f6;border:1px solid transparent;padding:3px;min-height:35px}
+#learnCenter .lcMonth .d1{background:#dcefe9}
+#learnCenter .lcMonth .d2{background:#9dd7c7}
+#learnCenter .lcMonth .d3{background:#007869;color:#fff}
+#learnCenter .lcMonth .day:is([aria-pressed=true],:hover){border-color:#007367;outline:2px solid #007367;outline-offset:1px}
+.lcDay{margin-top:12px;padding:12px;background:#f4f9f7;border-radius:10px;font-size:14px}
+.lcDay .lcBar{margin-top:5px}
+.lcListRow{padding:12px 0;border-top:1px solid #e3ece9;margin-top:10px}
+.lcListRow:last-child{padding-bottom:0}
+.lcListRow p,#learnCenter .lcTiles article p{color:var(--sub)}
+.lcTasks button{display:grid;gap:4px;text-align:left}
+.lcTiles article{display:flex;flex-direction:column}
+.lcTiles article p{flex:1}
+.lcTiles article h3{margin-top:4px!important}
+.lcDots,.lcIndex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lcIndex{grid-template-columns:repeat(12,minmax(0,1fr))}
+#learnCenter button.ok,#mission button.ok,.lcFeedback.ok{background:#e5f7f0;border-color:#c0e3d9;color:#075b4e}
+#learnCenter button.retry,.lcFeedback.retry{background:#fff2e4;color:#995006;border-color:#f2d7b8}
+#learnCenter button.chosen{background:#e9f1ff;border-color:#bad7fc;color:#255796}
+#learnCenter :is(.lcDots,.lcIndex) button[aria-pressed=true]{background:#114f4a;color:#fff;border-color:#114f4a;box-shadow:none}
+.lcCase,.lcFeedback{padding:14px 17px;line-height:1.8;background:#e7f4f0;border-radius:12px;border:1px solid #cce6dd}
+.lcFeedback{margin:12px 0 0;font-size:15px}
+.lcFeedback p+small{margin-top:7px;display:block}
+.lcOptions{display:grid;gap:8px;margin:14px 0}
+.lcOptions label{display:flex;align-items:center;gap:9px;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.lcOptions label:has(input:checked){background:#ecf8f5;border-color:var(--green)}
+.lcNumber{display:flex;gap:10px;align-items:center;margin:14px 0 5px;flex-wrap:wrap}
+.lcNumber input{font:16px var(--mono)!important;width:220px;min-height:40px;border:1px solid #adc7c1;border-radius:8px;padding:8px 10px}
+.lcNumber span{font-size:14px;color:var(--sub)}
+#lcErr{font-size:13px;color:#984400;margin-top:8px}
+.lcChain{grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.lcChain div{position:relative;border:1px solid #bddcd3;border-radius:10px;background:#e0f3ed;color:#075d52;padding:9px 13px;display:grid}
+.lcChain div+div::before{content:'→';position:absolute;transform:translateY(-50%);top:50%;left:-17px}
+.lcFields{margin:12px 0 17px}
+.lcFields label{font-size:13px;color:var(--sub)}
+.lcFields select{display:block;width:100%;margin-top:3px}
+.lcMeter{padding:10px 0 6px;border-top:1px solid #d9e5e2}
+.lcMeter summary{font-size:14px;font-weight:500;color:#305a58;list-style-position:inside}
+.lcMeter summary small{float:right}
+.lcMeter.retry summary b{color:#a14e05}
+.lcMeter.ok summary b{color:#007668}
+.lcMeter p{color:var(--sub);padding:8px 0}
+#projectMemo{width:100%;min-height:105px;padding:11px;margin-top:12px;font-size:14px;resize:vertical}
+#pMessage{color:var(--green);margin-top:8px}
+@media(max-width:1150px){.modeRail button{font-size:13px;padding-inline:8px}.modeRail{gap:3px}.top{flex-wrap:wrap}.lcStats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.lcLevels{grid-template-columns:repeat(3,minmax(0,1fr))}.lcColumns{grid-template-columns:1fr}.lcMonth{gap:4px}.lcFeatures,.lcTasks{grid-template-columns:1fr}#learnNav button{font-size:13px;padding:6px 9px}}
+@media(max-width:740px){
+ #learnCenter{width:100vw;height:100dvh;border-radius:0;max-width:100vw;max-height:100dvh}
+ .lcTop{padding:12px 14px 8px}.lcTop h2{font-size:18px}#learnNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:0 10px 8px}
+ #learnNav button{padding:5px 2px;font-size:13px;min-height:31px}#learnNav button:last-child{grid-column:auto}
+ #learnBody{padding:13px 12px}#learnFoot{padding:7px 12px;font-size:11px}
+ .lcTiles{grid-template-columns:1fr}.lcIndex{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .lcHero{padding:15px}.lcHero>div:last-child{text-align:left}.lcHero button,#learnCenter .lcBar button{font-size:13px}
+ .lcStats{gap:5px}.lcStats div{padding:8px}.lcStats b{font-size:14px}
+ .lcChain{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.lcChain div+div::before{content:none}
+ .lcMeter summary small{float:none;display:block}
+ .lcFields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .lcLevels,.lcDots{gap:4px}.lcLevels button,#learnCenter .lcLevels button,#learnCenter .lcDots button{font-size:13px;padding:8px 5px}
+ .lcBox,.lcFeatures article,#lcDrill,#lcPaper{padding:13px}
+ .lcNumber input{width:150px}.lcCase{padding:12px 13px}
+}
+@media(max-width:460px){.top .row #lookup,.top .row #outline{grid-column:span 2}.top .row button{font-size:12px;padding-inline:4px}.modeRail #openFree{grid-column:1/-1}}
+@media(max-width:370px){#learnNav button{font-size:12px}.lcNumber input{width:130px}.lcSkills{font-size:12px}.lcBox{padding:10px}.lcLevels button,#learnCenter .lcLevels button{font-size:12px}.lcLevels b{font-size:12px}}
+@media(max-height:500px){.lcTop{padding-block:6px}.lcTop small,#learnFoot{display:none}#learnNav{padding-block:0 4px}#learnCenter[open]{height:100dvh;max-height:100dvh}}
+@media print{#mission,#learnCenter,#studyLog{display:none!important}}
+#fromMistakes{display:grid;text-align:left;gap:2px;margin-top:13px;width:100%;background:#ebf8f3;border-color:#c7e9de}#fromMistakes small{color:var(--green);font-weight:600}
+
+.clTiles,.clRoutes,.clBoard,.clTable{margin:12px 0 18px}
+.clTiles button{padding:12px!important}
+.clRoutes{display:grid;gap:7px}.clRoutes button{text-align:left}
+.clBoard{display:block;width:100%;height:auto;max-height:254px}
+.clTable{width:100%;font-size:14px;border-collapse:collapse;border-spacing:0}
+.clTable :is(th,td){padding:9px 7px;text-align:left;border-bottom:1px solid var(--line)}
+.clTable th{background:#eaf4f1;font-weight:600}
+.clTable tr.high{background:#dcf4ed}
+.clBottom{margin-top:20px}#clError{color:#864100}
+@media(max-width:620px){.clTable{font-size:12px}.clTable :is(th,td){padding:7px 3px}.clBoard{margin-block:8px}.clTiles{gap:6px}.clTiles button{padding:8px!important}}

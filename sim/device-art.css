@@ -1,0 +1,24 @@
+.dev-hint{font-size:12.5px;line-height:1.62;color:#a4b5c7;margin:10px 0 6px;overflow-wrap:anywhere}
+.dev-mode{display:flex;align-items:center;justify-content:space-between;margin:12px 0;gap:6px;color:#b4c6d8}
+.dev-mode select{border:1px solid #374655;background:#212c38;border-radius:6px;padding:8px;color:#dbeef5}
+.dev-pins{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.dev-pins span{font:12px var(--mono);padding:4px 6px;border:1px solid #2b4947;border-radius:5px;color:#72d5bd}
+.tiles .tile[data-tile]{white-space:normal;overflow-wrap:anywhere;line-height:1.26;padding:4px 2px;height:auto;min-height:64px;font-size:13px}
+.tiles .tile svg{flex-shrink:0}
+#extRead .readout{gap:6px}
+#extRead .readout span:last-child{font-size:14px;color:#80e6cb}
+#extRead:empty{display:none}
+.inClass header {background:#171e25}
+.inClass .terminal.guidePoint .hit{stroke:#ffb451;stroke-width:2.5;fill:#ffb45133;animation:labFocus 1.1s ease-in-out infinite alternate}
+.inClass .terminal.guidePoint .core{fill:#ffbc63;stroke:#271c0d}
+@keyframes labFocus{to{stroke-width:6;fill:#ffb45155}}
+@media(prefers-reduced-motion:reduce){.inClass .terminal.guidePoint .hit{animation:none}}
+@media(min-width:1000px){.inClass{--head:54px}}
+@media(max-height:390px){
+ .inClass{--head:42px}
+ .inClass #editor.small #scope{height:38px}
+ .inClass .brand svg{width:28px;height:28px}
+ .inClass header button{max-height:33px}
+ .inClass #tools .icon,.inClass #zoomBar .icon,.inClass #viewBar .icon{width:29px;height:27px}
+ .inClass #openLib,.inClass #openInfo{height:33px}
+}

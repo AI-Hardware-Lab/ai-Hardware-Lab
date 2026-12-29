@@ -1,0 +1,101 @@
+  <div class="modeRail" aria-label="本课学习方式">
+    <button id="learnHere" class="rail-current"><span data-symbol="book"></span>讲解实验</button>
+    <button id="openBuild" data-enter="build"><span data-symbol="tool"></span>实搭挑战<i id="buildStar"></i></button>
+    <button id="openFault" data-enter="fault"><span data-symbol="probe"></span>故障排查<i id="faultStar"></i></button>
+    <button id="openDesign" data-enter="design"><span data-symbol="lamp"></span>自主设计<i id="designStar"></i></button>
+    <button id="openPractice">课后练习</button>
+    <button id="engineeringHere">工程卡</button>
+    <button id="variantHere">变式训练</button>
+    <button id="plusOpen" data-lab="motion" title="原理动画、拆换元件、独立考核与工程项目"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="10" cy="10" r="8.3" stroke-width="1.65"/><path d="M8 5.8v8.4l6-4.2z" fill="currentColor" stroke="none"/></svg>进阶实验</button>
+    <button id="openFree" data-enter="free"><span data-symbol="plus"></span>自由搭建</button>
+  </div>
+  <div class="toolRow" id="courseStrip">
+    <div><b id="boardTag">本课电路</b><span id="boardGoal"></span></div>
+    <div class="toolLinks"><button id="plusFirst" data-lab="path" data-course="1" data-step="start" hidden>分压六步</button><button id="openGuide" title="按当前课程的参考电路提问">元件助手</button><button id="deepStart" data-lab="deep">深入本课</button><button id="plusShortcut" data-lab="swap">拆换元件</button><button id="previewCircuit" data-enter="reference">打开完整电路 <span aria-hidden="true">↗</span></button><button id="syncCircuit" data-enter="mirror" hidden>带入讲解参数</button></div>
+  </div>
+<!-- PANELS -->
+<div id="studio" hidden aria-label="PulseLab 电路工作台">
+ <div id="deskTop">
+   <button id="backHome" title="回到本课"><span data-symbol="back"></span><span>课程</span></button>
+   <select id="deskJump" aria-label="工作台切换课程"></select>
+   <div id="modes" aria-label="切换电路">
+     <button data-work="reference">完整电路</button>
+     <button data-work="build">实搭挑战</button>
+     <button data-work="fault">故障排查</button>
+     <button data-work="design">自主设计</button>
+     <button data-work="free">自由搭建</button>
+   </div>
+   <button id="cancelFault" hidden>撤销故障</button>
+   <button id="toolsBtn" title="表笔、四通道示波器、逻辑分析、参数扫描和故障"><span data-symbol="probe"></span>仪器</button>
+   <button id="deskQuiz" title="转到本课四道练习"><span data-symbol="book"></span>去做题</button>
+ </div>
+ <div id="deskAction">
+   <button id="openBrief" aria-expanded="false" aria-controls="brief"><span data-symbol="list"></span><span id="briefName">任务卡</span></button>
+   <button id="deskMessage" title="打开任务卡"></button>
+   <div class="deskTools">
+     <button id="deskPredict">先预测</button>
+     <button id="deskHint" title="高亮缺少的连接或待检查端点"><span data-symbol="lamp"></span><span>接线提示</span></button>
+     <button id="benchMeasure">复测</button>
+     <button id="benchGrade" class="mint">检查实搭</button>
+   </div>
+ </div>
+ <div id="meterRail" hidden></div>
+ <div id="deskBody">
+   <div id="loadingBoard" role="status">装载本地仿真器…</div>
+   <iframe title="可编辑电路及双通道示波器" id="workbench" allow="clipboard-write"></iframe>
+   <section id="brief" hidden aria-label="实搭任务与结果">
+     <div id="briefTop"><div><small id="briefTag"></small><h2 id="briefTitle"></h2></div><button id="closeBrief" title="收起任务卡" aria-label="收起任务卡" data-symbol="close"></button></div>
+     <div id="briefScroll">
+       <p id="job"></p>
+       <div id="designSpec" hidden></div>
+       <div id="faultExam" hidden>
+         <div id="faultBefore"></div>
+         <button id="snapshotFault">记录初始故障读数</button>
+         <label for="suspect">怀疑哪只元件的设置有误？</label>
+         <div class="pairControls"><select id="suspect"></select><button id="judgeFault">核对诊断</button></div>
+         <div id="diagnosis" role="status"></div>
+       </div>
+       <section id="outcome" hidden aria-live="polite">
+         <div id="gradeMarks"></div>
+         <div id="resultBox"></div>
+         <div id="readPair"></div>
+         <div class="briefRow"><button id="showPart" hidden>定位元件</button><button id="savePoint" hidden>记入本课笔记</button><button id="doneQuiz" class="mint" hidden>去做课后题</button></div>
+       </section>
+       <div id="labActions" class="briefRow"><button id="gradeAgain" class="mint">检查实搭</button><button id="measureAgain">复测读数</button></div>
+       <details id="prediction">
+         <summary id="predictLabel">先预测，再验证</summary>
+         <p id="predictQ"></p><div id="predictOptions"></div><p id="logicWhy"></p><button id="retryGuess" hidden>重新预测</button>
+       </details>
+       <details id="instructions"><summary>接线与测量提示</summary><p id="jobHint"></p><button id="pointWire">在画布上找端点</button></details>
+       <details id="wiring"><summary>目标接线表与元件值</summary><div id="wireBody"></div></details>
+       <details id="howto"><summary>操作方法和模型范围</summary>
+         <p>从左侧拖入元件，或先选元件再点空白处。依次点两个圆形端点连线，R 旋转，Delete 删除，F 适应画布。导线交叉没有实心点时不相连。</p>
+         <p>点击元件在属性里输入 10kΩ、100nF 等数值，按回车应用。点开关可切换状态。右键元件可以分配 CH1、CH2。窄屏用画布上方的图标打开左右侧栏。</p>
+         <p>复测会从零储能开始，按本课指定时基重新计算。结果可能不同于任意时刻的实时读数。方向以端口 0 对 1 为准。检查按本课目标拓扑和设定值核对，允许元件移动、改名、无极性两端件反接及加理想仪表。</p>
+         <p>元件为教学模型。Buck 和 Boost 模块使用平均值，开关纹波看第 18、19、31 课。比较器、555 和逻辑器件不含真实传播延时。实际选型、温升和安全工作区还需核实器件资料。</p>
+       </details>
+       <div id="modeOptions" class="briefRow"><button id="tryBlank">拆线重搭</button><button id="allBlank">从空白搭</button><button id="resetBoard">恢复本题</button><button id="unpack">复制到自由搭建</button></div>
+       <div id="saveHint" role="status"></div>
+     </div>
+   </section>
+   <div id="benchToast" hidden role="status"></div>
+ </div>
+</div>
+<dialog id="allSamples" aria-labelledby="sampleTitle" class="hubDialog">
+ <div class="between"><div><small>自由搭建</small><h2 id="sampleTitle">选一个电路开始</h2></div><button data-close="allSamples">关闭</button></div>
+ <p class="note">载入的是可编辑副本。切换前可导出当前工程，也可用撤销返回。</p>
+ <div class="row sampleNav"><button id="blankDoc">新建空白</button><button id="copyLesson">使用本课电路</button><button id="extraExport">导出当前工程</button></div>
+ <div id="sampleList"></div>
+</dialog>
+<dialog id="restoreDialog" aria-labelledby="storageTitle" class="hubDialog">
+ <div class="between"><h2 id="storageTitle">进度与备份</h2><button data-close="restoreDialog">关闭</button></div>
+ <div id="recordStats"></div>
+ <p id="saveReport"></p>
+ <div class="tint">完整备份包含学习日历、作答、笔记、变式、阶段成绩、项目进度及实搭草稿。仅发 HTML 不会附带这些个人记录。更换电脑、改名、移动文件或清理浏览器前，请先导出 JSON。</div>
+ <div class="row storageRow"><button class="primary" id="writePack">导出完整备份</button><button id="readPack">导入备份</button><button id="onlyNotes">导出笔记</button><button hidden id="saveRaw">下载原始记录（供修复）</button></div>
+ <input id="packFile" type="file" accept=".json,.txt" hidden>
+ <p class="note">可导入本版及原 60 课版的备份 JSON，也可以从旧版「导出笔记」生成的 TXT 追加实验记录。旧版 TXT 不含完整的作答和参数信息。PulseLab 的单个工程 JSON 请在自由搭建里打开。</p>
+ <div id="importState" role="status"></div>
+ <div id="confirmPack" hidden class="row storageRow"><button id="applyPack" class="primary">确认恢复</button><button id="keepPack">取消</button></div>
+</dialog>
+<dialog id="choiceBox" class="hubDialog"><h2 id="choiceTitle">确认操作</h2><p id="choiceText"></p><div class="row storageRow"><button class="primary" id="acceptChoice">继续</button><button data-close="choiceBox">取消</button></div></dialog>

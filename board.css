@@ -1,0 +1,170 @@
+/* Workspace for the two-layer board exercises. */
+#plus:has(.btApp) #plusBody{padding:13px 18px 18px}
+#plus .btApp{--btLine:#d2e2df;--btInk:#17423f;--btDk:#0a302f;display:grid;gap:12px;font-variant-numeric:tabular-nums;grid-template-columns:minmax(0,1fr)}
+#plus .btApp :is(button,select){font-size:13px;padding:6px 10px;min-height:33px;line-height:1.38}
+#plus .btApp :is(button,select):focus-visible,#btStage:focus-visible{outline:3px solid #48b4a7;outline-offset:0}
+#plus .btHead,#plus .btBar,#plus .btAlert,#plus #btBanner,#plus .btCross{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+#plus .btGroup,#plus .btCase{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
+#plus .btHead .btGroup{gap:8px}
+#plus #btScore{font-size:12px;color:#456160}
+#plus #btScore b{color:#a3501c}
+#plus #btScore b.isOK{color:#01675c}
+#plus .btCase{gap:12px}
+#plus .btCase>span{font-size:13px;color:#456160}
+#plus .btHead select{font-weight:650}
+#plus .btCase [data-field=btCase]{font-size:15px;min-width:min(226px,100%);border-color:#b1d1cb}
+#plus .btTool{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#plus .btTool svg{flex:none}
+#plus .btDesk,#plus .btSide,#plus .btLearn,#plus #btHelp{border:1px solid var(--btLine);border-radius:12px;background:white;min-width:0}
+#plus .btMain{display:grid;grid-template-columns:minmax(0,1fr) clamp(312px,30%,365px);gap:12px;align-items:start}
+#plus .btDesk{overflow:hidden}
+#plus #btTools{padding:10px 12px;display:grid;gap:7px}
+#plus .btApp .btModes button,#plus .btApp .btHistory button,#plus .btApp .btSet select,#plus .btApp .btLayers button{padding:5px 8px;font-size:12.5px;min-height:31px}
+#plus .btModes button:not([aria-pressed=true]),#plus .btHistory button{border-color:transparent;color:#254842}
+#plus .btModes button:not([aria-pressed=true]):hover,#plus .btHistory button:hover{border-color:var(--btLine)}
+#plus .btApp .btHistory{gap:2px}
+#plus .btBar{gap:4px}
+#plus .btGroup.btLayers{gap:0}
+#plus .btLayers button:first-child{border-radius:7px 0 0 7px}
+#plus .btLayers button:last-child{border-radius:0 7px 7px 0}
+#plus .btLayers button[aria-pressed=true]{background:#163f40;border-color:#163f40}
+#plus .btLayers i{display:inline-block;vertical-align:middle;margin-right:6px;width:10px;height:10px;border-radius:3px;background:#ff914a;border:1px solid #7e48182b}
+#plus .btLayers .btL1 i{background:#69bdfb}
+#plus #btStage{background:#092831;position:relative;aspect-ratio:var(--btRatio);width:100%;max-height:54dvh;min-height:216px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#6fb1aa #0e393c;touch-action:none;user-select:none;cursor:crosshair}
+#plus #btStage.bt-pick{cursor:default}
+#plus #btStage.bt-move{cursor:move}
+#plus #btScale{width:100%;height:100%;min-width:100%;min-height:100%}
+#plus #btSvg{display:block;width:100%;height:100%;max-width:none;max-height:none;pointer-events:none}
+#plus #btSvg text{letter-spacing:.01px}
+#plus .btDim{padding:5px 10px;background:#0d363d;color:#e7f6f4;font-size:12px}
+#plus .btApp .btDim button{padding:3px 7px;border-radius:5px;background:#16474f;color:#c2e9e6;border-color:transparent;min-height:27px;font-size:12px}
+#plus .btApp .btDim button[aria-pressed=true]{border-color:#5e948f;background:#21585a;color:#d8fff0}
+#plus .btApp .btDim button:hover:not(:disabled){background:#296466;color:white;border-color:#a0cec6}
+#plus .btDim b{font-family:var(--mono);text-align:center;font-weight:550;min-width:38px;color:#cce7e9}
+#plus #btPos{display:block;min-width:130px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:clamp(160px,24vw,300px)}
+#plus #btPos.btClash{color:#ffac95}
+#plus .btStatus{padding:11px 13px;min-height:55px;font-size:13px;color:#244946}
+#plus .btStatus>.ppSplit{gap:5px}
+#plus .btNote{color:#4b6466;line-height:1.6}
+#plus .btStatus>.ppSplit+.btNote:not(:empty){margin-top:6px}
+#plus button.btTextWarn{color:#9b3f16;border-color:#e5bfa9}
+#plus .btSide{overflow:hidden;align-self:stretch;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#plus #btPanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 9px 0;gap:4px;border-bottom:1px solid var(--btLine)}
+#plus #btPanes button{border:0;border-bottom:3px solid transparent;background:white;color:#536969;border-radius:0;padding:10px 0 8px}
+#plus #btPanes button:hover{background:#f2f9f7}
+#plus #btPanes button[aria-pressed=true]{color:#006c5c;border-color:#068373}
+#plus #btPanel{overflow:auto;padding:14px 15px;scrollbar-width:thin;height:0;min-height:100%;scrollbar-gutter:stable}
+#plus .btStack{display:flex;flex-direction:column;gap:11px;font-size:13px;min-width:0}
+#plus .btStack :is(h4,b){color:var(--btInk)}
+#plus .btStack p{line-height:1.72}
+#plus .btStack .ppOver{font-size:12px;letter-spacing:.6px}
+#plus .btStack h3{font-size:18px;margin-top:-6px}
+#plus .btCall,#plus .btResult,#plus .btAlert{background:#ebf6f3;color:#254e49;padding:10px 12px;border-radius:8px;font-size:13px}
+#plus .btCall p{margin:4px 0}
+#plus .btCall>.btGroup{margin-top:8px}
+#plus .btDivider{height:1px;background:#e4eeec}
+#plus .btRows{display:grid;gap:7px;grid-template-columns:minmax(0,1fr)}
+#plus .btResult{display:grid;background:#fff3e4}
+#plus .btResult b,#plus .btResult small{color:#91441c}
+#plus .btResult.ok{background:#e8f6f1}
+#plus .btResult.ok b,#plus .btResult.ok small{color:#075a48}
+#plus .btApp .btIssue,#plus .btApp .btNetPin{text-align:left;font-weight:550;white-space:normal;line-height:1.53;display:grid;align-items:start;grid-template-columns:18px minmax(0,1fr);gap:7px;padding:9px;border-radius:8px;border:1px solid #e5d3bf;background:#fffaf6;color:#843e12}
+#plus .btMark{width:18px;height:18px;display:grid;place-items:center;background:#ffdebd;color:#8a3505;border-radius:5px;font-size:14px;font-weight:800;line-height:1}
+#plus .btIssue small,#plus .btNetPin small{display:block;font-size:12px;font-weight:400;margin-top:3px;line-height:1.5;color:#52676a}
+#plus .btApp .btIssue.ok,#plus .btApp .btNetPin{background:#fbfdfc;border-color:#d7e5e1;color:#09614c}
+#plus .btApp .btIssue.on{box-shadow:0 0 0 2px #148c75;border-color:white}
+#plus .btApp .btIssue.ok .btMark{background:#d7f1e6;color:#095c45}
+#plus .btValue{display:flex;gap:3px;flex-wrap:wrap;justify-content:space-between;align-items:start}
+#plus .btValue strong{font-weight:650}
+#plus .btIssue .btHow{color:#194e4e;margin-top:7px;font-size:13px}
+#plus .btApp .btNetPin{display:block;padding:9px 11px}
+#plus .btNets{display:flex;flex-wrap:wrap;gap:5px}
+#plus .btApp .btNets button{padding:5px 8px;font:600 12px var(--mono);min-height:30px}
+#plus .btLearn,#plus #btHelp{padding:15px 18px}
+#plus .btLearn,#plus .btGuide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 26px;font-size:13px;color:#3f5e5e}
+#plus .btLearn h4{margin-bottom:5px;font-size:14px}
+#plus .btCross{grid-column:1/-1;border-top:1px solid #dfebe8;padding-top:11px}
+#plus .btLinks{display:flex;gap:7px 16px;flex-wrap:wrap}
+#plus .btLinks a{color:#076b62;font-size:12px;text-decoration:underline;text-underline-offset:3px;line-height:1.75}
+#plus #btBanner{border-radius:9px;background:#fff3df;color:#843909;padding:10px 14px;border:1px solid #eeb774;font-size:13px}
+@media(max-width:1040px){
+ #plus .btMain{grid-template-columns:minmax(0,1fr) 295px;gap:9px}
+ #plus .btApp .btModes button,#plus .btApp .btHistory button,#plus .btApp .btSet select,#plus .btApp .btLayers button{padding:5px 6px}
+ #plus #btTools{padding:8px}
+ #plus .btGroup{gap:4px}
+ #plus #btPanel{padding:12px}
+}
+@media(max-width:918px){
+ #plus .btMain{grid-template-columns:minmax(0,1fr)}
+ #plus #btPanel{min-height:0;height:auto;max-height:none;scrollbar-gutter:auto}
+ #plus .btApp .btCase>span{display:none}
+ #plus #btStage{max-height:56dvh}
+}
+@media(max-width:640px){
+ #plus:has(.btApp) #plusBody{padding:9px}
+ #plus .btApp{gap:9px}
+ #plus .btApp :is(button,select){padding:6px 8px;font-size:12px;min-height:34px}
+ #plus .btHead{gap:6px}
+ #plus .btHead>.btGroup{width:100%;justify-content:space-between;gap:4px}
+ #plus .btCase{width:100%;gap:5px}
+ #plus .btCase [data-field=btCase]{flex:1;font-size:14px;min-width:0}
+ #plus #btScore{font-size:11px;margin-right:auto}
+ #plus .btApp .btModes button,#plus .btApp .btHistory button{padding:5px 6px}
+ #plus .btModes .btTool svg{display:none}
+ #plus #btTools{gap:5px}
+ #plus .btGroup.btFields{gap:4px}
+ #plus .btApp .btSet :is(select,button){font-size:11px;padding-inline:4px}
+ #plus .btLayers i{margin-right:3px;width:7px;height:7px}
+ #plus .btApp .btDim button{font-size:11px;min-height:27px;padding:4px 6px}
+ #plus .btDim b{font-size:11px}
+ #plus #btPos{min-width:min(115px,100%);max-width:160px}
+ #plus .btDim{padding:5px 7px}
+ #plus .btApp .btLearn,#plus .btApp .btGuide{grid-template-columns:minmax(0,1fr);gap:12px}
+ #plus .btLearn,#plus #btHelp{padding:12px}
+ #plus .btNote{font-size:12px}
+ #plus .btStack{gap:9px}
+ #plus .btStatus{min-height:0;padding:9px}
+ #plus #btStage{min-height:174px}
+}
+@media(max-width:416px){
+ #plus .btApp .btModes{gap:2px}
+ #plus .btApp .btHistory button{padding-inline:4px}
+ #plus .btApp .btHistory svg{width:15px}
+ #plus .btApp .btSet,#plus .btApp .btDim{gap:5px}
+ #plus .btApp .btSet{flex-wrap:nowrap}
+ #plus .btGroup.btFields{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #plus .btApp .btLayers{flex:none}
+ #plus .btApp .btLayers button{padding-inline:4px}
+ #plus .btApp .btFields select{width:100%;text-overflow:ellipsis;font-size:11px}
+}
+@media(max-width:355px){
+ #plus .btApp .btModes button{padding-inline:4px;font-size:12px}
+ #plus .btApp .btHead>.btGroup button{padding-inline:5px}
+ #plus .btHead .btTool svg{display:none}
+ #plus .btApp .btLayers i{display:none}
+ #plus .btBar .btHistory{gap:0}
+ #plus .btApp .btSet{flex-wrap:wrap}
+ #plus .btGroup.btFields{flex-basis:100%}
+}
+@media(min-width:919px){
+ #plus .btHead .btCase{flex:1;flex-wrap:nowrap}
+ #plus .btHead .btCase select{flex:none;width:auto}
+ #plus .btHead .btCase>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #plus #btStage{max-height:clamp(320px,calc(95dvh - 411px),560px)}
+ #plus .btApp:has(.btAlert) #btStage{max-height:clamp(310px,calc(95dvh - 468px),540px)}
+ #plus .btDesk .btDim{flex-wrap:nowrap}
+ #plus .btDim .btGroup{flex-wrap:nowrap}
+ #plus .btDim #btPos{max-width:clamp(145px,20vw,290px)}
+ #plus .btDim .btGroup:last-child{flex:none}
+ #plus #btPanes button[aria-pressed=true]{border-width:0 0 3px 0;border-style:solid}
+}
+@media(max-width:640px){
+ #plus .btDim{display:grid;grid-template-columns:1fr auto;gap:4px}
+ #plus .btDim .btGroup:first-child{display:contents}
+ #plus .btDim .btGroup:last-child{grid-column:4;grid-row:2;justify-self:end;gap:2px;flex-wrap:nowrap}
+ #plus .btDim #btPos{grid-column:1 / -1;text-align:left;margin:0 0 2px;max-width:none;min-width:0}
+ #plus .btApp .btDim{grid-template-columns:auto auto auto 1fr;gap:3px}
+ #plus .btApp .btDim button{padding:3px 5px}
+ #plus .btDim .btGroup .btTool{width:26px}
+ #plus #btPanes button[aria-pressed=true]{border-width:0 0 3px 0;border-style:solid}
+}

@@ -1,0 +1,97 @@
+#courseStrip #pair40Start{border-color:#297c75;background:#e5f6f2;color:#025c51}
+#studio.pairBench :is(#deskJump,#modes,#deskQuiz,#tipNote),body:has(#studio.pairBench:not([hidden])) #toolsDesk :is(#iLog,#noteTraces,#scanLog,#faultNote,#noteLimits,#boardFault){display:none}
+body:has(#pair40[open]){overflow:hidden}
+#pair40{--sea:#006c60;--muted:#526a72;--edge:#d5e3e2;padding:0;width:min(1120px,96vw);max-width:96vw;max-height:94dvh;background:white;overscroll-behavior:contain;box-shadow:0 15px 80px #04262640;color:#14353b;font-size:14px;line-height:1.6}
+#pair40::backdrop{background:#092e38a6;backdrop-filter:blur(6px)}
+#pair40 :is(button,select,input){font-size:14px;min-width:0;max-width:100%}
+#pair40 :is(button,select){line-height:1.45;white-space:normal}
+#pair40 :is(h2,h3,legend){line-height:1.4}
+#pair40 button.p40plain{color:var(--sea);font-weight:600;border-color:transparent;background:transparent}
+#pair40 button.p40plain:hover{background:#e9f6f4}
+.p40head,.p40foot,.p40bar,.p40legend,.p40switch,.p40actions,.p40params,.p40bar label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.p40head{background:#103d42;color:white;padding:17px 24px}
+.p40head>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.p40head small{color:#afe6dc;font-size:13px;letter-spacing:.02em}
+.p40head h2{font-size:22px;margin:2px 0 0}
+.p40head button{background:transparent;color:white;border-color:#76a7a8}
+.p40head button:hover{background:#15555a;color:white}
+.p40bar{background:#f3f8f7;border-bottom:1px solid var(--edge);padding:10px 24px}
+.p40bar label,.p40legend{font-size:13px;color:var(--muted)}
+#pair40 .p40bar select{width:186px;white-space:nowrap;text-overflow:ellipsis;color:#163f44}
+.p40params{gap:0;justify-content:flex-start;font-variant-numeric:tabular-nums}
+.p40params :is(strong,span){padding:0 11px}
+.p40params span{border-left:1px solid #c7d7d6}
+.p40main{display:grid;grid-template-columns:minmax(0,1.27fr) minmax(385px,1fr);align-items:start}
+#p40left,#p40right{min-width:0;padding:22px 24px;overflow-wrap:anywhere}
+#p40right{border-left:1px solid var(--edge);align-self:stretch}
+.p40legend{margin-bottom:10px}
+.p40legend b{font-size:15px;color:#124b4c}
+.p40diagram,.p40trace{display:block;width:100%;height:auto;margin-bottom:12px}
+.p40diagram{background:#f2f8f7;border-radius:12px}
+.p40diagram text,.p40trace text{stroke:none;font-size:17px;font-variant-numeric:tabular-nums}
+.p40diagram text{fill:#204950;font-weight:600}
+.p40trace text{font-size:16px}
+.p40aux{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+#pair40 .p40aux button{padding:4px 7px;min-height:32px;font-size:13px}
+#pair40 .p40loadText{font-size:13px;color:#664391}
+.p40switch,.p40actions{justify-content:flex-start;gap:7px}
+.p40switch{margin-bottom:18px}
+.p40switch .p40plain,.p40actions .p40plain{margin-left:auto}
+.p40readings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.p40readings>div{padding:8px 10px;border-radius:8px;background:#eff5f6;font-size:12px}
+.p40readings>div:first-child{color:#1c5899;background:#edf5ff}
+.p40readings>div:nth-child(2){color:#94480b;background:#fff3e6}
+.p40readings b,.p40result b{display:block;font:600 17px/1.6 var(--mono);letter-spacing:-.02em}
+#pair40 .p40minor,.p40foot{font-size:13px;color:var(--muted);margin-top:10px}
+.p40steps{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;font-size:13px;color:var(--muted);margin-bottom:19px;text-align:center}
+.p40steps span{padding-bottom:6px;border-bottom:3px solid #e5eeed}
+.p40steps [aria-current]{border-color:var(--sea);color:var(--sea);font-weight:700}
+#pair40 h3{font-size:19px;margin:0 0 11px}
+#pair40 fieldset{border:none;margin:10px 0 0;padding:0;min-width:0}
+#pair40 legend{padding:0;margin:0 0 4px}
+.p40quiz label{display:flex;align-items:center;border:1px solid #cddee0;border-radius:9px;gap:10px;padding:9px 13px;margin-top:7px;cursor:pointer}
+.p40quiz input{flex:none;margin:0;width:16px;height:16px}
+.p40quiz label:has(:checked){border-color:#008578;background:#edf9f5;color:#044d44}
+.p40quiz label:hover{border-color:#008578}
+.p40actions{margin:18px 0 10px}
+.p40field{font-size:13px;display:block;font-weight:600;margin-top:10px}
+.p40field :is(input,select),.p40calc select{display:block;width:100%;font-weight:400;font-family:inherit;line-height:1.5;min-height:40px;margin-top:4px;padding:7px 9px;background:white;border:1px solid #bed2d1;border-radius:7px;color:#193e42}
+.p40calc,.p40two,.p40result{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:end}
+.p40calc{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.88fr)}
+.p40errors,.p40hints,.p40alert,#p40Notice,.p40compare,.p40result{padding:10px 13px;margin:10px 0;background:#edf6f6;border-radius:8px;overflow-wrap:anywhere}
+.p40errors,.p40hints{padding-left:30px}
+.p40alert,#p40Notice,.p40errors{color:#884306;background:#fff2e1}
+.p40ok{color:#006753}
+.p40bad{color:#ac3830}
+.p40proof,.p40swap{border-top:1px solid var(--edge);padding-top:11px;margin-top:12px}
+.p40proof p{margin-top:7px;font-size:13px}
+.p40proof summary{color:#10675e;font-weight:600}
+.p40swap .p40calc{margin-top:6px}
+#pair40 .p40foot{margin:0;padding:12px 24px;border-top:1px solid var(--edge)}
+@media(min-width:921px){#p40left{position:sticky;top:0;background:white}}
+@media(max-width:920px){
+ .p40main{display:block}
+ #p40right{border-left:none;border-top:1px solid var(--edge)}
+ .p40params{order:3;width:100%}
+ .p40params strong{padding-left:0}
+ #p40left,#p40right{padding:16px 20px}
+ .p40diagram,.p40trace{max-height:290px}
+}
+@media(max-width:560px){
+ #pair40{max-width:100vw;width:100vw;max-height:100dvh;border-radius:0;border:0}
+ .p40head,.p40bar,#p40left,#p40right,#pair40 .p40foot{padding:12px 14px}
+ .p40head h2{font-size:18px}
+ .p40bar label{gap:5px}
+ #pair40 .p40bar select{width:clamp(140px,46vw,190px);padding:4px}
+ .p40params{font-size:12px;gap:4px}
+ .p40params :is(strong,span){border:none;padding:0 6px 0 0}
+ #pair40 button{padding:6px 8px;font-size:13px}
+ .p40readings>div{padding:6px}
+ .p40readings b{font-size:14px}
+ .p40steps{font-size:12px}
+ .p40legend{margin-bottom:4px}
+ .p40switch{margin-bottom:10px;gap:3px}
+ .p40field :is(input,select),.p40calc select{padding:5px}
+ .p40calc{gap:4px}
+ .p40diagram text,.p40trace text{font-size:19px}
+}

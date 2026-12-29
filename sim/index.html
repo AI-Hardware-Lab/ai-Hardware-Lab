@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15191f">
+<title>PulseLab · 电路仿真实验室</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2359e1b5'/%3E%3Cpath d='M5 19H11L15 8L20 28L24 16L26 19H31' stroke='%230b211f' stroke-width='3' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="device-art.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19H10L15 8L20 28L24.5 15L27 19H31" stroke="#0b2421" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><b>PulseLab</b></div>
+  <i class="divider"></i>
+  <button id="project" title="项目与示例电路"><i data-icon="folder"></i><strong id="projectTitle"></strong><i data-icon="down"></i></button>
+  <span id="saved" title="更改已保存到本机浏览器"><i data-icon="cloud"></i></span>
+  <div class="spacer"></div>
+  <button id="frequency" title="线性电路频率响应"><i data-icon="bode"></i><span>频率响应</span></button>
+  <i class="divider analysisDivider"></i>
+  <span id="status"><b></b><span>仿真中</span></span>
+  <div class="controls">
+    <button class="primary" id="play" title="运行或暂停 (空格)"></button>
+    <button class="icon" id="next" title="暂停后前进一个采样点 (.)"><i data-icon="step"></i></button>
+    <button class="icon" id="restart" title="从 0 秒重新仿真"><i data-icon="reset"></i></button>
+    <button id="speed" title="播放速度"><span>1×</span><i data-icon="down"></i></button>
+  </div>
+  <i class="divider"></i>
+  <button id="export" class="outline" title="导出"><i data-icon="download"></i><span>导出</span><i data-icon="down"></i></button>
+  <button id="help" class="icon" title="使用帮助与快捷键 (?)"><i data-icon="help"></i></button>
+</header>
+<main>
+  <aside id="library">
+    <div class="panelHead"><i data-icon="layers"></i>元件库<div class="spacer"></div><button class="icon" data-act="library" title="收起元件库"><i data-icon="leftpanel"></i></button></div>
+    <label id="searchBox"><i data-icon="search"></i><input id="search" placeholder="搜索元件" autocomplete="off" aria-label="搜索元件"><kbd>/</kbd></label>
+    <div id="parts"></div>
+  </aside>
+  <section id="editor">
+    <div id="board">
+      <svg id="circuit" xmlns="http://www.w3.org/2000/svg" aria-label="交互式电路画布" tabindex="0">
+        <defs><pattern id="pattern" patternUnits="userSpaceOnUse"><circle cx="0" cy="0" r="1.08" fill="#38424f"/></pattern></defs>
+        <rect id="dots" x="0" y="0" width="100%" height="100%" fill="url(#pattern)"/>
+        <g id="world"><g id="lines"></g><g id="flow"></g><g id="symbols"></g><g id="pins"></g><g id="preview"></g></g>
+      </svg>
+      <div id="tools" class="float"></div>
+      <button id="openLib" class="icon float" data-act="library" title="元件库"><i data-icon="layers"></i></button>
+      <button id="openInfo" class="icon float" data-act="inspector" title="属性与通道设置"><i data-icon="sliders"></i></button>
+      <div class="float" id="zoomBar">
+        <button class="icon" data-act="minus" title="缩小"><i data-icon="minus"></i></button>
+        <button data-act="actual" id="zoom" title="恢复默认比例">100%</button>
+        <button class="icon" data-act="plus" title="放大"><i data-icon="plus"></i></button>
+        <i class="divider"></i><button class="icon" data-act="fit" title="适应画布 (F)"><i data-icon="fit"></i></button>
+      </div>
+      <div class="float" id="viewBar">
+        <button class="icon" data-act="grid" title="显示或隐藏网格"><i data-icon="grid"></i></button>
+        <button class="icon" data-act="flow" title="显示或隐藏电流方向"><i data-icon="activity"></i></button>
+      </div>
+      <div id="notice" hidden></div>
+    </div>
+    <section id="scope">
+      <div class="scopeHead">
+        <button id="toggleScope" title="折叠或展开示波器"><i data-icon="scope"></i>示波器</button>
+        <i class="divider"></i>
+        <div id="legend"></div>
+        <div class="spacer"></div>
+        <button id="timebase" title="每格时长"><span></span><i data-icon="down"></i></button>
+        <button id="expand" class="icon" title="放大示波器"><i data-icon="expand"></i></button>
+        <button id="collapse" class="icon" title="折叠或展开示波器"><i data-icon="down"></i></button>
+      </div>
+      <div id="chartWrap"><canvas id="chart" aria-label="两路电压或电流的时间波形"></canvas><div id="tip" hidden></div></div>
+    </section>
+  </section>
+  <aside id="inspector">
+    <div id="inspection">
+      <div class="panelHead"><i data-icon="sliders"></i><span id="inspectorTitle">元件属性</span><div class="spacer"></div><button data-act="inspector" title="收起属性面板" class="icon"><i data-icon="close"></i></button></div>
+      <div id="properties"></div>
+      <div id="readings"></div>
+    </div>
+    <section id="channels"></section>
+  </aside>
+</main>
+<footer><span class="clock"><i data-icon="timer"></i><span id="timer"></span></span><i class="divider"></i><span id="interval"></span><div class="spacer"></div><button id="floating" hidden></button><span id="stats"></span><i class="divider"></i><button id="keys"><i data-icon="keyboard"></i>快捷键</button></footer>
+<div id="menu" hidden></div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" accept=".json,.pulse" id="file" hidden>
+<script src="devices.js"></script>
+<script src="macros.js"></script>
+<script src="engine.js"></script>
+<script src="portraits.js"></script>
+<script src="model.js"></script>
+<script src="device-art.js"></script>
+<script src="icons.js"></script>
+<script src="scope.js"></script>
+<script src="frequency.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

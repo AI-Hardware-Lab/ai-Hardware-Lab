@@ -1,0 +1,12 @@
+{
+  "name": "ai-hardware-lab",
+  "private": true,
+  "description": "PulseLab 硬件学习实验室 · 120 课离线版",
+  "engines": { "node": ">=22.14" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/run.cjs",
+    "test:40": "node build.cjs && node sirius/tests/example.cjs && node tests/sync.cjs 40 40 && node --test tests/edge40.test.cjs tests/records40.test.cjs tests/bundle.test.cjs",
+    "test:ui": "node build.cjs && node tests/pair40.cjs"
+  }
+}

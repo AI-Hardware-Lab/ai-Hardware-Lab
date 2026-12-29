@@ -1,0 +1,18 @@
+<dialog id="plus" aria-labelledby="plusTitle">
+ <header class="plusHead">
+  <div class="plusBrand"><span class="plusLogo"><svg viewBox="0 0 26 26" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" width="25" height="25"><path d="M2 14H7L10 5L15 21L18 11H24"/></svg></span><h2 id="plusTitle" tabindex="-1">进阶实验</h2></div>
+  <div class="plusJump">
+   <button data-pp="prev" aria-label="上一课">‹</button>
+   <select id="plusLesson" aria-label="选择本次实验课程"></select>
+   <button data-pp="next" aria-label="下一课">›</button>
+  </div>
+  <select data-lab-mode aria-label="学习模式"></select>
+  <button id="plusExit" data-pp="exit">回课程 ×</button>
+ </header>
+ <div id="plusNav" role="group" aria-label="进阶实验分类"></div>
+ <div id="plusBody"></div>
+ <footer id="plusFoot">
+  <span role="status" id="plusStatus"></span>
+  <div><button data-pp="backup">备份</button><button data-pp="path">能力与路线</button></div>
+ </footer>
+</dialog>
