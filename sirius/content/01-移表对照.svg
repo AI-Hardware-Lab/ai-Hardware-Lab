@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="474" viewBox="0 0 960 474" role="img" aria-labelledby="title desc">
+  <title id="title">下臂与上臂两种接法</title>
+  <desc id="desc">同一只电表先接在 A 与地之间，再移到 P 与 A 之间。板上可选的下臂负载 RX 保持原状。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="474" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">同一只表，先量下臂再量上臂</text>
+  <text x="924" y="44" text-anchor="end" class="note">第 01 课　/　直流模型 · 未实测</text>
+  <g transform="translate(27,72)">
+    <rect width="444" height="344" rx="12" fill="white"/>
+    <text x="24" y="36" style="font-weight:bold">第一次　红 A、黑 GND</text>
+    <path d="M172 75v32m0 52v69m0 52v37M153 317h38M159 324h26M165 331h14" stroke="#173248" fill="none" stroke-width="3"/>
+    <rect x="162" y="107" width="20" height="52" stroke="#173248" fill="white" stroke-width="3"/>
+    <rect x="162" y="228" width="20" height="52" stroke="#173248" fill="white" stroke-width="3"/>
+    <text x="125" y="139">R1</text><text x="125" y="260">R2</text>
+    <text x="192" y="81">P　5 V</text>
+    <text x="191" y="184">A</text>
+    <path d="M172 195H326V228M326 280V304H172" stroke="#859aa8" stroke-dasharray="6 4" stroke-width="2.5" fill="none"/>
+    <rect x="316" y="228" width="20" height="52" stroke="#859aa8" stroke-dasharray="5 3" stroke-width="2.5" fill="none"/>
+    <text x="348" y="248" class="note">RX</text><text x="348" y="272" class="note">可选</text>
+    <path d="M172 195H64V224" fill="none" stroke="#c33e2e" stroke-width="3"/>
+    <path d="M64 276V304H172" fill="none" stroke="#172737" stroke-width="3"/>
+    <g transform="translate(64,250)">
+      <circle r="26" fill="#e3f5f2" stroke="#007765" stroke-width="3"/>
+      <text y="7" text-anchor="middle" style="font-weight:bold;fill:#007765">V</text>
+      <text x="17" y="-34" style="fill:#c33e2e">+</text>
+      <text x="17" y="44">−</text>
+    </g>
+    <g fill="#173248"><circle cx="172" cy="75" r="5"/><circle cx="172" cy="195" r="5"/><circle cx="172" cy="304" r="5"/></g>
+  </g>
+  <g transform="translate(489,72)">
+    <rect width="444" height="344" rx="12" fill="white"/>
+    <text x="24" y="36" style="font-weight:bold">第二次　红 P、黑 A</text>
+    <path d="M172 75v32m0 52v69m0 52v37M153 317h38M159 324h26M165 331h14" stroke="#173248" fill="none" stroke-width="3"/>
+    <rect x="162" y="107" width="20" height="52" stroke="#173248" fill="white" stroke-width="3"/>
+    <rect x="162" y="228" width="20" height="52" stroke="#173248" fill="white" stroke-width="3"/>
+    <text x="125" y="139">R1</text><text x="125" y="260">R2</text>
+    <text x="192" y="81">P　5 V</text>
+    <text x="191" y="184">A</text>
+    <path d="M172 195H326V228M326 280V304H172" stroke="#859aa8" stroke-dasharray="6 4" stroke-width="2.5" fill="none"/>
+    <rect x="316" y="228" width="20" height="52" stroke="#859aa8" stroke-dasharray="5 3" stroke-width="2.5" fill="none"/>
+    <text x="348" y="248" class="note">RX</text><text x="348" y="272" class="note">可选</text>
+    <path d="M172 75H64V109" fill="none" stroke="#c33e2e" stroke-width="3"/>
+    <path d="M64 161V195H172" fill="none" stroke="#172737" stroke-width="3"/>
+    <g transform="translate(64,135)">
+      <circle r="26" fill="#e3f5f2" stroke="#007765" stroke-width="3"/>
+      <text y="7" text-anchor="middle" style="font-weight:bold;fill:#007765">V</text>
+      <text x="17" y="-34" style="fill:#c33e2e">+</text>
+      <text x="17" y="44">−</text>
+    </g>
+    <g fill="#173248"><circle cx="172" cy="75" r="5"/><circle cx="172" cy="195" r="5"/><circle cx="172" cy="304" r="5"/></g>
+  </g>
+  <text class="note" x="43" y="451">表的两端等效并入 Rm。移表时先前的支路撤去，RX 的装配不变。</text>
+</svg>

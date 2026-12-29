@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="452" viewBox="0 0 960 452" role="img" aria-labelledby="title desc">
+  <title id="title">连续确认与时钟稳定记录</title>
+  <desc id="desc">电源在 2 至 4 ms 合格，从 5 ms 起再次合格。确认计时随跌落清零，时钟在 7 ms 稳定。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="452" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">电源跌落后，确认时间从哪里算？</text>
+  <text x="924" y="44" text-anchor="end" class="note">第 119 课　/　合成记录 · 未实测</text>
+  <rect x="28" y="74" width="904" height="316" rx="10" fill="white"/>
+  <rect x="336" y="97" width="112" height="168" fill="#fff2e9"/>
+  <rect x="504" y="97" width="392" height="168" fill="#e6f5f1"/>
+  <path d="M224 97V359" class="grid"/><text x="224" y="381" text-anchor="middle" class="note">0</text>
+  <path d="M280 97V359" class="grid"/><text x="280" y="381" text-anchor="middle" class="note">1</text>
+  <path d="M336 97V359" class="grid"/><text x="336" y="381" text-anchor="middle" class="note">2</text>
+  <path d="M392 97V359" class="grid"/><text x="392" y="381" text-anchor="middle" class="note">3</text>
+  <path d="M448 97V359" class="grid"/><text x="448" y="381" text-anchor="middle" class="note">4</text>
+  <path d="M504 97V359" class="grid"/><text x="504" y="381" text-anchor="middle" class="note">5</text>
+  <path d="M560 97V359" class="grid"/><text x="560" y="381" text-anchor="middle" class="note">6</text>
+  <path d="M616 97V359" class="grid"/><text x="616" y="381" text-anchor="middle" class="note">7</text>
+  <path d="M672 97V359" class="grid"/><text x="672" y="381" text-anchor="middle" class="note">8</text>
+  <path d="M728 97V359" class="grid"/><text x="728" y="381" text-anchor="middle" class="note">9</text>
+  <path d="M784 97V359" class="grid"/><text x="784" y="381" text-anchor="middle" class="note">10</text>
+  <path d="M840 97V359" class="grid"/><text x="840" y="381" text-anchor="middle" class="note">11</text>
+  <path d="M896 97V359" class="grid"/><text x="896" y="381" text-anchor="middle" class="note">12</text>
+  <text x="50" y="132">电源合格</text><text x="50" y="157" class="note">高电平表示合格</text>
+  <text x="50" y="219">连续合格时长</text><text x="50" y="244" class="note">需满 3 ms</text>
+  <text x="50" y="313">时钟稳定</text><text x="50" y="338" class="note">独立计时</text>
+  <path d="M224 164H896M224 258H896M224 348H896" class="axis"/>
+  <path d="M224 164H336V110H448V164H504V110H896" class="green trace"/>
+  <path d="M224 258H336L448 222V258H504" class="orange trace"/>
+  <text x="357" y="206" class="note">2 ms</text>
+  <text x="450" y="284" class="note" text-anchor="middle">清零</text>
+  <text x="540" y="220" style="fill:#007765">从 5 ms 开始，自己补画至满足条件</text>
+  <path d="M224 348H616V294H896" class="blue trace"/>
+  <text x="45" y="426" class="note">三行共用一个时间零点。仅展示条件，放行信号待推算。</text>
+  <text x="906" y="426" text-anchor="end">上电后时间 / ms</text>
+</svg>
