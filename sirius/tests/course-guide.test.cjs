@@ -51,18 +51,45 @@ test('实物编号、产品主课、综合项目与跨课工单不混号',()=>{
   assert.deepEqual(cases.map(s=>parseInt(s,10)),noBench);
 });
 
-test('选练索引内引用均有定义，单分支离线检查无需访问 GitHub',()=>{
-  const defs=new Map([...guide.matchAll(/^\[(\w+)\]: (\S+)$/gm)].map(m=>[m[1],m[2]]));
-  assert.equal(defs.size,12);
-  for(const [,label] of guide.matchAll(/\]\[(\w+)\]/g)){
-    assert.ok(defs.has(label),label+' 缺少入口');
-  }
-  for(const url of defs.values()){
-    assert.match(decodeURIComponent(url),/^https:\/\/github\.com\/love-caikun\/ai-Hardware-Lab\/blob\/[0-9a-f]{40}\/sirius\/content\/[^/]+\.md$/);
-  }
+const entries={
+  sda:'40-专项实训.md',cross:'跨课排错.md',product:'产品识图-下一次测哪里.md',
+  bench:'低压实验-审单入口.md',project:'综合项目-变更评审.md',
+  c1:'01-分压测量.md',c2:'04-采样建立.md',c3:'17-电源余量.md',c4:'24-温控验收.md',
+  b1:'低压实验-01至06.md',b2:'低压实验-07至12.md',b3:'低压实验-13至18.md'
+};
+
+test('每个选练编号都指向对应讲义，不能互换课号或实验分组',()=>{
+  const refs=[...guide.matchAll(/^\[(\w+)\]: (\S+)$/gm)].map(m=>[m[1],m[2]]);
+  assert.equal(refs.length,Object.keys(entries).length);
+  assert.deepEqual(Object.fromEntries(refs),entries);
+  const used=new Set([...guide.matchAll(/\]\[(\w+)\]/g)].map(m=>m[1]));
+  assert.deepEqual(used,new Set(Object.keys(entries)));
+  assert.doesNotMatch(guide,/https?:\/\//);
   assert.ok(guide.includes('](动态信号-四项对照.md)'));
   assert.ok(signal.includes('](120课选练.md)'));
   assert.ok(signal.includes('](动态信号-受扰波形.svg)'));
+});
+
+test('从选练入口逐层检查本地讲义、插图和数据，目标须留在内容目录',()=>{
+  const root=fs.realpathSync(path.join(__dirname,'../content'));
+  const files=new Set(fs.readdirSync(root));
+  // 先锁定第一层的编号映射，再沿讲义内的链接走。用集合跳过双向导航形成的环。
+  const pending=new Set(['120课选练.md',...Object.values(entries)]);
+  for(const file of pending){
+    assert.ok(files.has(file),'缺少同目录文件或大小写不符：'+file);
+    const target=fs.realpathSync(path.join(root,file));
+    assert.equal(path.dirname(target),root,file+' 不能越过内容目录');
+    assert.ok(fs.statSync(target).isFile(),file);
+    if(!file.endsWith('.md'))continue;
+    for(const [,url] of read(file).matchAll(/\]\(([^)]+)\)/g)){
+      if(/^https:\/\//.test(url))continue; // 厂商参考资料单独联网查阅
+      const [name]=url.split('#');
+      if(name)pending.add(decodeURIComponent(name));
+    }
+  }
+  for(const file of ['40-逻辑波形.csv','产品识图-复核表.md','综合项目-变更复核.md','动态信号-受扰波形.svg']){
+    assert.ok(pending.has(file),file+' 从选练入口不可达');
+  }
 });
 
 test('29、36 · 小信号与大信号、晶体单侧负载与杂散',()=>{
