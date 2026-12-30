@@ -9,8 +9,14 @@ function build(){
  const pair=['pair','edge','views','plots'].map(f=>js('polaris/'+f+'.js')).join('\n')+
    '\n<script id="sirius40" type="application/json">'+JSON.stringify(content).replaceAll('<','\\u003c')+'</script>'+
    '\n<script id="platform40" type="application/json">'+JSON.stringify(JSON.parse(read('polaris/example.json'))).replaceAll('<','\\u003c')+'</script>';
- const pulse=require('./sim/build.cjs')();
+ const steps=require('./polaris/learning.cjs')();
+ const learning='<script>window.LabLearningSteps='+JSON.stringify(steps).replaceAll('<','\\u003c')+';</script>';
+ const nav=fs.existsSync(path.join(__dirname,'nav.js'))?js('nav.js'):'';
+ const pulse=require('./sim/build.cjs')({embedded:true});
  let host=read('course.html');
+ // The source lesson embeds the same navigation for direct file access.
+ if(nav)host=host.replace(/\/\/ \[A-NAV-01:FACTORY:START\][\s\S]*?\/\/ \[A-NAV-01:FACTORY:END\]/,'');
+ if(!host.includes('[A-NAV-01:CSS:START]')&&fs.existsSync(path.join(__dirname,'nav.css')))host=change(host,'</head>','<style>\n'+read('nav.css')+'\n</style>\n</head>');
  const lib=['sim/devices','sim/device-art','sim/macros','sim/model','sim/engine','sim/boards','kits','measure','grade','synchronize','examples','backup','local','instruments','engineering','packages','design','cards','drills','growth','projects','clinic','track','track-61','track-73','track-85','track-97','track-109','capstones','concepts','path','bridge','motion','roles','challenge','fault-bank','assess','mission','field','pcb','review','stock','mastery','deep','references','inside','inside-art','sheet','sheet-art','product','product-cases','open','open-samples','fan','copper','layout','copper-analysis','board','pcb-check','pcb-fan','boardwork','routing','pcb-art','open-power','system','bench-fit','mentor-catalog','mentor','inverter','motor-study','route'].map(f=>js(f+'.js')).join('\n');
  const desktop='<script id="workbenchSource" type="application/json">'+JSON.stringify(pulse).replaceAll('<','\\u003c')+'</script>';
  host=change(host,'</head>','<style id="mentorTheme">'+read('mentor.css')+'</style><style>\n'+[read('study.css'),read('tools.css'),read('learning.css'),read('track.css'),read('coach.css'),read('plus.css'),read('depth.css'),read('board.css')].join('\n')+'\n</style>\n</head>');
@@ -22,7 +28,7 @@ function build(){
  host=change(host,'<button id="export">导出笔记</button>','<button id="export">导出笔记</button><button id="backupBtn">进度备份</button>');
  const [actions,panels]=read('study.html').split('<!-- PANELS -->');
  host=change(host,'<div class="panel bench">',actions+'<div class="panel bench">');
- host=change(host,'<script>',panels+'\n'+read('tools.html')+'\n'+read('learning.html')+'\n'+read('plus.html')+'\n'+desktop+'\n'+lib+'\n'+pair+'\n<script>');
+ host=change(host,'<script>',panels+'\n'+read('tools.html')+'\n'+read('learning.html')+'\n'+read('plus.html')+'\n'+desktop+'\n'+lib+'\n'+pair+'\n'+learning+'\n'+nav+'\n<script>');
  host=change(host,"const saveKey='dsy-circuits-practice-v1';","const saveKey='pulselab:lessons:v2';");
  host=change(host,"try{ states=JSON.parse(localStorage.getItem(saveKey)||'{}')||{}; if(typeof states!=='object')states={}; }catch{durable=false}","states=LabLocal.start(course);durable=!LabLocal.message();");
  host=change(host,"try{localStorage.setItem(saveKey,JSON.stringify(states));durable=true}catch{durable=false}","durable=LabLocal.write(saveKey,states);");

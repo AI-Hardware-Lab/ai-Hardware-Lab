@@ -176,7 +176,7 @@ button('deskQuiz',giveLesson);button('doneQuiz',giveLesson);button('backHome',()
 button('openBrief',()=>showDrawer(by('brief').hidden));button('deskMessage',()=>showDrawer());button('closeBrief',()=>showDrawer(false));
 window.PulseClassroom={
  partGuide(node,read){
-   return window.PartGuide.dock(node,()=>({...read(),lesson:screen==='free'||screen==='mirror'?0:id+1,assessed:primary()||!!linked?.onGuide,screen}),
+   return window.PartGuide.dock(node,()=>({...read(),lesson:screen==='reference'&&id!==58&&id!==59?id+1:0,assessed:primary()||!!linked?.onGuide,screen}),
     ()=>{if(screen==='mirror'&&linked?.onGuide){linked.onGuide();persist()}else usedClue(2)});
  },
  start:()=>copy(startDoc),

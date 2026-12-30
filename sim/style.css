@@ -318,7 +318,7 @@ dialog.analysis{width:850px;padding:24px 26px}
   .channel b{padding:4px}
 }
 @media(max-width:940px){
-  #inspector{position:absolute;right:0;top:0;bottom:0;box-shadow:-6px 0 25px #0004;width:255px}
+  #inspector{position:absolute;right:0;top:0;bottom:0;box-shadow:-6px 0 25px #0004;width:255px;z-index:5}
   #help{display:none}
   .brand b{font-size:19px}
   #project{font-size:14px}

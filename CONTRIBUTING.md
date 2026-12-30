@@ -2,14 +2,14 @@
 
 ## 认领与讨论
 
-先看[任务](TASKS.md)、[进度](PROGRESS.md)和对应的 [Issue](https://github.com/love-caikun/ai-Hardware-Lab/issues)。标题带任务号，说明准备改哪些文件、如何验收。发现数值有误时请写清课号、输入参数、单位、预期值和推导依据。公开讨论不附个人学习档案或含隐私的截图。
+先看[任务](TASKS.md)、[进度](PROGRESS.md)和对应的 [Issue](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues)。标题带任务号，说明准备改哪些文件、如何验收。发现数值有误时请写清课号、输入参数、单位、预期值和推导依据。公开讨论不附个人学习档案或含隐私的截图。
 
 ## 开发
 
 没有上游写权限时，先 Fork，克隆自己的仓库，再把原仓库添加为 `upstream`。以下操作从已克隆的 Fork 根目录开始，添加远程地址只需一次。
 
 ```sh
-git remote add upstream https://github.com/love-caikun/ai-Hardware-Lab.git
+git remote add upstream https://github.com/AI-Hardware-Lab/ai-Hardware-Lab.git
 git fetch upstream
 git switch -c sirius/s40-01 upstream/main
 node tests/run.cjs
