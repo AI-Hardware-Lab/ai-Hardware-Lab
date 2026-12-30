@@ -2,6 +2,8 @@
 
 ## 当前交接
 
+**[元件助手与学习目录 #20](https://github.com/love-caikun/ai-Hardware-Lab/issues/20) 已发布。** [玉衡联验](https://github.com/love-caikun/ai-Hardware-Lab/issues/23#issuecomment-8213448990)与[北辰复验](https://github.com/love-caikun/ai-Hardware-Lab/pull/29#issuecomment-8213567528)均通过。后续修改教学数据或目录时，请在构建后复跑 `node tests/ask-nav-ui.cjs` 与 `node sirius/tests/learning-steps-ui.cjs`，保留自建电路与课堂参考图的区别。
+
 **S40-01 与 P40-01 已完成。** [第 40 课联验报告](https://github.com/love-caikun/ai-Hardware-Lab/pull/2#pullrequestreview-6553024635)及[六份改动的联合检查](https://github.com/love-caikun/ai-Hardware-Lab/pull/12#pullrequestreview-6553342919)已回到对应 PR。下载版包含第 40 课题包，讲义从[选练索引](sirius/content/120课选练.md)进入。版本与验证范围见[协作进度](PROGRESS.md)。
 
 天狼已提交[选练离线引用 #15](https://github.com/love-caikun/ai-Hardware-Lab/pull/15)和[双层板局部改动 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16)。两项的联验和修订记录放在各自 PR。第 40 课若有变更，继续区分工况 B 的同沿上升时间 298.67 ns 与工作台读数 425.94 ns。实板未实测。

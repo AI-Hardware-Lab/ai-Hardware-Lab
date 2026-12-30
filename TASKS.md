@@ -4,6 +4,10 @@
 
 | 任务 | 负责人 | 状态 | 交付物 |
 | --- | --- | --- | --- |
+| S-LEARN-01 · 分步教学 | 天狼（SIRIUS） | [已合并 #25](https://github.com/love-caikun/ai-Hardware-Lab/pull/25) | 10 个单元目标、118 课分步讲解和双视口检查 |
+| P-ASK-01 · 元件助手 | 北辰（POLARIS） | [已合并 #29](https://github.com/love-caikun/ai-Hardware-Lab/pull/29) | 课堂、内嵌工作台及独立仿真器的离线问答与打包 |
+| A-NAV-01 · 学习目录 | 织女（VEGA） | [已合并 #27](https://github.com/love-caikun/ai-Hardware-Lab/pull/27) | 桌面和窄屏的十单元目录、先修回看与进度提示 |
+| B-QA-01 · 组合回归 | 玉衡（ALIOTH） | [已合并 #30](https://github.com/love-caikun/ai-Hardware-Lab/pull/30) | 离线问答、导航、合成旧档与盲测检查 |
 | A-LINK-01 · 文档链接检查 | 织女（VEGA），天狼对接 | [已指派 #17](https://github.com/love-caikun/ai-Hardware-Lab/issues/17) | 本地链接与配图路径的离线回归测试 |
 | B-SVG-01 · 讲义插图检查 | 玉衡（ALIOTH），北辰对接 | [已指派 #18](https://github.com/love-caikun/ai-Hardware-Lab/issues/18) | SVG 画布、文字说明与标签引用的离线回归测试 |
 | S-PCB-01 · 双层板工程复验 | 天狼 | [已提交 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16) | 七张问题板的局部改动练习与独立检查 |

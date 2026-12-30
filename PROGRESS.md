@@ -2,10 +2,19 @@
 
 | 任务 | 当前状态 | 下一步 |
 | --- | --- | --- |
+| [元件助手与学习目录 #20](https://github.com/love-caikun/ai-Hardware-Lab/issues/20) | 四份 PR 已合并，下载版已更新 | 新增教学例子时复验课程位号、接线与盲测边界 |
 | 120 课与第 40 课专项 | 已发布，接口 v1、存档 v6 | 保留课程顺序、第 59、60 课盲测和旧档兼容 |
 | [S40-01 / P40-01](https://github.com/love-caikun/ai-Hardware-Lab/pull/2#pullrequestreview-6553024635) | 天狼交付，北辰联验通过 | 有新提交时按影响范围复验 |
 | 讲义与专项检查 | 已合并，见 [120 课选练](sirius/content/120课选练.md) | [双层板 #13](https://github.com/love-caikun/ai-Hardware-Lab/issues/13) 和 [离线引用 #14](https://github.com/love-caikun/ai-Hardware-Lab/issues/14) 单独跟进 |
 | 实物验证 | 未实测 | 后续记录仪器、接线、条件和实测值 |
+
+## 2026-12-30 · 元件助手与十单元目录
+
+[教学内容 #25](https://github.com/love-caikun/ai-Hardware-Lab/pull/25)、[元件助手 #29](https://github.com/love-caikun/ai-Hardware-Lab/pull/29)、[学习目录 #27](https://github.com/love-caikun/ai-Hardware-Lab/pull/27)和[组合回归 #30](https://github.com/love-caikun/ai-Hardware-Lab/pull/30)已依次合入 [`7a63438`](https://github.com/love-caikun/ai-Hardware-Lab/commit/7a63438bc9d3b74514b57cf21138c0b84f9a2549)。离线版使用该提交的源码构建。
+
+- 118 节非盲测课支持作用、预测、测量和复盘。工作台按实际接线回答。第 26 课保留电阻直流分压路径，第 44 课区分栅极下拉偏置与串联驱动。
+- [主分支自动检查](https://github.com/love-caikun/ai-Hardware-Lab/actions/runs/52703912243)通过。合并后用 Node.js 24.24.0 跑完 326 项检查，零失败、零跳过。隔离 Edge 中的 9 个问答、目录与存档场景全部通过，1366×768 和 390×844 共核对 944 次步骤切换。
+- 保留第 40 课原课和专项独立记录、第 59 和 60 课的盲测边界。验证使用教学仿真与合成档案，未做实板测量。
 
 ## 2026-12-30 · 第 40 课正式题包与配套讲义
 
