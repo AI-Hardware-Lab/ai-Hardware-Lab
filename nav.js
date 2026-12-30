@@ -137,6 +137,9 @@ function createCourseNav() {
   function nextHint(m) {
     const cur = m.currentLesson;
     if (cur === 120) {
+      if (!m.units.every(unit => unit.items.every(item => item.done))) {
+        return '已到最后一课，请去「学习路线」查看未完成的练习，或 <a href="#1" data-nav-first="1">回到第 1 课</a>。';
+      }
       return '已完成全部 120 课，可在页面顶部「学习路线」复盘，或 <a href="#1" data-nav-first="1">回到第 1 课</a> 巩固基础。';
     }
     if (m.current >= m.total - 1 || m.total === 0) {
@@ -264,10 +267,12 @@ function createCourseNav() {
       const b = box.getBoundingClientRect(), r = currentEl.getBoundingClientRect();
       if (r.bottom > b.bottom - 4) box.scrollTop += (r.bottom - b.bottom) + 8;
       else if (r.top < b.top + 4) box.scrollTop -= (b.top + 4 - r.top);
-      // 同时保证当前单元的 summary 标题不被顶出可视区（课表 12 项高度远小于侧栏高度）。
+      // 标题和当前课放不下时，优先保留当前课。
       if (summary && typeof summary.getBoundingClientRect === 'function') {
         const s = summary.getBoundingClientRect();
-        if (s.top < b.top) box.scrollTop -= (b.top - s.top);
+        if (s.top < b.top && currentEl.getBoundingClientRect().bottom - s.top <= box.clientHeight) {
+          box.scrollTop -= b.top - s.top;
+        }
       }
     }
   }

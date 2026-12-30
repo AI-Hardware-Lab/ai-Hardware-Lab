@@ -286,7 +286,10 @@ test('先修回看边界与下一步：第 1 课可起步、pre 全部满足 1<=
 
   const m120 = LabNav.model({ lessons, current: 119 });
   const menu120 = LabNav.menuHtml(m120), nav120 = LabNav.navHtml(m120);
-  assert.ok(menu120.includes('已完成全部 120 课'));
+  for (const html of [menu120, nav120]) {
+    assert.match(html, /学习路线.*未完成的练习/);
+    assert.doesNotMatch(html, /已完成全部/);
+  }
   assert.ok(menu120.includes('href="#1"'));
   assert.equal(menu120.includes('#121'), false);
   assert.equal(nav120.includes('#121'), false);
@@ -333,6 +336,37 @@ test('HTML 转义：课名、单元名称与单元目标中的标签、引号与
   assert.ok(menu.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
   assert.equal(jump.includes('<img'), false);
   assert.ok(jump.includes('&lt;img'));
+});
+
+test('末课完成但前面有遗漏时，桌面和窄屏均不宣告全部完成', () => {
+  for (const missing of [0, 119, -1]) {
+    const m = LabNav.model({ lessons, current: 119, complete: i => i !== missing });
+    for (const html of [LabNav.menuHtml(m), LabNav.navHtml(m)]) {
+      assert.equal(html.includes('已完成全部 120 课'), missing === -1);
+      assert.equal(html.includes('未完成的练习'), missing !== -1);
+    }
+  }
+});
+
+test('目录仅在标题和当前课能同时完整显示时回滚到标题', () => {
+  for (const span of [260, 300, 398]) {
+    const env = makeMockEnv();
+    const { api } = loadInSandbox({ document: env.document });
+    const menu = env.nodes.menu;
+    menu.clientHeight = menu.getBoundingClientRect().height;
+    menu.scrollTop = 100;
+    menu.closest = () => null;
+    api.render({ lessons, current: 119 });
+    const row = menu.querySelector('[aria-current="step"]');
+    const heading = { getBoundingClientRect: () => ({ top: -50 - menu.scrollTop }) };
+    row.closest('details').querySelector = () => heading;
+    row.getBoundingClientRect = () => ({ top: span - 82 - menu.scrollTop, bottom: span - 50 - menu.scrollTop });
+    menu.querySelector = () => row;
+    api.revealCurrent();
+    const rect = row.getBoundingClientRect();
+    assert.ok(rect.top >= 0 && rect.bottom <= menu.clientHeight);
+    assert.equal(heading.getBoundingClientRect().top >= 0, span <= menu.clientHeight);
+  }
 });
 
 test('revealCurrent 展开所属 details，并在当前项超出可视区时滚动容器而不触发整页跳动', () => {
