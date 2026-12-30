@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="468" viewBox="0 0 960 468" role="img" aria-labelledby="title desc">
+  <title id="title">从温度输入到低侧驱动</title>
+  <desc id="desc">S 接入 ADC，Q 经串阻到 G 并分出指示灯支路，电机接在保护后的电源和低侧 NMOS 漏极 D 之间。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="468" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">沿 S、Q、G、D 追踪运行请求</text>
+  <text x="924" y="44" text-anchor="end" class="note">第 120 课　/　测点索引 · 未实测</text>
+  <rect x="28" y="74" width="904" height="329" rx="12" fill="white"/>
+  <g stroke="#173248" fill="none" stroke-width="3">
+    <path d="M110 135v25M110 212v70M110 332v36H804V322M110 244H230M392 244H533M600 244H730M462 244V307M462 351V368M804 135V155M804 213V266M110 368v10m-17 0h34m-28 7h22m-16 7h10"/>
+    <rect x="99" y="160" width="22" height="52"/>
+    <rect x="99" y="282" width="22" height="50"/>
+    <path d="M88 327l44 -42"/>
+    <rect x="230" y="201" width="162" height="86" rx="8" fill="#e5f3fb"/>
+    <rect x="533" y="233" width="67" height="22"/>
+    <rect x="381" y="307" width="162" height="44" rx="6" fill="#e5f3fb"/>
+    <path d="M730 244V293H740"/>
+    <rect x="740" y="266" width="128" height="56" rx="6" fill="#e3f5f2"/>
+    <circle cx="804" cy="184" r="29" fill="#e5f3fb"/>
+  </g>
+  <g fill="#007765"><circle cx="110" cy="244" r="6"/><circle cx="462" cy="244" r="6"/><circle cx="676" cy="244" r="6"/><circle cx="804" cy="236" r="6"/></g>
+  <g text-anchor="middle">
+    <text x="110" y="122">3.3 V</text><text x="804" y="122">受保护电机电源</text>
+    <text x="311" y="239">温控 MCU</text><text x="311" y="266" class="note">ADC → 迟滞判断</text>
+    <text x="462" y="335">限流与状态灯</text><text x="566" y="211" class="note">栅极串阻</text>
+    <text x="804" y="191">M</text><text x="804" y="301">低侧 NMOS</text>
+    <text x="110" y="269" style="fill:#007765" dx="-29">S</text>
+    <text x="462" y="222" style="fill:#007765">Q</text><text x="676" y="222" style="fill:#007765">G</text>
+    <text x="829" y="243" style="fill:#007765">D</text>
+  </g>
+  <text x="136" y="193">10 kΩ</text><text x="140" y="313">NTC</text><text x="817" y="350" class="note">源极</text>
+  <text x="137" y="392" class="note">公共参考地</text>
+  <text x="45" y="441" class="note">S、Q 对逻辑地读数。检查栅源与漏源电压时，以源极为参考。</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="432" viewBox="0 0 960 432" role="img" aria-labelledby="title desc">
+  <title id="title">Buck 与 LDO 测点</title>
+  <desc id="desc">P 是电感后的电源节点，通过走线到达 LDO 的输入 I，输出 O 向负载供电。P 对地有串联 ESR 的电容。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="432" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">沿供电路径分开看平均值、谷底和发热</text>
+  <text x="924" y="44" text-anchor="end" class="note">第 17 课　/　纸面设计 · 未实测</text>
+  <rect x="28" y="72" width="904" height="296" rx="12" fill="white"/>
+  <g fill="none" stroke="#173248" stroke-width="3">
+    <path d="M48 177H122M246 177H270a10 10 0 0 1 20 0a10 10 0 0 1 20 0a10 10 0 0 1 20 0a10 10 0 0 1 20 0H458M532 177H640M748 177H882V220M882 284V329H84M397 177V215M397 262V282M375 282h44M375 294h44M397 294V329M694 220V329M184 220V329M84 329v10m-20 0h40m-34 7h28m-22 7h16"/>
+    <rect x="122" y="134" width="124" height="86" rx="8" fill="#e5f3fb"/>
+    <rect x="640" y="134" width="108" height="86" rx="8" fill="#e5f3fb"/>
+    <rect x="458" y="166" width="74" height="22"/>
+    <rect x="386" y="215" width="22" height="47"/>
+    <rect x="871" y="220" width="22" height="64"/>
+  </g>
+  <g fill="#007765"><circle cx="397" cy="177" r="6"/><circle cx="593" cy="177" r="6"/><circle cx="801" cy="177" r="6"/></g>
+  <g text-anchor="middle">
+    <text x="82" y="159">12 V</text>
+    <text x="184" y="173">Buck</text><text x="184" y="198" class="note">开关级</text>
+    <text x="310" y="144">15 μH</text>
+    <text x="495" y="151">0.20 Ω</text><text x="495" y="215" class="note">供电路径</text>
+    <text x="694" y="183">LDO</text>
+    <text x="397" y="113" style="fill:#007765">P · 纹波</text>
+    <text x="593" y="113" style="fill:#007765">I · 谷底</text>
+    <text x="801" y="113" style="fill:#007765">O · 输出</text>
+    <path d="M397 123v42M593 123v42M801 123v42" stroke="#007765" stroke-dasharray="3 4"/>
+    <text x="801" y="209">3.3 V</text>
+  </g>
+  <text x="421" y="246" class="note">80 mΩ</text><text x="433" y="295" class="note">10 μF</text>
+  <text x="680" y="268" text-anchor="end" class="note">地电流 2 mA</text>
+  <text x="856" y="258" text-anchor="end" class="note">200 mA</text>
+  <text x="114" y="354" class="note">公共参考地</text>
+  <text x="42" y="405" class="note">P 与 I 之间有路径压降。所有电压都以同一地为参考，图中 I 为输入测点名。</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="466" viewBox="0 0 960 466" role="img" aria-labelledby="title desc">
+  <title id="title">阶跃后的两种速度</title>
+  <desc id="desc">P 经电阻接 A，电容从 A 接地。正常板 A0 与慢板 B、C 的曲线，1 和 3 ms 处有读数标记。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="466" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">同一个阶跃，三块板的响应</text>
+  <text x="924" y="44" text-anchor="end" class="note">第 04 课　/　模型预测 · 未实测</text>
+  <rect x="28" y="74" width="286" height="334" rx="10" fill="white"/>
+  <text x="48" y="110">测量 A 对地电压</text>
+  <path d="M60 194H103l6 -10 12 20 12 -20 12 20 12 -20 12 20 7 -10H258V257M228 257h60M228 269h60M258 269v54M234 323h48M242 331h32M250 339h16" class="trace" stroke="#173248" style="stroke-width:3"/>
+  <g fill="#007765"><circle cx="60" cy="194" r="6"/><circle cx="258" cy="194" r="6"/></g>
+  <text x="52" y="169">P</text><text x="127" y="160">R1</text><text x="250" y="169">A</text>
+  <text x="184" y="269">C1</text><text x="49" y="246" class="note">0 → 5 V</text>
+  <text x="49" y="380" class="note">初始电压为 0 V</text>
+  <rect x="334" y="74" width="598" height="334" rx="10" fill="white"/>
+  <text x="355" y="102" class="note">V</text>
+  <path class="grid" d="M392 382h500M392 112v270"/>
+  <text x="377" y="388" class="note" text-anchor="end">0</text><text x="392" y="405" class="note" text-anchor="middle">0</text>
+  <path class="grid" d="M392 328h500M492 112v270"/>
+  <text x="377" y="334" class="note" text-anchor="end">1</text><text x="492" y="405" class="note" text-anchor="middle">1</text>
+  <path class="grid" d="M392 274h500M592 112v270"/>
+  <text x="377" y="280" class="note" text-anchor="end">2</text><text x="592" y="405" class="note" text-anchor="middle">2</text>
+  <path class="grid" d="M392 220h500M692 112v270"/>
+  <text x="377" y="226" class="note" text-anchor="end">3</text><text x="692" y="405" class="note" text-anchor="middle">3</text>
+  <path class="grid" d="M392 166h500M792 112v270"/>
+  <text x="377" y="172" class="note" text-anchor="end">4</text><text x="792" y="405" class="note" text-anchor="middle">4</text>
+  <path class="grid" d="M392 112h500M892 112v270"/>
+  <text x="377" y="118" class="note" text-anchor="end">5</text><text x="892" y="405" class="note" text-anchor="middle">5</text>
+  <path class="axis" d="M392 112v270h500"/>
+  <path d="M492 112V382M692 112V382" stroke="#7d96a8" stroke-dasharray="4 5"/>
+  <g>
+    <polyline class="trace blue" points="392,382.00 402,356.31 412,333.06 422,312.02 432,292.99 442,275.76 452,260.18 462,246.08 472,233.32 482,221.77 492,211.33 502,201.88 512,193.32 522,185.58 532,178.58 542,172.25 552,166.51 562,161.32 572,156.63 582,152.38 592,148.54 602,145.06 612,141.92 622,139.07 632,136.49 642,134.16 652,132.05 662,130.15 672,128.42 682,126.86 692,125.44 702,124.16 712,123.01 722,121.96 732,121.01 742,120.15 752,119.38 762,118.68 772,118.04 782,117.47 792,116.95 802,116.47 812,116.05 822,115.66 832,115.31 842,115.00 852,114.71 862,114.46 872,114.22 882,114.01 892,113.82"/>
+    <polyline class="trace orange" points="392,382.00 402,379.31 412,376.65 422,374.02 432,371.41 442,368.83 452,366.28 462,363.75 472,361.24 482,358.76 492,356.31 502,353.88 512,351.47 522,349.09 532,346.73 542,344.39 552,342.08 562,339.79 572,337.52 582,335.28 592,333.06 602,330.86 612,328.68 622,326.52 632,324.39 642,322.28 652,320.18 662,318.11 672,316.06 682,314.03 692,312.02 702,310.03 712,308.06 722,306.11 732,304.18 742,302.27 752,300.37 762,298.50 772,296.64 782,294.81 792,292.99 802,291.19 812,289.40 822,287.64 832,285.89 842,284.16 852,282.45 862,280.75 872,279.07 882,277.41 892,275.76"/>
+    <circle cx="492" cy="211.33" r="5" fill="white" class="blue" stroke-width="3"/>
+    <circle cx="692" cy="125.44" r="5" fill="white" class="blue" stroke-width="3"/>
+    <circle cx="492" cy="356.31" r="5" fill="white" class="orange" stroke-width="3"/>
+    <circle cx="692" cy="312.02" r="5" fill="white" class="orange" stroke-width="3"/>
+  </g>
+  <text x="788" y="153" style="fill:#1865ad">A0</text>
+  <text x="740" y="326" style="fill:#a44313">B、C 重合</text>
+  <text x="920" y="444" text-anchor="end">阶跃后时间 / ms</text>
+  <text x="40" y="444" class="note">圆点标出 1 ms 与 3 ms 的读数位置</text>
+</svg>
