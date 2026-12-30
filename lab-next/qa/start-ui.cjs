@@ -95,11 +95,14 @@ async function setSlider(page, mv) {
   await page.waitForTimeout(25);
 }
 
-async function expectNight(page, mv, expected, note) {
-  await setSlider(page, mv);
+async function readNightState(page, mv, expected, note) {
+  // 只读核对：不写滑块、不派发 input，只读取当前滑块值、读数、灯态与 ARIA 同步状态。
+  // 键盘场景必须用它，避免按键失效时测试自己把目标值写进去造成假通过（SIRIUS #38 复核意见）。
   const m = await meter(page);
   // 独立分压/反算预期（不引用样章实现）。
   const expectedV = (mv / 1000).toFixed(3) + ' V';
+  assert.equal(await page.locator('#light').inputValue(), String(mv),
+    '滑块值应为 ' + mv + ' mV，实际 ' + (await page.locator('#light').inputValue()) + '（' + (note || '') + '）');
   assert.equal(m['采样点对地'], expectedV, mv + ' mV 采样点读数应 ' + expectedV + '（' + (note || '') + '）');
   assert.equal((await page.locator('#reading').innerText()).trim(), expectedV, '滑块读数与采样点不一致');
   const rup = 10 * (3300 - mv) / mv;
@@ -107,10 +110,14 @@ async function expectNight(page, mv, expected, note) {
     mv + ' mV 上臂阻值应约 ' + rup.toFixed(3) + ' kΩ，实际 ' + m['上臂光敏电阻']);
   assert.equal(m['输出状态'], expected === 'on' ? 'ON' : 'OFF', mv + ' mV 输出状态应为 ' + expected);
   assert.equal(await lampState(page), expected, '灯态文本与独立回差判定不一致');
-  assert.equal(Number(await page.locator('#light').inputValue()), mv, '滑块值未同步');
   const expectedAttr = (mv / 1000).toFixed(3) + ' 伏';
   assert.equal(await page.locator('#light').getAttribute('aria-valuetext'), expectedAttr, 'aria-valuetext 未同步');
   return expected;
+}
+
+async function expectNight(page, mv, expected, note) {
+  await setSlider(page, mv);
+  return readNightState(page, mv, expected, note);
 }
 
 async function loopScenario(url) {
@@ -281,19 +288,24 @@ async function nightScenario(url) {
       await expectNight(page, mv, state, '反复移动');
     }
 
-    // 键盘步进与 Home/End；步长为 1 mV。
+    // 键盘步进与 Home/End；步长为 1 mV。按完键后只读核对，绝不写滑块或派发 input（SIRIUS #38 复核意见）。
     assert.equal(await page.locator('#light').getAttribute('min'), '1000');
     assert.equal(await page.locator('#light').getAttribute('max'), '2200');
     assert.equal(await page.locator('#light').getAttribute('step'), '1');
     await page.locator('#light').focus();
     await page.keyboard.press('Home');
-    await expectNight(page, 1000, 'on', 'Home 到 1000 mV 开灯');
+    await readNightState(page, 1000, 'on', 'Home 到 1000 mV 开灯');
     await page.keyboard.press('End');
-    await expectNight(page, 2200, 'off', 'End 到 2200 mV 关灯');
+    await readNightState(page, 2200, 'off', 'End 到 2200 mV 关灯');
     await setSlider(page, 1401);
+    await readNightState(page, 1401, 'off', '键盘前置：1401 mV 灯灭');
     await page.locator('#light').focus();
     await page.keyboard.press('ArrowLeft');
-    await expectNight(page, 1400, 'on', '键盘步进 1 mV 到 1400 应开灯');
+    await readNightState(page, 1400, 'on', '按住焦点左移 1 mV 到 1400 应开灯');
+    await page.keyboard.press('ArrowRight');
+    await readNightState(page, 1401, 'on', '右移 1 mV 回 1401 应保持亮');
+    await page.keyboard.press('ArrowRight');
+    await readNightState(page, 1402, 'on', '再右移到 1402 仍保持亮');
 
     // 重置：回到 1600 mV 初始灭并清空记录。
     await page.locator('#reset').click();

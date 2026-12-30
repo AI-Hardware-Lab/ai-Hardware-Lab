@@ -1,16 +1,18 @@
 # B-START-01 新课程试学独立验收（玉衡 ALIOTH）
 
-关联 [#37](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/37)，基线 `main@3795b82`，分支 `assist/b-start-01`。本目录只放独立验收用例，不改样章实现、教学稿或目录。
+关联 [#37](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/37)（目录 UI 复验对应 [#36](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/36) / [A-START-01](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/41)），基线 `main@3795b82`，分支 `assist/b-start-01`。本目录只放独立验收用例，不改样章实现、教学稿或目录。
 
 ## 当前状态（请勿把计划写成通过）
 
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
-| 独立参照模型与复算向量（`start-logic.test.cjs`） | **已实跑通过（7 项）** | 不引用样章实现公式；覆盖 1.1 回路电流/压降/表笔，2.6 分压标定点、门限等号、未舍入边界、两种初态、两路回到 1600 mV、反复移动/重置 |
+| 独立参照模型与复算向量（`start-logic.test.cjs`） | **已实跑通过（8 项）** | 不引用样章实现公式；覆盖 1.1 回路电流/压降/表笔，2.6 分压标定点、门限等号、未舍入边界、两种初态、两路回到 1600 mV、反复移动/重置；`curriculum.md` 规划检查在样章合入后实跑 |
 | 1.1 浏览器验收（断线/错误候选/接回/换画法镜像/等电位与压降/表笔对调/清空重试） | **组合实跑通过** | 与北辰样章 `polaris/p-start-33@ee9581` 在隔离工作树合入后 PASS；本分支单独运行时因 `lab-next/index.html` 不在 main 显式 SKIP |
-| 2.6 浏览器验收（两种初态/边界/两路回到 1600 mV/反复移动/重置） | **组合实跑通过** | 同上；含 1400/1800 等号、1396/1404 与 1796/1804 邻近值、键盘 1 mV 步进 |
+| 2.6 浏览器验收（两种初态/边界/两路回到 1600 mV/反复移动/重置） | **组合实跑通过** | 同上；含 1400/1800 等号、1396/1404 与 1796/1804 邻近值、键盘 Home/End/←/→ 只读核对 |
 | 断网桌面 1440×960 / 窄屏 390×844、切小节重做、键盘、提示与反馈、旧版进度隔离 | **组合实跑通过** | 同上；旧版键 `pulselab:lessons:v2`、`pulselab:workbook:v2`、`pulselab:workspace:1` 用合成值种入并核对原样，外部请求与页面错误均为 0 |
-| 目录检查（RS-485、CAN 的原理图、PCB、故障任务） | **规划文本已核**；#36 目录 UI 待验 | `start-logic.test.cjs` 已对 `curriculum.md` 的 3.5 通信专题表、4.5 布线、5.5 排故做结构检查（样章合入后实跑通过）；织女 #36 的 `directory/` 候选到位后再补 UI 检查 |
+| 目录规划（`curriculum.md` 的 3.5 通信专题、4.5 布线、5.5 排故） | **规划文本已核** | `start-logic.test.cjs` 对 `curriculum.md` 结构检查；样章合入后实跑通过 |
+| 六章目录静态契约（`directory.test.cjs`） | **组合实跑通过（1 项）** | 对应织女 `assist/a-start-01@f0c9b2c`（#41）：37 节、仅 1.1/2.6 可试学、两条相对链接各两处（卡片 + 小节行）、3 个通信专题、4.5/5.5 练习标记；目录未合入时显式 skip |
+| 六章目录浏览器验收（`directory-ui.cjs`） | **组合实跑通过（2 场景 × 两档视口）** | 1366×768 与 390×844 离线：首屏两卡完整可见、规划无交互入口、键盘 skip-link/卡片 Enter/小节行 Enter 跳到样章 `#loop`/`#night`、零外链/零错误/零存储；目录未合入时显式 SKIP，缺样章时仅跳转部分 SKIP |
 
 ## 独立复算（节选自 `reference-model.cjs`）
 
@@ -41,14 +43,28 @@
 ## 运行
 
 ```sh
-# 独立复算（Node 24；本机 Node 22 亦可）
+# 独立复算与静态契约（Node 24；本机 Node 22 亦可；目录未合入时目录测试显式 skip）
 node --test lab-next/qa/start-logic.test.cjs
+node --test lab-next/qa/directory.test.cjs
 
-# 浏览器验收（样章未提供时无需 Playwright，直接输出 SKIP；样章到位后需本机 Playwright 与 Edge）
+# 浏览器验收（样章/目录未提供时无需 Playwright，直接输出 SKIP；到位后需本机 Playwright 与 Edge）
 NODE_PATH=<playwright node_modules 路径> node lab-next/qa/start-ui.cjs
+NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 ```
 
-浏览器脚本支持：`LAB_NEXT_SAMPLE=<html 路径>` 覆盖样章位置，`LAB_NEXT_CONTRACT=<json>` 覆盖定位器契约。
+浏览器脚本支持：`LAB_NEXT_SAMPLE=<html 路径>` 覆盖样章位置，`LAB_NEXT_DIR=<html 路径>` 覆盖目录位置，`LAB_NEXT_CONTRACT=<json>` 覆盖定位器契约（仅 `start-ui.cjs`）。
+
+## 键盘只读断言（回应天狼 #38 复核意见）
+
+`start-ui.cjs` 的键盘场景在按键后调用 `readNightState`：只读取滑块值、`#reading`、采样点/上臂阻值/输出状态、灯态与 `aria-valuetext`，不写滑块、不派发 `input`。这样方向键或 Home/End 失效时测试不会把目标值自己写进去而假通过。最短反证（隔离副本禁用 ArrowLeft）应停在 1401 mV / 灯灭并 FAIL；修复后为 1400 mV / 灯亮。
+
+## 六章目录接口（按 `assist/a-start-01@f0c9b2c` 实测）
+
+`directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
+
+- 结构：`#try .try-card` 两张首屏卡片；`li.lesson[data-lesson]` 共 37 节（`lesson--open` 仅 `1.1`/`2.6`，其余 35 节 `lesson--planned`）；非锚点链接只允许 `../index.html#loop`、`../index.html#night`（卡片与所在小节各一处）。
+- 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
+- 交互：`a.skip-link` 为第一个 Tab 焦点；两张卡片的 `开始试学` 与 1.1/2.6 小节行的 `去试学` 均能用键盘 Enter 跳到样章 `../index.html#loop` / `#night`（落到 `#loopTools` / `#nightTools`）。
 
 ## 样章接口（按 `polaris/p-start-33@ee9581` 实测）
 
