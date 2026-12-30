@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="518" viewBox="0 0 960 518" role="img" aria-labelledby="title desc">
+  <title id="title">连续范围内没有对应档位的两个例子</title>
+  <desc id="desc">上图为脉冲展宽 370 到 400 微秒，下图为 CAN 15 米时位速率 552.5 到 750 千比特每秒，两图的候选点都在区间外。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="518" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">允许范围与菜单选项</text>
+  <text x="924" y="44" text-anchor="end" class="note">蓝点为已有选项　/　绿色框为允许范围</text>
+  <g transform="translate(0,70)">
+    <rect x="25" y="0" width="910" height="189" rx="9" fill="white"/>
+    <text x="48" y="33" style="font-weight:bold">09　最坏轮询间距 330 µs</text>
+    <text x="906" y="33" class="note" text-anchor="end">展宽时间 / µs</text>
+    <path class="axis" d="M64 110H900l-8 -5m8 5 -8 5M64 104v12"/>
+    <text x="64" y="148" text-anchor="middle" class="note">0</text>
+    <rect x="489.5" y="85" width="34.5" height="50" fill="#c9f0e0" fill-opacity=".8" stroke="#007765" stroke-width="2"/>
+    <text x="506.75" y="71" text-anchor="middle" style="fill:#007765;font-weight:bold">370～400</text>
+    <circle cx="294" cy="110" r="6" fill="#184f89"/>
+    <text x="294" y="148" text-anchor="middle">200</text>
+    <circle cx="409" cy="110" r="6" fill="#184f89"/>
+    <text x="409" y="148" text-anchor="middle">300</text>
+    <circle cx="466.5" cy="110" r="6" fill="#184f89"/>
+    <text x="466.5" y="172" text-anchor="middle">350</text>
+    <circle cx="547" cy="110" r="6" fill="#184f89"/>
+    <text x="547" y="148" text-anchor="middle">420</text>
+    <circle cx="869" cy="110" r="6" fill="#184f89"/>
+    <text x="869" y="148" text-anchor="middle">700</text>
+  </g>
+  <g transform="translate(0,270)">
+    <rect x="25" y="0" width="910" height="189" rx="9" fill="white"/>
+    <text x="48" y="33" style="font-weight:bold">10　每秒 1700 帧，主干延至 15 m</text>
+    <text x="906" y="33" class="note" text-anchor="end">位速率 / kbit/s</text>
+    <path class="axis" d="M64 110H900l-8 -5m8 5 -8 5M64 104v12"/>
+    <text x="64" y="148" text-anchor="middle" class="note">0</text>
+    <rect x="506" y="85" width="158" height="50" fill="#c9f0e0" fill-opacity=".8" stroke="#007765" stroke-width="2"/>
+    <text x="585" y="71" text-anchor="middle" style="fill:#007765;font-weight:bold">552.5～750</text>
+    <circle cx="164" cy="110" r="6" fill="#184f89"/>
+    <text x="164" y="148" text-anchor="middle">125</text>
+    <circle cx="264" cy="110" r="6" fill="#184f89"/>
+    <text x="264" y="148" text-anchor="middle">250</text>
+    <circle cx="464" cy="110" r="6" fill="#184f89"/>
+    <text x="464" y="148" text-anchor="middle">500</text>
+    <circle cx="704" cy="110" r="6" fill="#184f89"/>
+    <text x="704" y="148" text-anchor="middle">800</text>
+    <circle cx="864" cy="110" r="6" fill="#184f89"/>
+    <text x="864" y="148" text-anchor="middle">1000</text>
+  </g>
+  <text x="44" y="493" class="note">先求下界与上界，再检查菜单中是否真的有落在区间内的值。两例都不能用最近的档位代替。</text>
+</svg>
