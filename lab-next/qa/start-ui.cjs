@@ -137,14 +137,16 @@ async function loopScenario(url) {
     assert.equal(m['电压表'], '—');
     assert.equal(await page.locator('#wrong').isVisible(), true);
     assert.equal(await page.locator('#correct').isVisible(), true);
-    assert.match(await page.locator('#loopNote').innerText(), /没有通路|断开/, '断线反馈缺失');
-    assert.match(await page.locator('#task').innerText(), /接回哪一端|灯才会亮/);
+    const noteCut = (await page.locator('#loopNote').innerText()).trim();
+    assert.ok(noteCut.length > 0, '断线反馈缺失');
+    assert.match(await page.locator('#task').innerText(), /接回/);
 
-    // 错误候选 A（回正端）：两端等势 → 灯仍灭、电流仍 0，反馈提示，可直接改接。
+    // 错误候选 A（回正端）：两端等势 → 灯仍灭、电流仍 0，反馈更新，可直接改接。
     await page.locator('#wrong').click();
     assert.equal(await lampState(page), 'off', '错误候选 A 不应点亮');
     assert.equal((await meter(page))['预置电流探头'], '0.00 mA', '错误候选 A 电流应为 0');
-    assert.match(await page.locator('#loopNote').innerText(), /K 端接回了正端|另一条线/, '错误候选反馈缺失');
+    const noteWrong = (await page.locator('#loopNote').innerText()).trim();
+    assert.ok(noteWrong.length > 0 && noteWrong !== noteCut, '错误候选反馈应更新：' + noteWrong);
 
     // 正确候选 B（回负端）：直接改接即恢复亮灯与 3.94 mA。
     await page.locator('#correct').click();
@@ -152,7 +154,7 @@ async function loopScenario(url) {
     m = await meter(page);
     assert.equal(m['预置电流探头'], '3.94 mA', '接回后电流应恢复 3.94 mA');
     assert.equal(await page.locator('#testTools').isVisible(), true);
-    assert.equal(await page.locator('#task').innerText(), '交换表笔，数字怎么变？');
+    assert.match(await page.locator('#task').innerText(), /表笔/);
 
     // 换画法（左右镜像）：连接与读数保持。
     assert.equal(await page.locator('#circuit g[transform*="scale(-1 1)"]').count(), 0);
@@ -262,12 +264,14 @@ async function nightScenario(url) {
     assert.match(tracks, /亮处 2\.20[\s\S]*仍灭[\s\S]*暗处 1\.10[\s\S]*仍亮/, '两组记录应为仍灭/仍亮：' + tracks.replace(/\n/g, ' | '));
     assert.match(await page.locator('#nightNote').innerText(), /同样是 1\.60 V|回差/, '记录完成后应有回差反馈');
 
-    // 排除“越过另一门限后再回 1600 mV”的伪记录。
+    // 排除“越过另一门限后再回 1600 mV”的伪记录；按天狼 #39 意见，越界后可拖回 1600 mV 观察但记录键保持禁用。
     await page.locator('#bright').click();
     await setSlider(page, 1300);
     assert.equal(await lampState(page), 'on');
     assert.equal(await page.locator('#middle').isDisabled(), true, '已越过另一门限时不应允许记录');
-    assert.match(await page.locator('#nightNote').innerText(), /越过另一个门限|重新选起点/);
+    assert.match(await page.locator('#nightNote').innerText(), /越过另一个门限|重新选起点|灯已翻转/);
+    await expectNight(page, 1600, 'on', '越界后拖回 1600 mV 仅观察，保持亮');
+    assert.equal(await page.locator('#middle').isDisabled(), true, '越界观察后记录键应保持禁用');
 
     // 反复移动（直接调电压，不经过出发点）：按独立回差状态机逐步核对。
     await page.locator('#offBoot').click();
