@@ -173,6 +173,36 @@ progress{max-width:86px;height:10px;accent-color:#00675d}
  #map .heroRow p{font-size:14px}
 }
 
+#edgeBench{margin:20px 0}
+#edgeHeading{font-size:clamp(19px,3vw,23px);margin-top:3px}
+.edgeGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:15px 0}
+.edgeGrid>section{min-width:0}
+.edgeFields{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.edgeFields label{flex:1;min-width:100px;font-size:14px;font-weight:bold}
+.edgeFields input,.edgeFields select{width:100%;margin-top:4px}
+#edgePresets,.edgeActions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#edgePresets button{min-width:42px;padding:5px 10px;border:1px solid var(--l);border-radius:9px;background:#f4faf6;font-size:14px}
+#edgePresets button[aria-pressed=true]{background:var(--g);color:white}
+#edgeMeter{border-radius:13px;align-items:center;grid-template-columns:.9fr .8fr 1.3fr;margin:15px 0}
+#edgeMeter[data-status=invalid]{display:block;background:#fff1dc;color:#823c0a;border:0}
+#edgeMeter strong{color:#ffda96}
+#edgeState{margin-top:14px;font-weight:bold}
+#edgeFacts dd{font:600 17px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+#edgeExplain{margin-top:12px}
+#edgeLog table{table-layout:fixed}
+#edgeLog th:first-child{width:10%}
+#edgeLog th:nth-child(3){width:12%}
+@media(max-width:780px){
+ .edgeGrid{grid-template-columns:minmax(0,1fr)}#edgeLog{padding:10px}#lab #edgeLog th,#lab #edgeLog td{font-size:12px;padding:8px 2px}
+ #lab .toolbar{justify-content:flex-start;gap:7px}#lab .toolbar a,#lab .toolbar button{padding:7px 10px;font-size:13px}
+ #progressBox{margin-right:auto}progress{max-width:54px}
+}
+@media(max-width:390px){
+ #lab .toolbar a,#lab .toolbar button{min-height:38px;padding:6px 8px}
+ #progressBox progress{display:none}
+ #edgeMeter strong{font-size:13px}
+}
+
 </style>
 <header><div class="bar"><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006b60"/><path d="M6 18H12L16 9L20 25L24 16H28" fill="none" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg><b>PulseLab</b><span>硬件实验室　/　工程项目库</span></div><a id="showLab" href="https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/40">GitHub 讨论 ↗</a><a class="ghost" id="showLibrary" href="#map" hidden>← 项目目录</a></div></header>
 <main id="map">
@@ -203,9 +233,46 @@ progress{max-width:86px;height:10px;accent-color:#00675d}
     </div>
     <div class="toolbar">
       <span id="progressBox"><progress id="meter" value="0" max="6" aria-label="通过的实验步骤"></progress><span id="total"></span></span>
+      <a class="ghost" id="openEdge" href="#limits">边界实验</a>
       <button id="download" class="ghost">导出实验报告 ↓</button>
     </div>
   </div>
+
+  <section id="edgeBench" hidden>
+    <div class="row"><div><div class="kicker">扩展练习　/　独立于六步验收</div>
+      <h2 id="edgeHeading" tabindex="-1">同一个码，一定是同一种状态吗？</h2></div>
+      <a href="#lab" class="ghost">← 回六步实验</a>
+    </div>
+    <div class="edgeGrid">
+      <section class="paper">
+        <h3>模拟发送端</h3>
+        <p class="sub">先切换输入看本地码，再点发送看远端。供电 15 V，取样线直接接到焊盘。</p>
+        <div class="edgeFields">
+          <label>R1 采样电阻<select id="edgeR"><option value="150">150 Ω</option><option value="250">250 Ω</option></select></label>
+          <label>输入 / mA<input id="edgeMA" type="number" min="0" max="23" step="0.01" value="4" inputmode="decimal"></label>
+        </div>
+        <div id="edgePresets" aria-label="切换电流预设"></div>
+        <div class="lineage" id="edgeMeter"></div>
+        <div class="edgeActions"><button class="primary" id="edgeSend">发送新帧</button><button class="ghost" id="edgeDrop">丢弃并超时</button></div>
+        <div class="edgeActions"><button class="ghost" id="edgeDuplicate">重复上一帧</button><button class="ghost" id="edgeLate">让缺帧迟到</button></div>
+        <p class="sub">输入限 0～23 mA，步长 0.01 mA。预设只修改本地输入，不会自动发帧。</p>
+      </section>
+      <section class="paper">
+        <div class="row"><h3>远端接收工具</h3><button class="ghost" id="edgeClear">清空本练习</button></div>
+        <p id="edgeState" role="status" class="note"></p>
+        <dl id="edgeFacts">
+          <dt>当前可见帧 · 序号 / 原始码</dt><dd id="edgeCurrent"></dd>
+          <dt>仅供对照的旧帧</dt><dd id="edgeHeld"></dd>
+          <dt>后续新帧确认的序号缺口</dt><dd id="edgeMissing"></dd>
+        </dl>
+        <div class="note" id="edgeWhy"></div>
+        <p class="sub">先发送 4 mA，再丢弃 16 mA，然后重复上一帧。试试新发 12 mA 后让缺帧迟到。哪次操作能刷新当前帧？</p>
+      </section>
+    </div>
+    <div id="edgeLog" class="paper"></div>
+    <div class="note" id="edgeExplain">对照 150 Ω 时的 22 和 22.1 mA。两个输入的码都是 4095，但只有后者超过 3.30 V。这里用已知模拟输入生成显式状态，远端只读取帧字段。实物若只有原始码，还需要额外的过量程证据。</div>
+  </section>
+  <div id="courseBench">
   <nav id="steps" aria-label="实验步骤"></nav>
   <section id="bench">
     <div id="side">
@@ -229,6 +296,7 @@ progress{max-width:86px;height:10px;accent-color:#00675d}
   <div id="labBottom">
     <details id="record"><summary>查看交付清单与本轮记录</summary><div id="journal"></div></details>
   </div>
+  </div>
   <footer>
     <div class="bar">
       <span>仅在本页保留本次仿真。刷新或关闭前可导出进度和读数。</span>
@@ -248,12 +316,14 @@ const Bench = (() => {
   const volts = code => code * 3300 / 4095;
   const load = ohm => ohm === 0 ? 3000 : 3000 * ohm / (ohm + 10);
   const reserve = (supply, r, ma = 20) => supply * 1000 - 8000 - ma * (50 + r);
+  const observe = flag=>({ok:'valid',open:'open-circuit',low:'below-lower-limit',
+    high:'above-nominal',clip:'over-range',budget:'budget'})[flag];
   const config = () => ({shunt:250, scale:250, supply:15, shared:true});
   const trial = () => ({cal:{}, readings:{}, open:null, lost:null, recovered:null});
   function start(){
     return {
       loadChecks:[], prior:false, explained:false, board:[], pins:[],
-      serial:0, remote:{}, word:null, first:null, lost:null, recovered:null,
+      serial:0, remote:{}, gaps:{}, edge:edge(), word:null, first:null, lost:null, recovered:null,
       old:[], cause:false, config:config(), mismatch:null, v2:trial()
     };
   }
@@ -263,6 +333,7 @@ const Bench = (() => {
     s.config[key] = value;
     s.v2 = trial();
     delete s.remote.current;
+    delete s.gaps.current;
   }
   function probe(cfg, ma, busy = false, cal = {}){
     const offset = busy && cfg.shared && ma !== 0 ? 20 : 0;
@@ -271,13 +342,59 @@ const Bench = (() => {
     if(headroom < 0) return {ma,headroom,mv:null,raw:null,estimated:null,flag:'budget'};
     const raw = adc(mv);
     const nominal = volts(raw) / cfg.scale;
-    const flag = ma === 0 ? 'open' : mv > 3300 ? 'clip' : 'ok';
+    const flag = ma === 0 ? 'open' : mv > 3300 ? 'clip' : ma < 4 ? 'low' : ma > 20 ? 'high' : 'ok';
     const scaled = cal[4] && cal[20] && cfg.scale === cfg.shunt &&
                    cal[20].raw > cal[4].raw;
     const estimated = flag !== 'ok' ? null : scaled
       ? 4 + (raw - cal[4].raw) * 16 / (cal[20].raw - cal[4].raw) : nominal;
-    return {ma, headroom, mv, raw, nominal, estimated, flag,
+    return {ma, headroom, mv, raw, nominal, estimated, flag, status:observe(flag),
             error:estimated === null ? null : Math.abs(estimated - ma)};
+  }
+  // 接收器只处理帧内的序号、码、采样状态。等待超时时单独保留旧帧作对照。
+  function receiver(){
+    return {last:null,current:null,missing:[],event:'idle',status:'no-data'};
+  }
+  function arrive(rx,frame){
+    if(!frame){
+      rx.current = null;
+      rx.status = rx.last?'old-data':'no-data';
+      rx.event = 'timeout';
+      return false;
+    }
+    const before = rx.last?.seq || 0;
+    if(frame.seq<=before){
+      rx.event = frame.seq===before?'duplicate':'late';
+      return false;
+    }
+    rx.event = frame.seq===before+1?'receive':'gap';
+    for(let n=before+1;n<frame.seq;n++) rx.missing.push(n);
+    rx.last=rx.current={seq:frame.seq,raw:frame.raw,status:frame.status};
+    rx.status=rx.current.status;
+    return true;
+  }
+  function edge(){
+    return {rx:receiver(),seq:0,lastDrop:null,history:[]};
+  }
+  function inject(t,action,ma=4,shunt=150){
+    let frame;
+    if(action==='repeat') frame=t.rx.last;
+    else if(action==='late') frame=t.lastDrop;
+    else{
+      if(!['send','drop'].includes(action) || !Number.isFinite(ma) || ma<0 || ma>23 ||
+         ![150,250].includes(shunt)) return null;
+      const r=probe({...config(),shunt,scale:shunt,shared:false},ma);
+      frame={seq:++t.seq,raw:r.raw,status:r.status};
+      if(action==='drop') t.lastDrop=frame;
+    }
+    if(!frame) return null;
+    const accepted=arrive(t.rx,action==='drop'?null:frame);
+    const rx=t.rx;
+    const row={action,seq:frame.seq,raw:frame.raw,sent:frame.status,event:rx.event,
+      current:rx.current,held:rx.current?null:rx.last,status:rx.status,accepted,
+      ma:action==='send'||action==='drop'?ma:null,shunt:action==='send'||action==='drop'?shunt:null};
+    t.history.push(row);
+    if(t.history.length>12) t.history.shift();
+    return row;
   }
   // 示意协议使用独立帧号和数据种类。使能过早撤销时帧无效，过晚撤销时丢回复。
   function send(s, kind, sample, mode='ok'){
@@ -285,15 +402,21 @@ const Bench = (() => {
     const {raw, flag} = sample;
     if(raw === null) throw new Error('回路余量不足，不能假定实际电流');
     const validFrame = mode !== 'drop' && mode !== 'early';
-    if(validFrame) s.remote[kind] = {seq,raw,flag};
+    const missing = validFrame ? (s.gaps[kind] || []) : [];
+    if(validFrame){
+      s.remote[kind] = {seq,raw,flag,status:observe(flag)};
+      s.gaps[kind]=[];
+    }else if(mode==='drop') (s.gaps[kind]??=[]).push(seq);
     const remote = s.remote[kind] || null;
     const ack = validFrame && mode !== 'late';
     const fresh = !!remote && remote.seq === seq && remote.raw === raw && remote.flag === flag;
-    return {...sample, seq, kind, mode, remote, fresh, ack};
+    const status=fresh?remote.status:remote?'old-data':'no-data';
+    return {...sample, seq, kind, mode, remote, fresh, ack, missing, status,
+            current:fresh?remote:null};
   }
   const received = r => !!(r && r.ack && r.fresh && r.remote &&
     r.remote.seq === r.seq && r.remote.raw === r.raw && r.remote.flag === r.flag);
-  const stale = (r,old) => !!(r && old && r.mode==='drop' && !r.fresh && !r.ack &&
+  const stale = (r,old) => !!(r && old && r.mode==='drop' && !r.fresh && !r.ack && !r.current && r.status==='old-data' &&
     r.remote && r.remote.seq === old.seq && r.remote.raw === old.raw && r.seq > old.seq);
   function transfer(s, action){
     if(['early','late','ok'].includes(action)){
@@ -301,6 +424,7 @@ const Bench = (() => {
       s.word = received(r) ? r : null;
       s.first = s.lost = s.recovered = null;
       delete s.remote.voltage;
+      delete s.gaps.voltage;
       return r;
     }
     if(!s.word) return null;
@@ -368,15 +492,15 @@ const Bench = (() => {
       [1650,2370].every(mv=>s.pins.includes(mv)),
       received(s.word) && s.word.raw===0x55aa && received(s.first) &&
         stale(s.lost,s.first) && received(s.recovered) && s.recovered.seq>s.lost.seq &&
-        s.recovered.raw===adc(2370),
+        s.recovered.raw===adc(2370) && s.recovered.missing.includes(s.lost.seq),
       ready(s),
       ready(s) && [4,20].every(ma=>received(v.cal[ma])) &&
         points.every(ma=>validPoint(v.readings[ma],ma)) && received(v.open) &&
         v.open.flag==='open' && v.open.raw===0 && validPoint(v.lastGood,4) &&
-        stale(v.lost,v.lastGood) && validPoint(v.recovered,16) && v.recovered.seq>v.lost.seq
+        stale(v.lost,v.lastGood) && validPoint(v.recovered,16) && v.recovered.seq>v.lost.seq && v.recovered.missing.includes(v.lost.seq)
     ];
   }
-  return {start,points,adc,volts,load,reserve,probe,transfer,adjust,baseline,ready,verify,status,validPoint};
+  return {start,edge,inject,points,adc,volts,load,reserve,probe,transfer,adjust,baseline,ready,verify,status,validPoint};
 })();
 </script>
 <script>
@@ -1025,8 +1149,8 @@ function showLink(){
 }
 function frameTable(rows){
   return table(['输入','本地序号 / 码','远端序号 / 码','状态'],rows.filter(Boolean).map(r=>[
-    r.kind==='word'?'测试字':r.kind==='voltage'?shortVolts(r.mv):r.ma+' mA',formatFrame(r),formatFrame(r.remote),
-    !r.fresh?'<span class="bad">'+(r.remote?'旧帧':'无帧')+'</span>':!r.ack?'无回复':r.flag==='ok'?'一致':labelFlag(r.flag)
+    r.kind==='word'?'测试字':r.kind==='voltage'?shortVolts(r.mv):r.ma+' mA',formatFrame(r),r.fresh?formatFrame(r.current):'—',
+    !r.fresh?'<span class="bad">'+(r.remote?'旧帧':'无帧')+'</span>':!r.ack?'无回复':r.missing.length?'一致，缺 #'+r.missing.join('、#'):r.flag==='ok'?'一致':labelFlag(r.flag)
   ]));
 }
 function drawLink(){
@@ -1038,7 +1162,7 @@ function drawLink(){
     ['本轮状态',!r?'待发送':!r.fresh?(r.remote?'旧帧':'无帧'):r.ack?'已回复':'无回复']]);
   $('evidence').innerHTML='<h3>电压节点交付记录</h3>'+
     (s.word?frameTable([s.word,s.first,s.lost,s.recovered]):sub('等待测试字完整往返，再写入采样记录。'))+
-    sub('测试字一行以十六进制显示，其余为十进制 ADC 码。只采信当前序号的记录。');
+    sub('测试字以十六进制显示，其余为十进制 ADC 码。丢帧时当前读数留空，旧帧只供对照。');
   progress();
   if(!r) return notifyLab('先用默认时序发送测试字。观察接收端能否还原它。');
   if(r.mode==='early') return notifyLab('过早释放，接收端没有得到本轮完整帧。等最后一位发完再释放总线。','bad');
@@ -1176,7 +1300,7 @@ function report(){
     '<h3>B1　启动诊断</h3>'+(s.board.length?table(['板号','VDD','NRST','心跳','结论'],s.board.map(i=>[['甲','乙','丙'][i],...boardCases[i].slice(0,3),boardCases[i][4]])):blanks)+
     '<h3>B2　量化与回算</h3>'+(pins.length?table(['输入','参考','原始码','回算'],pins):blanks)+
     '<h3>B5　收发、丢帧与恢复</h3>'+(transport.length?frameTable(transport):blanks)+
-    sub('测试字为十六进制 55AA，采样载荷为十进制原始码。远端保留的旧序号不能计为本轮读数。')+
+    sub('测试字为十六进制 55AA，采样载荷为十进制原始码。远端保留的旧序号不能计为本轮读数，缺失序号的当前读数留空。')+
     '<h2>V2　电流输入</h2><p>给定变送器至少需 8 V，回路线阻共 50 Ω。TP1 跨接采样电阻，ADC 按 0～3300 mV 对应 0～4095 四舍五入。</p>'+
     (r.length?'<h3>原方案 · 四点记录</h3>'+analogTable(r)+frameTable(r)+
        '<p>旧版模拟输入链路为变送器 → 线阻 → R1 → 回路负端。原方案用 250 Ω，超过 3.30 V 时只记录饱和状态。</p>':blanks)+
@@ -1189,6 +1313,7 @@ function report(){
     (current.length?analogTable(current)+table(['输入','用途','绝对误差 mA','验收'],current.map(x=>[x.ma+' mA',[4,20].includes(x.ma)?'端点校准':'独立验证',x.error.toFixed(5),Bench.validPoint(x,x.ma)?'通过':'未过']))+
     frameTable([...current,v.open,v.lastGood,v.lost,v.recovered]):'')+
     '<p>用 4 与 20 mA 两点线性校准，12 与 16 mA 独立复验。每点绝对误差 ≤ 0.05 mA，序号和原始码一致，并完成断线、旧帧和恢复检查。</p>'+
+    (s.edge.history.length?'<h2>扩展练习 · 最近 12 次操作</h2>'+logTable(s.edge)+sub('已确认的缺口 '+(s.edge.rx.missing.join('、')||'无')+'。此练习独立于主线验收。'):'')+
     '<p>后续实板工作仍需核对输入保护、功耗与器件公差、原理图、PCB、物料清单和实际测量。此处仅为理想模型的计算记录。</p></html>';
 }
 function downloadReport(){
@@ -1200,6 +1325,70 @@ function downloadReport(){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
+
+
+const edgeNames={'no-data':'等待首帧','valid':'有效','open-circuit':'开路','below-lower-limit':'低于下限',
+  'above-nominal':'超出标称上限','over-range':'超量程','old-data':'旧数据'};
+const edgeEvents={idle:'尚未发送',receive:'已接收',gap:'收到跳号帧',timeout:'等待超时',duplicate:'重复帧已忽略',late:'迟到帧已拒绝'};
+function logTable(t){
+  if(!t.history.length) return sub('还没有发帧。改变输入只更新本地预览。');
+  return table(['来帧 #','输入 mA / Ω','本地码','接收处理','当前 # / 码','远端状态'],t.history.map(r=>[
+    r.seq,r.ma===null?'重放':r.ma+' / '+r.shunt,r.raw,edgeEvents[r.event],formatFrame(r.current),edgeNames[r.status]
+  ]));
+}
+function edgePreview(){
+  const ma=$('edgeMA').valueAsNumber,shunt=Number($('edgeR').value);
+  const valid=$('edgeMA').validity.valid && Number.isFinite(ma);
+  $('edgeSend').disabled=$('edgeDrop').disabled=!valid;
+  for(const b of $('edgePresets').children) b.setAttribute('aria-pressed',String(ma===Number(b.value)));
+  if(!valid){
+    $('edgeMeter').innerHTML='<div>请输入 0 到 23 之间的数值，最多两位小数。</div>';
+    $('edgeMeter').dataset.status='invalid';return;
+  }
+  const v=Bench.probe({shunt,supply:15,shared:false,scale:shunt},ma);
+  $('edgeMeter').dataset.status=v.status;
+  $('edgeMeter').innerHTML='<div><small>TP1 / V</small><b>'+Number((v.mv/1000).toFixed(5))+'</b></div>'+
+    '<div><small>原始码</small><b>'+v.raw+'</b></div>'+
+    '<div><small>本地状态</small><strong>'+edgeNames[v.status]+'</strong></div>';
+}
+function drawEdge(){
+  const t=s.edge,r=t.rx;
+  $('edgeState').dataset.status=r.status;
+  $('edgeState').className='note '+(r.status==='valid'?'good':r.status==='no-data'?'':'warning');
+  show('edgeState',edgeNames[r.status]+' · '+edgeEvents[r.event]);
+  show('edgeCurrent',formatFrame(r.current));
+  show('edgeHeld',formatFrame(r.current?null:r.last));
+  show('edgeMissing',r.missing.length?r.missing.map(n=>'#'+n).join('、'):'尚无已确认缺口');
+  $('edgeDuplicate').disabled=!r.last;
+  $('edgeLate').disabled=!t.lastDrop||!r.last||t.lastDrop.seq>=r.last.seq;
+  const why={
+    idle:'发送有效下限 4 mA 作参照。开路和低于下限的信号会传送不同的状态。',
+    receive:'新帧已到达。即便收到异常状态，也有新序号，和完全未收到帧的情形不同。',
+    gap:'已用新的序号更新当前帧，跳过的序号留空。试着让缺帧迟到。',
+    timeout:'当前读数为空。若之前收到过帧，旧值只留在对照栏。等下一帧到达才能确认缺口。',
+    duplicate:'这个序号已接收过。重复旧帧不会刷新当前状态，也不能解除超时。',
+    late:'过期序号不能改写现在的读数，缺口仍保留，记录中不会补入合成值。'
+  };
+  show('edgeWhy',why[r.event]);
+  $('edgeLog').innerHTML='<h3>收发记录 · 最近 12 次操作</h3>'+logTable(t);
+  edgePreview();
+}
+for(const n of [0,0.5,3.5,3.9,3.99,4,12,16,20,22,22.1]){
+  const b=make('button',$('edgePresets'),String(n));
+  b.value=n;
+  b.onclick=()=>{$('edgeMA').value=n;edgePreview()};
+}
+$('edgeR').onchange=$('edgeMA').oninput=edgePreview;
+for(const [key,action] of Object.entries({edgeSend:'send',edgeDrop:'drop',edgeDuplicate:'repeat',edgeLate:'late'})){
+  $(key).onclick=()=>{
+    Bench.inject(s.edge,action,$('edgeMA').valueAsNumber,Number($('edgeR').value));
+    drawEdge();
+  };
+}
+function clearEdge(){
+  s.edge=Bench.edge();$('edgeMA').value=4;$('edgeR').value='150';drawEdge();
+}
+$('edgeClear').onclick=clearEdge;
 
 for(const [i,[id,name]] of steps.entries()){
   const b=make('button',$('steps'),'');
@@ -1223,13 +1412,16 @@ $('redo').onclick=()=>{$('resetBox').hidden=false;$('cancel').focus()};
 $('cancel').onclick=()=>{$('resetBox').hidden=true;$('redo').focus()};
 $('reset').onclick=()=>{
   s=Bench.start();pcbMode=false;resistance=0;boardNo=0;pinMV=1650;blind=false;lastTx=null;lastTest=null;
-  $('resetBox').hidden=true;$('record').open=false;move(0);
+  $('resetBox').hidden=true;$('record').open=false;clearEdge();move(0);if(location.hash==='#limits') location.hash='lab';
 };
 let started=false;
 function openView(){
   const anchor=location.hash.slice(1);
   const requested=['a1','b1','b2','b5','c2','d1'].indexOf(anchor);
-  const lab=anchor==='lab'||requested!==-1;
+  const limits=anchor==='limits';
+  const lab=limits||anchor==='lab'||requested!==-1;
+  $('courseBench').hidden=limits;$('openEdge').hidden=limits;$('edgeBench').hidden=!limits;
+  if(limits) drawEdge();
   $('map').hidden=lab;$('lab').hidden=!lab;
   $('showLibrary').hidden=!lab;$('showLab').hidden=lab;
   if(lab&&(!started||requested!==-1)){move(Math.max(0,requested),false);started=true}

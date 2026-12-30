@@ -124,7 +124,28 @@ async function run(browser,width,tmp){
     await click('t16');await click('topen');await msg(/开路/);
     await click('tdrop');await msg(/旧帧/);await total(5);
     await click('trecover');await total(6);await photo('verified');
-    await download('advance','verified');
+    await click('openEdge');await q('#edgeBench').waitFor();
+    const send=async(ma,status)=>{
+      await q('#edgeMA').fill(String(ma));
+      await click('edgeSend');
+      assert.equal(await q('#edgeState').getAttribute('data-status'),status);
+    };
+    await send(0,'open-circuit');await send(3.99,'below-lower-limit');
+    await send(22,'above-nominal');await text('#edgeCurrent',/4095/);
+    await send(22.1,'over-range');await text('#edgeCurrent',/4095/);
+    await option('edgeR',250);await send(16,'over-range');
+    await send(10.12,'valid');await text('#edgeCurrent',/3140/);
+    await q('#edgeMA').fill('24');assert.ok(await q('#edgeSend').isDisabled());
+    await click('edgeClear');
+    await send(4,'valid');await q('#edgeMA').fill('16');await click('edgeDrop');
+    await text('#edgeState',/旧数据/);await text('#edgeCurrent',/^—$/);
+    await text('#edgeHeld',/#1 \/ 745/);await click('edgeDuplicate');
+    await text('#edgeState',/旧数据.*重复/);
+    await send(12,'valid');await text('#edgeMissing',/#2/);
+    await click('edgeLate');await text('#edgeState',/迟到帧已拒绝/);
+    await text('#edgeCurrent',/#3 \/ 2234/);await photo('limits');
+    await hit('#edgeBench a[href="#lab"]');await q('#advance').waitFor();
+    await total(6);await download('advance','verified');
     await click('showLibrary');await q('#mapTitle').waitFor();
     await paths.nth(1).click();await q('#list button').nth(3).click();await click('tryLink');
     await q('#scale').waitFor();await total(6);await option('scale',250);await total(4);
@@ -134,7 +155,7 @@ async function run(browser,width,tmp){
     await click('redo');await click('reset');await total(0);
     assert.equal(await p.evaluate(()=>JSON.stringify({...localStorage})),legacy);
     assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
-    console.log(width+' px · 8 个视图、16 份说明、六步仿真、异常与重做、2 份报告、存储隔离、零外部请求，全部通过');
+    console.log(width+' px · 8 个视图、16 份说明、六步仿真、边界与重放、异常与重做、2 份报告、存储隔离、零外部请求，全部通过');
   }catch(e){
     console.error('width',width,'errors',errors,'requests',requests);
     throw e;

@@ -173,3 +173,79 @@ test('P-LIB-01 · 改动任一参数撤销通过，恢复参数也必须重新�
     assert.equal(s.old.length,4);
   }
 });
+test('P-LIB-01 · 断线、欠量程、额定、超标称和真正饱和各自独立',()=>{
+  const t=B.edge();
+  const cases=[
+    [0,'open-circuit'],[0.5,'below-lower-limit'],[3.5,'below-lower-limit'],
+    [3.9,'below-lower-limit'],[3.99,'below-lower-limit'],[4,'valid'],[20,'valid'],
+    [20.01,'above-nominal'],[22,'above-nominal'],[22.1,'over-range']
+  ];
+  for(const [current,status] of cases){
+    const r=B.inject(t,'send',current,150);
+    assert.equal(r.status,status);
+    assert.equal(r.current.raw,Math.min(4095,Math.round(current*150*4095/3300)));
+    if(current>=22) assert.equal(r.raw,4095);
+  }
+  assert.equal(B.inject(t,'send',12,250).raw,B.inject(t,'send',20,150).raw);
+  assert.equal(B.inject(t,'send',16,250).status,'over-range');
+  const before=t.seq;
+  for(const invalid of [-1,23.1,Infinity,NaN]) assert.equal(B.inject(t,'send',invalid),null);
+  assert.equal(before,t.seq);
+  assert.equal(t.history.length,12);
+});
+test('P-LIB-01 · 超时后重复帧保持过期，迟到帧不能覆盖新值或填补缺口',()=>{
+  const t=B.edge();
+  assert.equal(B.inject(t,'repeat'),null);
+  assert.equal(B.inject(t,'late'),null);
+  const base=B.inject(t,'send',4),lost=B.inject(t,'drop',16),repeat=B.inject(t,'repeat');
+  assert.equal(lost.status,'old-data');
+  assert.equal(lost.current,null);
+  assert.equal(lost.held.seq,base.seq);
+  assert.equal(repeat.event,'duplicate');
+  assert.equal(repeat.accepted,false);
+  assert.equal(repeat.status,'old-data');
+  assert.equal(repeat.current,null);
+  const fresh=B.inject(t,'send',12);
+  assert.equal(fresh.current.seq,3);
+  assert.equal(fresh.current.raw,2234);
+  assert.deepEqual(Array.from(t.rx.missing),[2]);
+  const old=B.inject(t,'late');
+  assert.equal(old.event,'late');
+  assert.equal(old.accepted,false);
+  assert.equal(old.current.seq,3);
+  assert.equal(old.current.raw,2234);
+  assert.deepEqual(Array.from(t.rx.missing),[2]);
+  assert.equal(B.inject(t,'send',0).status,'open-circuit');
+  assert.equal(B.inject(t,'drop',22.1).status,'old-data');
+  assert.equal(B.inject(t,'drop',3.99).status,'old-data');
+  assert.equal(B.inject(t,'send',22.1).status,'over-range');
+  assert.deepEqual(Array.from(t.rx.missing),[2,5,6]);
+});
+test('P-LIB-01 · 首帧丢失、主线丢帧和扩展练习的记录互不干扰',()=>{
+  const s=complete();
+  const rx=s.edge.rx;
+  assert.equal(B.inject(s.edge,'drop',20).status,'no-data');
+  assert.equal(rx.current,null);
+  B.inject(s.edge,'send',4);
+  assert.deepEqual(Array.from(rx.missing),[1]);
+  assert.equal(s.v2.lost.current,null);
+  assert.equal(s.v2.lost.status,'old-data');
+  assert.deepEqual(Array.from(s.v2.recovered.missing),[s.v2.lost.seq]);
+  assert.equal(B.status(s)[5],true);
+});
+test('P-LIB-01 · 4602 组电流与电阻组合按整数比例核对，包括 10.12 mA 半码',()=>{
+  for(const shunt of [150,250]){
+    const c={supply:15,shunt,scale:shunt,shared:false};
+    for(let i=0;i<=2300;i++){
+      // i 为百分之一 mA，u 为百分之一 mV。先用整数保留分子，再一次取整。
+      const u=i*shunt;
+      const expected=Math.min(4095,Math.floor((2*u*4095+330000)/660000));
+      const r=B.probe(c,i/100);
+      assert.equal(r.raw,expected,i+' × 0.01 mA @ '+shunt+' Ω');
+      assert.equal(r.status,u>330000?'over-range':i===0?'open-circuit':
+        i<400?'below-lower-limit':i<=2000?'valid':'above-nominal');
+    }
+  }
+  const c={supply:15,shunt:250,scale:250,shared:false};
+  assert.deepEqual([10.11,10.12,10.13].map(ma=>B.probe(c,ma).raw),[3136,3140,3143]);
+});
