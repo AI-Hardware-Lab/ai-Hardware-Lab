@@ -61,3 +61,11 @@
 .qaSide:empty,.qaAnswer[hidden]{display:none!important}
 .qaRoot .qaYes{color:var(--qa-mark);background:var(--qa-bg);border-color:var(--qa-mark)}
 .qaRoot .qaNo{color:var(--qa-warn);background:var(--qa-bgd);border-color:var(--qa-warn)}
+.qaSteps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.qaSteps button{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 2px;border-color:transparent;background:var(--qa-bg)}
+.qaSteps span{font-size:11px;opacity:.85}
+.qaSteps [aria-pressed=true]{background:var(--qa-cta);color:var(--qa-contrast)}
+.qaStepText{line-height:1.85;font-size:15px;padding:14px 16px}
+.qaWalk{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.qaWalk button:first-child:not(:only-child){margin-right:auto}
+@media(max-width:370px){.qaSteps span{display:none}}

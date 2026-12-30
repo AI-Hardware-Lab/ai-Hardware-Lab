@@ -1489,6 +1489,11 @@ function initialize(){
   matchMedia('(max-width:760px)').onchange=e=>{showLib=!e.matches;panels()};
   panels();library();save();refresh(true);
   new ResizeObserver(()=>fit()).observe(board);
+  const selectPart=id=>{
+    if(!getPart(id))return;
+    cancel();choose(id);$('inspector').scrollTop=0;
+  };
+  const readGuide=()=>({doc,selected,live:samples.at(-1),error,open:showInfo,choose:selectPart});
   if(host){
     body.classList.add('inClass');
     if(innerHeight<375)scopeSize('small');
@@ -1500,7 +1505,7 @@ function initialize(){
       setRun:on=>{if(sim&&running!==on)runToggle()},
       flows:on=>{flowOn=on;toolState();animateFlow(0)},
       inspect:()=>({selected,error,dt,substeps,t:samples.at(-1)?.time,r:samples.at(-1)?.readings?.[selected]}),
-      select:id=>{if(getPart(id)){cancel();choose(id);$('inspector').scrollTop=0}},
+      select:selectPart,
       open:d=>{
         if(modal.open)modal.close();
         $('search').value='';library();loadDoc(validate(d),true);
@@ -1522,10 +1527,13 @@ function initialize(){
     };
     globalThis.PulseWorkbench=boardAPI;
     if(host.partGuide){
-      partGuide=host.partGuide($('inspection'),()=>({doc,selected,live:samples.at(-1),error,open:showInfo,choose:id=>boardAPI.select(id)}));
+      partGuide=host.partGuide($('inspection'),readGuide);
       boardAPI.askPart=()=>{showInfo=true;if(innerWidth<=760)showLib=false;panels();partGuide.open()};
     }
     host.ready(boardAPI);
+  }else{
+    partGuide=PartGuide.dock($('inspection'),readGuide);
+    $('openInfo').title='属性、元件助手与通道设置';
   }
   requestAnimationFrame(frame);
 }

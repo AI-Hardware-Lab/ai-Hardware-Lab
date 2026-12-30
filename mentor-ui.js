@@ -2,7 +2,10 @@
    Everything stays local, including the netlist and any text entered here. */
 (()=>{
 'use strict';
-const M=LabMentor,E=LabEngineering,C=CircuitDoc,h=PulsePlus.e;
+const M=LabMentor,E=LabEngineering,C=CircuitDoc;
+const h=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const classroom=window.PulseHub;
+const session={attempts:0,correct:0,saved:[]};
 const glyph='<svg class="qaIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M5 11h3l2-4 3 8 2-4h4"/></svg>';
 const b=(key,s,cl='')=>'<button type="button" class="'+cl+'" data-qact="'+h(key)+'">'+h(s)+'</button>';
 const group=(id,tip,list,selected)=>'<select data-qa="'+id+'" aria-label="'+tip+'">'+list.map(([v,t])=>'<option value="'+h(v)+'" '+(v===selected?'selected':'')+'>'+h(t)+'</option>').join('')+'</select>';
@@ -27,12 +30,34 @@ function links(m,doc,canTest){
  (list.length?'<div class="qaEdit">'+group('param','对照参数',list.map(f=>[f.key,f.name.replace(m.id+' · ','')+' '+f.unit]),list[0].key)+'<input inputmode="decimal" data-qa="test" maxlength="26" placeholder="新数值" aria-label="副本参数"></div>':'')+
  '<div class="qaActions">'+(list.length?b('try','试改数值'):'')+b('remove','试拆 '+m.id)+'</div><div class="qaResult" aria-live="polite"></div></div>';
 }
-function article(m,z,mini){
+const stages=['role','predict','measure','review'];
+const stageTitles={role:'作用',predict:'预测',measure:'测量',review:'复盘'};
+function lessonStep(m,z){
+ if(!z.reference||!m.id||m.cmd!=='role'||z.lesson===59||z.lesson===60)return;
+ return window.LabLearningSteps?.examples.find(x=>x.lesson===z.lesson&&x.part===m.id);
+}
+function guidedAnswer(m,z,example,stage){
+ const index=stages.indexOf(stage);
+ const focus=globalThis.LabRoles?.[z.lesson-1];
+ const role=focus?.id===m.id?focus.role:m.line.split(/(?<=。)/)[0];
+ const tabs=stages.map((key,i)=>
+   '<button type="button" data-qa-step="'+key+'" aria-pressed="'+(key===stage)+'">'+
+   '<span>'+(i+1)+'</span>'+stageTitles[key]+'</button>').join('');
+ const next=stages[index+1];
+ return '<div class="qaSteps" role="group" aria-label="分步学习">'+tabs+'</div>'+
+   '<div class="qaMain qaStepText">'+h(stage==='role'?role:example[stage])+'</div>'+
+   '<div class="qaWalk">'+(index?b('previous','上一步'):'')+
+   (next?b('advance','下一步 · '+stageTitles[next],'qaSend'):b('restart','回看作用'))+'</div>'+
+   (stage==='measure'||stage==='review'?links(m,z.doc,true):'');
+}
+function article(m,z,mini,stage='role'){
  if(m.error)return '<div class="qaWarning">'+h(m.error)+'</div>';
  const attr=m.id?m.id+' · '+m.title:m.title;
  let body='<div class="qaHeading"><b>'+h(attr)+'</b><span>'+h(m.value||'')+'</span></div>'+
  '<div class="qaKind">'+h(m.role)+'　/　'+h(heading[m.cmd])+'</div>';
  if(m.note)body+='<div class="qaWarning">'+h(m.note)+'</div>';
+ const example=lessonStep(m,z);
+ if(example)return body+guidedAnswer(m,z,example,stage);
  body+='<div class="qaMain">'+h(m.line)+'</div>';
  for(const s of new Set([m.more,m.additional,m.exactly].filter(v=>v&&v!==m.line)))body+='<p>'+h(s)+'</p>';
  if(z.error&&m.id)body+='<div class="qaWarning">求解器提示　'+h(z.error)+'</div>';
@@ -42,13 +67,14 @@ function article(m,z,mini){
  if(m.cmd!=='remove')body+=more('如果拆掉',m.remove);
  if(m.detail&&![m.line,m.more].includes(m.detail))body+=more('器件模型与端子',m.detail);
  if(m.fields?.length)body+=more('当前参数',m.fields.join('，'));
- if(m.lesson)body+='<div class="qaTiny">可继续学 · 第 '+m.lesson+' 课　'+h(LabConcepts.info(m.lesson).focus)+'</div>';
+ if(m.lesson&&window.LabConcepts&&!z.blind)body+='<div class="qaTiny">可继续学 · 第 '+m.lesson+' 课　'+h(LabConcepts.info(m.lesson).focus)+'</div>';
  return body+links(m,z.doc,!!m.p);
 }
 function create(root,get,watch){
  const mini=!!watch,doc=root.ownerDocument,$=q=>root.querySelector(q);
  let request='',type='',named='',lastId='',latest='',m=null,ctx=null,quiz=null;
- const progress=()=>M.shelf(PulseHub.growth());
+ let stage='role';
+ const progress=()=>classroom?M.shelf(classroom.growth()):session;
  function showQuiz(next=false,pick=-1){
     const data=progress();
     if(!quiz||next)quiz=M.quiz(m,get().doc,data.attempts);
@@ -56,7 +82,7 @@ function create(root,get,watch){
     if(!q){$('.qaSide').innerHTML='<p>请先选择一个元件。</p>';return}
     if(pick>=0&&q.picked==null){
        q.picked=pick;data.attempts++;if(pick===q.key)data.correct++;
-       PulseHub.persist();
+       classroom?.persist();
     }
     const marked=q.picked!=null;
     $('.qaAnswer').hidden=true;
@@ -69,12 +95,13 @@ function create(root,get,watch){
    const data=progress(),empty=!data.saved.length;
    if(save&&!m.error){
       const title=$('.qaSource').textContent+' '+(m.id||m.title||'');
-      const entry={q:latest||heading[m.cmd]||'作用',answer:[m.note,m.line,m.more,m.additional,$('.qaResult')?.innerText].filter(Boolean).join(' ').slice(0,1600),date:LabGrowth.key(),title:title.slice(0,115)};
+      const step=$('.qaStepText');
+      const entry={q:step?stageTitles[stage]:latest||heading[m.cmd]||'作用',answer:[m.note,step?.textContent||m.line,m.more,m.additional,$('.qaResult')?.innerText].filter(Boolean).join(' ').slice(0,1600),date:classroom?LabGrowth.key():new Date().toLocaleDateString(),title:title.slice(0,115)};
       data.saved=data.saved.filter(t=>t.q!==entry.q||t.title!==entry.title||t.answer!==entry.answer);
-      data.saved.push(entry);data.saved=data.saved.slice(-30);PulseHub.persist();
+      data.saved.push(entry);data.saved=data.saved.slice(-30);classroom?.persist();
    }
    $('.qaAnswer').hidden=true;
-   $('.qaSide').innerHTML='<strong>我的问答 · '+data.saved.length+' / 30</strong><small>只保存主动收藏的快照，随完整备份导出。超出 30 条时移除最早一条。</small>'+
+   $('.qaSide').innerHTML='<strong>我的问答 · '+data.saved.length+' / 30</strong><small>'+(classroom?'收藏随完整备份导出。':'收藏和自测仅保留到本页关闭或刷新。')+'超出 30 条时移除最早一条。</small>'+
     (data.saved.length?[...data.saved].reverse().map((t,j)=>'<details '+(j?'':'open')+'><summary>'+h(t.q)+'</summary><small>'+h(t.date+' · '+t.title)+'</small><p>'+h(t.answer)+'</p></details>').join(''):'还没有收藏的问答。')+
     b('restore','回讲解');
  }
@@ -83,7 +110,11 @@ function create(root,get,watch){
  '<button class="qaSend" type="submit">提问</button></form><div class="qaActions qaTopics">'+
  [['role','作用'],['pin','引脚'],['removeQ','去掉呢'],['measure','怎么测'],['value','读数'],['why','原理']].map(([k,s])=>b(k,s)).join('')+'</div>'+
  '<div class="qaActions qaTools">'+b('quiz','考考我')+b('keep','收藏')+b('saved','我的问答')+'</div><div class="qaSide" aria-live="polite"></div><div class="qaAnswer" aria-live="polite"></div><div class="qaFooter">离线讲解 · 按名称、位号、接法与问题关键词匹配。仅作教学参考。</div>';
- const explain=()=>{
+ function renderAnswer(){
+   $('.qaAnswer').innerHTML=(latest?'<div class="qaLast">'+h(latest)+'</div>':'')+article(m,ctx,mini,stage);
+ }
+ const explain=(restore=false)=>{
+   if(!restore)stage='role';
    ctx=get();quiz=null;$('.qaSide').innerHTML='';$('.qaAnswer').hidden=false;
    const ps=ctx.doc?.parts||ctx.product?.sheet.parts||[],list=ps.map(p=>[p.id,p.id+'　'+(p.type?C.config[p.type].name:p.value||p.kind)]);
    const current=ctx.selected||(mini&&ps.some(p=>p.id===lastId)?lastId:'');
@@ -93,13 +124,16 @@ function create(root,get,watch){
    m=prompt(base,request,type);
    if(m.id)named=m.id;
    else if(!m.error&&m.type){type=m.type;named=''}
-   const source=ctx.product?'产品原理图 · '+ctx.product.title:mini?'当前画布 · '+(ctx.doc.name||'未命名'):ctx.lesson?'第 '+ctx.lesson+' 课 · 参考电路':'本次电路';
+   const source=ctx.blind?'独立盲测 · 仅查器件原理':ctx.product?'产品原理图 · '+ctx.product.title:mini?'当前画布 · '+(ctx.doc.name||'未命名'):ctx.reference?'第 '+ctx.lesson+' 课 · 参考电路':'本次电路';
    $('.qaSource').textContent=source+(mini&&!ctx.selected&&selected?' · 沿用 '+selected:'');
    $('.qaQuery').placeholder=m.id?'问 '+m.id+' 起什么作用？':'输入元件名称或问题';
    $('.qaPicker').innerHTML=group('part','选择要了解的元件',[['','选择图中元件'],...list],m.id||'')+
      group('type','查询其他器件',[['','查全部器件'],...Object.values(M.cards).map(c=>[c.type,c.title])],type);
-   $('.qaAnswer').innerHTML=(latest?'<div class="qaLast">'+h(latest)+'</div>':'')+article(m,ctx,mini);
-   if(!m.id&&!request&&!type&&!selected)$('.qaAnswer').innerHTML='<div class="qaMain">点选画布中的元件，查看它连到了哪里。还没放元件时，也可以先问用途。</div><div class="qaActions">'+['电阻','电容','PMOS','三极管','IGBT','Buck'].map(x=>b('q:'+x,x)).join('')+'</div>';
+   renderAnswer();
+   if(!m.id&&!request&&!type&&!selected){
+     const hint=ctx.blind?'先独立完成盲测。这里可以按名称查询器件原理。':'点选画布中的元件，查看它连到了哪里。还没放元件时，也可以先问用途。';
+     $('.qaAnswer').innerHTML='<div class="qaMain">'+hint+'</div><div class="qaActions">'+['电阻','电容','PMOS','三极管','IGBT','Buck'].map(x=>b('q:'+x,x)).join('')+'</div>';
+   }
  };
  function ask(text,typed=false){
    const z=get();
@@ -144,11 +178,20 @@ function create(root,get,watch){
  function freshPick(v){if(!mini)return;get().choose?.(v);lastId=v}
  root.onsubmit=ev=>{ev.preventDefault();const t=$('.qaQuery');if(t.value.trim()){ask(t.value.trim(),true);t.value=''}};
  root.addEventListener('click',ev=>{
-   const action=ev.target.closest('[data-qact]')?.dataset.qact;if(!action)return;
+   const step=ev.target.closest('[data-qa-step]')?.dataset.qaStep;
+   const action=ev.target.closest('[data-qact]')?.dataset.qact;
+   if(step||['advance','previous','restart'].includes(action)){
+     const index=stages.indexOf(stage);
+     stage=step||(action==='restart'?'role':stages[index+(action==='advance'?1:-1)]);
+     renderAnswer();
+     $('[data-qa-step="'+stage+'"]').focus({preventScroll:true});
+     return;
+   }
+   if(!action)return;
    ev.preventDefault();
    if(action==='quiz'||action==='nextQuiz'||action.startsWith('pick:')){showQuiz(action!=='quiz'&&!action.startsWith('pick:'),action.startsWith('pick:')?+action.slice(5):-1);return}
    if(action==='keep'||action==='saved'){favorites(action==='keep');return}
-   if(action==='restore'){explain();return}
+   if(action==='restore'){explain(true);return}
    if(action==='close'){if(mini)watch.hide();else doc.getElementById('partHelp').close();return}
    if(action==='remove'||action==='try'){tryIt(action==='remove');return}
    const words={role:'作用',pin:'引脚接到哪里',removeQ:'拆掉会怎样',measure:'怎么测',why:'工作原理',value:'当前读数'};
@@ -162,7 +205,9 @@ function dock(node,read,assisted){
  const doc=node.ownerDocument,el=doc.createElement('section'),t=doc.createElement('button');
  let pending=false,signature='',assistance=false;
  el.className='qaDock qaRoot';el.hidden=true;
- const css=doc.createElement('style');css.textContent=document.getElementById('mentorTheme').textContent;doc.head.append(css);
+ if(doc!==document){
+   const css=doc.createElement('style');css.textContent=document.getElementById('mentorTheme').textContent;doc.head.append(css);
+ }
  t.className='qaToggle';t.type='button';t.id='askSelected';t.setAttribute('aria-expanded','false');
  node.insertBefore(t,doc.getElementById('properties'));t.after(el);
  const hide=()=>{t.hidden=false;el.hidden=true;t.setAttribute('aria-expanded','false');t.focus({preventScroll:true})};
@@ -171,7 +216,7 @@ function dock(node,read,assisted){
     pending=false;
     const z=read(),p=z.doc.parts.find(a=>a.id===z.selected);
     const part=p?p.id+'':'元件';
-    const sig=JSON.stringify([z.screen,z.selected,z.doc.parts,z.doc.wires,z.error]);
+    const sig=JSON.stringify([z.screen,z.selected,z.doc.name,z.doc.parts,z.doc.wires,z.error]);
     if(sig===signature)return;
     signature=sig;
     t.innerHTML=glyph+' <span>问'+(p?' '+h(part):'元件助手')+'<small>'+(z.assessed?'计提示':'离线')+'</small></span><b>›</b>';
@@ -179,7 +224,7 @@ function dock(node,read,assisted){
     if(!el.hidden)ui.explain();
  };
  const open=()=>{
-   if(!assistance){assisted();assistance=true}
+   if(!assistance){assisted?.();assistance=true}
    t.setAttribute('aria-expanded','true');t.hidden=true;el.hidden=false;ui.explain();doc.getElementById('inspector').scrollTop=0;
  };
  t.onclick=open;
@@ -199,9 +244,12 @@ function show(ctx){
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
 }
-document.getElementById('openGuide').onclick=()=>{
- const n=id+1,d=LabKits.get(n).doc;
- show({doc:d,selected:LabRoles[n-1]?.id||E.channels(d)[0]?.id||'',lesson:n});
+const opener=document.getElementById('openGuide');
+if(opener)opener.onclick=()=>{
+ const n=id+1;
+ if((n===59||n===60)&&!complete(id)){show({blind:true});return}
+ const d=LabKits.get(n).doc;
+ show({doc:d,selected:LabRoles[n-1]?.id||E.channels(d)[0]?.id||'',lesson:n,reference:true});
 };
 window.PartGuide={dock,show,prompt};
 })();
