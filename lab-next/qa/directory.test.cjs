@@ -31,8 +31,8 @@ test('六章目录：仅 1.1/2.6 可试学且只含两条相对链接，其余 3
       lesson.id + ' 应且只应属于可试学或规划中之一');
   }
 
-  // 所有 href：内部锚点之外只允许 ../index.html#loop 与 ../index.html#night。
-  const hrefs = [...html.matchAll(/\bhref="([^"]*)"/g)].map(m => m[1]);
+  // 所有 <a href>：内部锚点之外只允许 ../index.html#loop 与 ../index.html#night（内联 data: 图标不算链接）。
+  const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
   const external = [...new Set(hrefs.filter(h => !h.startsWith('#')))].sort();
   assert.deepEqual(external, ['../index.html#loop', '../index.html#night'], '试学链接应只使用两条相对路径');
   assert.equal(/\bhref="(?:https?:|\/\/|javascript:)[^"]*"/i.test(html), false, '不应含外部、协议相对或脚本链接');
