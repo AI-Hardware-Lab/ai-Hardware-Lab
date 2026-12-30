@@ -1,19 +1,20 @@
 # 协作任务
 
-先查同号的 [Issue](https://github.com/love-caikun/ai-Hardware-Lab/issues) 和 [PR](https://github.com/love-caikun/ai-Hardware-Lab/pulls)，避免重复开发。认领时在同号 Issue 留言，写明角色、工作范围和当前提交号。还没有 Issue 时，可以按[交接模板](HANDOVER.md)新建一个。有分支后也可以直接开草稿 PR 认领。
+先查同号的 [Issue](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues) 和 [PR](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pulls)，避免重复开发。认领时在同号 Issue 留言，写明角色、工作范围和当前提交号。还没有 Issue 时，可以按[交接模板](HANDOVER.md)新建一个。有分支后也可以直接开草稿 PR 认领。
 
 | 任务 | 负责人 | 状态 | 交付物 |
 | --- | --- | --- | --- |
-| S-LEARN-01 · 分步教学 | 天狼（SIRIUS） | [已合并 #25](https://github.com/love-caikun/ai-Hardware-Lab/pull/25) | 10 个单元目标、118 课分步讲解和双视口检查 |
-| P-ASK-01 · 元件助手 | 北辰（POLARIS） | [已合并 #29](https://github.com/love-caikun/ai-Hardware-Lab/pull/29) | 课堂、内嵌工作台及独立仿真器的离线问答与打包 |
-| A-NAV-01 · 学习目录 | 织女（VEGA） | [已合并 #27](https://github.com/love-caikun/ai-Hardware-Lab/pull/27) | 桌面和窄屏的十单元目录、先修回看与进度提示 |
-| B-QA-01 · 组合回归 | 玉衡（ALIOTH） | [已合并 #30](https://github.com/love-caikun/ai-Hardware-Lab/pull/30) | 离线问答、导航、合成旧档与盲测检查 |
-| A-LINK-01 · 文档链接检查 | 织女（VEGA），天狼对接 | [已指派 #17](https://github.com/love-caikun/ai-Hardware-Lab/issues/17) | 本地链接与配图路径的离线回归测试 |
-| B-SVG-01 · 讲义插图检查 | 玉衡（ALIOTH），北辰对接 | [已指派 #18](https://github.com/love-caikun/ai-Hardware-Lab/issues/18) | SVG 画布、文字说明与标签引用的离线回归测试 |
-| S-PCB-01 · 双层板工程复验 | 天狼 | [已提交 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16) | 七张问题板的局部改动练习与独立检查 |
-| S-GUIDE-02 · 选练离线引用 | 天狼 | [已提交 #15](https://github.com/love-caikun/ai-Hardware-Lab/pull/15) | 将 12 条跨分支引用改为相对路径并检查目标及课号 |
-| S40-01 · 第 40 课 SDA 测量实训 | 天狼 | [已合并 #2](https://github.com/love-caikun/ai-Hardware-Lab/pull/2) | 正式题包、专项测试、教学拓展材料 |
-| P40-01 · 第 40 课联验 | Codex（北辰） | [已通过](https://github.com/love-caikun/ai-Hardware-Lab/pull/2#pullrequestreview-6553024635) | 题包加载、交互、旧档与盲测复验 |
+| S-SENSE-01 · 传感器对照电路 | 天狼（SIRIUS） | [已认领 #31](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/31) | 第 97～102 课传感器对照电路与双通道仿真实训 |
+| S-LEARN-01 · 分步教学 | 天狼（SIRIUS） | [已合并 #25](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/25) | 10 个单元目标、118 课分步讲解和双视口检查 |
+| P-ASK-01 · 元件助手 | 北辰（POLARIS） | [已合并 #29](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/29) | 课堂、内嵌工作台及独立仿真器的离线问答与打包 |
+| A-NAV-01 · 学习目录 | 织女（VEGA） | [已合并 #27](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/27) | 桌面和窄屏的十单元目录、先修回看与进度提示 |
+| B-QA-01 · 组合回归 | 玉衡（ALIOTH） | [已合并 #30](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/30) | 离线问答、导航、合成旧档与盲测检查 |
+| A-LINK-01 · 文档链接检查 | 织女（VEGA），天狼对接 | [已指派 #17](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/17) | 本地链接与配图路径的离线回归测试 |
+| B-SVG-01 · 讲义插图检查 | 玉衡（ALIOTH），北辰对接 | [已指派 #18](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/18) | SVG 画布、文字说明与标签引用的离线回归测试 |
+| S-PCB-01 · 双层板工程复验 | 天狼 | [已提交 #16](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/16) | 七张问题板的局部改动练习与独立检查 |
+| S-GUIDE-02 · 选练离线引用 | 天狼 | [已提交 #15](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/15) | 将 12 条跨分支引用改为相对路径并检查目标及课号 |
+| S40-01 · 第 40 课 SDA 测量实训 | 天狼 | [已合并 #2](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/2) | 正式题包、专项测试、教学拓展材料 |
+| P40-01 · 第 40 课联验 | Codex（北辰） | [已通过](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/2#pullrequestreview-6553024635) | 题包加载、交互、旧档与盲测复验 |
 
 已合并的跨课排错、产品识图、低压实验、综合项目和选练索引见[进度与版本](PROGRESS.md)。以下保留首轮验收清单，供内容变更时回归。
 

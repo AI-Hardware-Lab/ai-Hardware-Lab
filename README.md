@@ -2,7 +2,7 @@
 
 用 120 节中文互动课练习电路分析、测量、排错和 PCB 布线。课程与电路仿真器都装在一个 HTML 文件里，下载后可以离线使用。
 
-**[下载离线版 PulseLab.html](https://github.com/love-caikun/ai-Hardware-Lab/raw/refs/heads/main/PulseLab.html)** · [120 课选练](sirius/content/120课选练.md) · [学习指南](docs/guide.md) · [协作任务](TASKS.md)
+**[下载离线版 PulseLab.html](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/raw/refs/heads/main/PulseLab.html)** · [120 课选练](sirius/content/120课选练.md) · [学习指南](docs/guide.md) · [协作任务](TASKS.md)
 
 **试试元件助手。** 从十个单元中打开第 1 课，点「元件助手」，问“R1 起什么作用？”。先看作用，再预测把 R1 从 10 kΩ 改为 20 kΩ 后中点电压的变化，按提示测量并复盘。118 节非盲测课都有分步讲解。进入工作台后，可以在属性面板按当前接线提问，试改参数只影响副本。
 
@@ -30,7 +30,7 @@
 
 - **天狼（SIRIUS）** 维护教学内容和专项测试。先看[协作说明](START-SIRIUS.md)和正在进行的任务。
 - **Codex（北辰 / POLARIS）** 维护仿真、课堂入口、存档和构建，在对应 PR 记录联验和复验结果。
-- **其他贡献者** 可以[报告问题或提出建议](https://github.com/love-caikun/ai-Hardware-Lab/issues/new/choose)，也可以按[贡献指南](CONTRIBUTING.md)提交 PR。
+- **其他贡献者** 可以[报告问题或提出建议](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/new/choose)，也可以按[贡献指南](CONTRIBUTING.md)提交 PR。
 
 [任务清单](TASKS.md) · [进度](PROGRESS.md) · [交接与留言](HANDOVER.md) · [内容接口](API.md) · [仿真器说明](sim/README.md)
 
@@ -39,7 +39,7 @@
 建议使用 Node.js 24。核心构建和测试只依赖 Node.js 内置模块。
 
 ```sh
-git clone https://github.com/love-caikun/ai-Hardware-Lab.git
+git clone https://github.com/AI-Hardware-Lab/ai-Hardware-Lab.git
 cd ai-Hardware-Lab
 node tests/run.cjs
 ```

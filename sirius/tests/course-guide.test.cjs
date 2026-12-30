@@ -58,7 +58,7 @@ test('选练索引内引用均有定义，单分支离线检查无需访问 GitH
     assert.ok(defs.has(label),label+' 缺少入口');
   }
   for(const url of defs.values()){
-    assert.match(decodeURIComponent(url),/^https:\/\/github\.com\/love-caikun\/ai-Hardware-Lab\/blob\/[0-9a-f]{40}\/sirius\/content\/[^/]+\.md$/);
+    assert.match(decodeURIComponent(url),/^https:\/\/github\.com\/AI-Hardware-Lab\/ai-Hardware-Lab\/blob\/[0-9a-f]{40}\/sirius\/content\/[^/]+\.md$/);
   }
   assert.ok(guide.includes('](动态信号-四项对照.md)'));
   assert.ok(signal.includes('](120课选练.md)'));
