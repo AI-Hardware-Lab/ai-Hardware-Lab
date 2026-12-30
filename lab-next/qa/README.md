@@ -7,10 +7,10 @@
 | 项 | 状态 | 说明 |
 | --- | --- | --- |
 | 独立参照模型与复算向量（`start-logic.test.cjs`） | **已实跑通过（7 项）** | 不引用样章实现公式；覆盖 1.1 回路电流/压降/表笔，2.6 分压标定点、门限等号、未舍入边界、两种初态、两路回到 1600 mV、反复移动/重置 |
-| 1.1 浏览器验收（断线/错误候选/接回/换画法/等电位与压降/表笔对调/清空重试） | **待样章（SKIP）** | `lab-next/index.html` 尚未由北辰推送；`start-ui.cjs` 检测不到样章时显式 SKIP |
-| 2.6 浏览器验收（两种初态/边界/两路回到 1.60 V/反复移动/重置） | **待样章（SKIP）** | 同上 |
-| 断网桌面 1440×960 / 窄屏 390×844、切小节、键盘、提示与反馈、旧版进度隔离 | **待样章（SKIP）** | 同上；旧版键 `pulselab:lessons:v2`、`pulselab:workbook:v2`、`pulselab:workspace:1` 用合成值种入并核对原样 |
-| 目录检查（RS-485、CAN 的原理图、PCB、故障任务） | **后续** | 等 #36 目录候选后按其提交核对 |
+| 1.1 浏览器验收（断线/错误候选/接回/换画法镜像/等电位与压降/表笔对调/清空重试） | **组合实跑通过** | 与北辰样章 `polaris/p-start-33@ee9581` 在隔离工作树合入后 PASS；本分支单独运行时因 `lab-next/index.html` 不在 main 显式 SKIP |
+| 2.6 浏览器验收（两种初态/边界/两路回到 1600 mV/反复移动/重置） | **组合实跑通过** | 同上；含 1400/1800 等号、1396/1404 与 1796/1804 邻近值、键盘 1 mV 步进 |
+| 断网桌面 1440×960 / 窄屏 390×844、切小节重做、键盘、提示与反馈、旧版进度隔离 | **组合实跑通过** | 同上；旧版键 `pulselab:lessons:v2`、`pulselab:workbook:v2`、`pulselab:workspace:1` 用合成值种入并核对原样，外部请求与页面错误均为 0 |
+| 目录检查（RS-485、CAN 的原理图、PCB、故障任务） | **规划文本已核**；#36 目录 UI 待验 | `start-logic.test.cjs` 已对 `curriculum.md` 的 3.5 通信专题表、4.5 布线、5.5 排故做结构检查（样章合入后实跑通过）；织女 #36 的 `directory/` 候选到位后再补 UI 检查 |
 
 ## 独立复算（节选自 `reference-model.cjs`）
 
@@ -50,9 +50,13 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/start-ui.cjs
 
 浏览器脚本支持：`LAB_NEXT_SAMPLE=<html 路径>` 覆盖样章位置，`LAB_NEXT_CONTRACT=<json>` 覆盖定位器契约。
 
-## 样章定位契约（提议，待北辰样章落地确认）
+## 样章接口（按 `polaris/p-start-33@ee9581` 实测）
 
-见 `start-ui.cjs` 顶部 `CONTRACT`：`[data-lab-root]`、`[data-lab-tab="loop|night"]`、`[data-lab-section="loop|night"]`；1.1 的 `[data-loop-candidate]`（2 个，A 回正端 / B 回负端）、`[data-loop-lamp][data-on]`、`[data-loop-feedback]`、`[data-loop-view]`（两种画法/镜像）、`[data-loop-probe]`、`[data-loop-swap]`、`[data-loop-meter]`、`[data-loop-reset]`；2.6 的 `[data-night-sample]`（毫伏整数）或 `[data-night-rup]`（Ω）、`[data-night-vout]`、`[data-night-lamp][data-on]`、`[data-night-initial]`（初始亮对照）、`[data-night-feedback]`、`[data-night-reset]`（重做本节并清空记录）。若样章命名不同，只改 `CONTRACT` 映射并在 PR 说明；样章存在但缺定位器时脚本 FAIL 并给出缺失项，不静默跳过。
+`start-ui.cjs` 直接按北辰样章的现有 DOM 编写（若样章后续改接口，只更新脚本内选择器与本节）：
+
+- 导航：`#aLoop` / `#aNight`（`#loop` / `#night` 哈希路由）、`#other`、`#reset`（重做本节）。
+- 1.1：`#cut`（抽掉回线）→ `#wrong`（A 回正端，灯仍灭、电流 0.00 mA、有反馈）与 `#correct`（B 回负端，可直接改接亮灯）；`#rotate`（左右镜像）；`#flat` / `#drop`（测点）与 `#swap`（对调表笔）；读数 `#meter`（电源 / 预置电流探头 / 电压表）、`#lamp`、`#loopNote`、`#next`（四种测点×方向组合全部观察后出现）。
+- 2.6：`#light`（range `1000–2200`，步长 1 mV）、`#reading`、`#meter`（上臂光敏电阻 / 采样点对地 / 输出状态）、`#ldr`、`#lamp`、`#tracks`、`#middle`（调到 1.60 V 并记录）、`#bright` / `#dark`（出发点）、`#offBoot` / `#onBoot`（初始灭/亮对照）、`#nightNote`；越过另一门限后 `#middle` 禁用。
 
 ## 结果口径
 

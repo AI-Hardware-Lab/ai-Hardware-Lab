@@ -3,6 +3,8 @@
 // 运行：node --test lab-next/qa/start-logic.test.cjs
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const M = require('./reference-model.cjs');
 
 const closeTo = (actual, expected, digits = 6) => {
@@ -136,4 +138,27 @@ test('1.1 表笔对调：理想导线仍 0，限流电阻只变号且幅值不�
   }
   assert.equal(M.swapMeterLeads(0.220), -0.220);
   assert.equal(M.swapMeterLeads(-0.220), 0.220);
+});
+
+const CURRICULUM = path.join(__dirname, '..', 'curriculum.md');
+
+test('目录规划（curriculum.md）包含 RS-485、CAN 的原理图/操作、4.5 布线与 5.5 故障任务', {
+  skip: !fs.existsSync(CURRICULUM) && '尚未合入 lab-next/curriculum.md（P-START-01 样章）',
+}, () => {
+  const md = fs.readFileSync(CURRICULUM, 'utf8');
+  assert.match(md, /\|\s*小节\s*\|\s*原理图和操作\s*\|\s*在 4\.5 看布局布线\s*\|\s*在 5\.5 排故\s*\|/,
+    '通信专题表头应同时覆盖原理图和操作、4.5 布局布线、5.5 排故');
+  const rs485 = md.split(/\r?\n/).find(line => /^\|\s*3\.5 B\b/.test(line));
+  const can = md.split(/\r?\n/).find(line => /^\|\s*3\.5 C\b/.test(line));
+  assert.ok(rs485 && /RS-485/.test(rs485), '缺少 3.5 B · RS-485 行');
+  assert.ok(can && /\bCAN\b/.test(can), '缺少 3.5 C · CAN 行');
+  // 每行应有 4 列非空内容（小节、原理图/操作、4.5 布线、5.5 排故）。
+  for (const [name, row] of [['RS-485', rs485], ['CAN', can]]) {
+    const cells = row.split('|').slice(1, -1).map(cell => cell.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim());
+    assert.equal(cells.length, 4, name + ' 行应有 4 列：' + row);
+    assert.ok(cells.every(Boolean), name + ' 行存在空列：' + row);
+  }
+  // 4.5 布线与 5.5 排故段落也要落到这两个主题上。
+  assert.match(md, /4\.5[\s\S]{0,600}RS-485[\s\S]{0,80}CAN/, '4.5 布线段落应包含 RS-485 与 CAN');
+  assert.match(md, /5\.5[\s\S]{0,260}RS-485[\s\S]{0,80}CAN/, '5.5 排故应包含 RS-485 方向控制与 CAN 应答');
 });

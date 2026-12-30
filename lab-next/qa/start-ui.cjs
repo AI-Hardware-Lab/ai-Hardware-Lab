@@ -106,7 +106,7 @@ async function expectNight(page, mv, expected, note) {
   assert.ok(Math.abs(kOhmOf(m['上臂光敏电阻']) - rup) <= 0.002,
     mv + ' mV 上臂阻值应约 ' + rup.toFixed(3) + ' kΩ，实际 ' + m['上臂光敏电阻']);
   assert.equal(m['输出状态'], expected === 'on' ? 'ON' : 'OFF', mv + ' mV 输出状态应为 ' + expected);
-  assert.equal(await lampState(page), expected === 'on' ? '灯亮' : '灯灭', '灯态文本与独立回差判定不一致');
+  assert.equal(await lampState(page), expected, '灯态文本与独立回差判定不一致');
   assert.equal(Number(await page.locator('#light').inputValue()), mv, '滑块值未同步');
   const expectedAttr = (mv / 1000).toFixed(3) + ' 伏';
   assert.equal(await page.locator('#light').getAttribute('aria-valuetext'), expectedAttr, 'aria-valuetext 未同步');
@@ -356,10 +356,15 @@ async function uxScenario(url) {
       assert.equal(await page.locator('#theory').evaluate(el => el.open), true, '原理 details 应可键盘展开');
       assert.ok((await page.locator('#explain').innerText()).length > 20, '原理内容为空');
 
-      // 无横向溢出（两个小节都要看一遍）。
+      // 无横向溢出（两个小节都要看一遍）；切回 1.1 时应重做目标实验（回到初始亮灯）。
       for (const section of ['loop', 'night']) {
         await page.locator(section === 'loop' ? '#aLoop' : '#aNight').click();
         await page.locator(section === 'loop' ? '#loopTools' : '#nightTools').waitFor({state: 'visible'});
+        if (section === 'loop') {
+          assert.equal(await page.locator('#cut').isVisible(), true, '切回 1.1 应重做实验并回到抽线前');
+          assert.equal(await lampState(page), 'on', '切回 1.1 重做后初始灯应亮');
+          assert.equal(await page.locator('#next').isVisible(), false, '切回 1.1 后不应保留完成态');
+        }
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(overflow <= 1, label + ' ' + section + ' 横向溢出 ' + overflow);
       }
