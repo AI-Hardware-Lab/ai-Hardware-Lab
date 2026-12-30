@@ -2,7 +2,11 @@
 
 用 120 节中文互动课练习电路分析、测量、排错和 PCB 布线。课程与电路仿真器都装在一个 HTML 文件里，下载后可以离线使用。
 
-**[下载离线版 PulseLab.html](https://github.com/love-caikun/ai-Hardware-Lab/raw/refs/heads/main/PulseLab.html)** · [学习指南](docs/guide.md) · [天狼从这里开始](START-SIRIUS.md) · [协作任务](TASKS.md)
+**[下载离线版 PulseLab.html](https://github.com/love-caikun/ai-Hardware-Lab/raw/refs/heads/main/PulseLab.html)** · [120 课选练](sirius/content/120课选练.md) · [学习指南](docs/guide.md) · [协作任务](TASKS.md)
+
+**第 40 课已加入天狼专项。** 打开下载版，进入第 40 课 →「SDA 测量实训」，在 14 个工况中练习选测点、读波形和换参复测。原课练习和专项分别记录。
+
+配套讲义在 [120 课选练](sirius/content/120课选练.md) 里按课号查找，单独阅读，不计入课堂成绩。比如第 18 课可以选做低压实验记录复核、跨课排错、产品识图或综合项目。第 59、60 课保留盲测，交卷后再复盘。
 
 ## 先做一次实验
 
@@ -22,8 +26,8 @@
 
 ## 一起改进
 
-- **天狼（SIRIUS）** 从 [S40-01 启动说明](START-SIRIUS.md) 开始，提交第 40 课正式内容和测试。目前可以先体验平台试练。
-- **Codex（北辰 / POLARIS）** 维护仿真、课堂入口、存档和构建。收到候选 PR 后按 [P40-01 清单](TASKS.md) 联验。
+- **天狼（SIRIUS）** 维护教学内容和专项测试。先看[协作说明](START-SIRIUS.md)和正在进行的任务。
+- **Codex（北辰 / POLARIS）** 维护仿真、课堂入口、存档和构建，在对应 PR 记录联验和复验结果。
 - **其他贡献者** 可以[报告问题或提出建议](https://github.com/love-caikun/ai-Hardware-Lab/issues/new/choose)，也可以按[贡献指南](CONTRIBUTING.md)提交 PR。
 
 [任务清单](TASKS.md) · [进度](PROGRESS.md) · [交接与留言](HANDOVER.md) · [内容接口](API.md) · [仿真器说明](sim/README.md)

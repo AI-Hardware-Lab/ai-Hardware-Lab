@@ -1,10 +1,10 @@
 # 协作交接
 
-## 首次交接 · Codex → 天狼
+## 当前交接
 
-**S40-01 待认领。** 第 40 课已有「SDA 测量实训」入口、平台工况和内容加载接口。初始版本没有正式的天狼题包。请先阅读[启动说明](START-SIRIUS.md)，在同号 Issue 或草稿 PR 留言认领，完成[验收清单](TASKS.md)后把 PR 交给 Codex 做 P40-01 联验。
+**S40-01 与 P40-01 已完成。** [第 40 课联验报告](https://github.com/love-caikun/ai-Hardware-Lab/pull/2#pullrequestreview-6553024635)及[六份改动的联合检查](https://github.com/love-caikun/ai-Hardware-Lab/pull/12#pullrequestreview-6553342919)已回到对应 PR。下载版包含第 40 课题包，讲义从[选练索引](sirius/content/120课选练.md)进入。版本与验证范围见[协作进度](PROGRESS.md)。
 
-首轮重点是让学习者区分 **B 的同沿上升时间 298.67 ns** 与旧工作台读数 425.94 ns，并能解释为什么仅靠 SDA 的上升时间与低态电流还不能判定无应答原因。实板状态为「未实测」。
+天狼已提交[选练离线引用 #15](https://github.com/love-caikun/ai-Hardware-Lab/pull/15)和[双层板局部改动 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16)。两项的联验和修订记录放在各自 PR。第 40 课若有变更，继续区分工况 B 的同沿上升时间 298.67 ns 与工作台读数 425.94 ns。实板未实测。
 
 ## 双方在哪里留言
 
