@@ -21,11 +21,14 @@ function loopVoltage(currentMa, resistorOhm) {
   return (currentMa * resistorOhm) / 1000;
 }
 
-// 0～VREF 理想 ADC：端点码 0～4095，四舍五入；超过 VREF 的输入钳在满码，是否超量程由 sample() 标记
+// 0～VREF 理想 ADC：端点码 0～4095，四舍五入（半码向上）；超过 VREF 的输入钳在满码，是否超量程由 sample() 标记
+// 以毫伏为单位做乘法再除，避免先算 V/VREF 再乘 4095 时半码被二进制浮点压到 .4999…（如 10.12 mA × 250 Ω = 2.53 V，
+// 2.53 / 3.30 × 4095 精确值 3139.5，旧写法得 3139.4999999999995 而误舍为 3139；毫伏式 2530 × 4095 / 3300 = 3139.5 → 3140）
 function quantize(voltageV) {
   if (voltageV <= 0) return ADC_MIN;
   if (voltageV > VREF + EPS) return ADC_MAX;
-  const scaled = (voltageV / VREF) * ADC_MAX;
+  const millivolts = voltageV * 1000;
+  const scaled = (millivolts * ADC_MAX) / (VREF * 1000);
   return Math.max(ADC_MIN, Math.min(ADC_MAX, Math.floor(scaled + 0.5)));
 }
 

@@ -240,6 +240,37 @@ test('量化器边界：半 LSB 四舍五入、3.30 V 满码、超量程与负�
   assert.equal(quantize(5.0), 4095);
 });
 
+test('半码向上：10.12 mA × 250 Ω = 2.53 V 得 3140，邻近点与 0～23 mA 全网格整数交叉核对一致', () => {
+  // 北辰在 PR #43 comment 8229015130 复现：2.53 / 3.30 × 4095 精确为 3139.5，二进制浮点旧式误舍为 3139
+  const half = sample(10.12, R_250);
+  assertClose(half.voltageV, 2.53, 1e-12, '10.12 mA × 250 Ω 电压');
+  assert.equal(half.code, 3140, '半码应向上取整到 3140');
+  assert.equal(half.status, 'valid');
+  assert.equal(quantize(2.53), 3140);
+  // 邻近点：10.11 mA → 2.5275 V → 3136.26 → 3136；10.13 mA → 2.5325 V → 3142.60 → 3143
+  assert.equal(sample(10.11, R_250).code, 3136);
+  assert.equal(sample(10.13, R_250).code, 3143);
+  assert.equal(sample(10.11, R_150).code, 1882);
+  assert.equal(sample(10.12, R_150).code, 1884);
+  assert.equal(sample(10.13, R_150).code, 1886);
+
+  // 以 0.01 mA 为步长、两种电阻共 4602 组输入，对照整数式 U = round(I×100)×R、
+  // code = min(4095, floor((2×U×4095 + 330000) / 660000))；该整数式只作本网格交叉核对，不用于任意输入
+  let halfPoints = 0;
+  for (const resistorOhm of [R_150, R_250]) {
+    for (let step = 0; step <= 2300; step += 1) {
+      const currentMa = step / 100;
+      const u = Math.round(currentMa * 100) * resistorOhm;
+      const numerator = 2 * u * ADC_MAX + 330000;
+      const expectedCode = Math.min(ADC_MAX, Math.floor(numerator / 660000));
+      const point = sample(currentMa, resistorOhm);
+      assert.equal(point.code, expectedCode, `${currentMa} mA / ${resistorOhm} Ω 原始码`);
+      if (numerator % 660000 === 330000) halfPoints += 1;
+    }
+  }
+  assert.equal(halfPoints, 33, '网格内应覆盖 33 个恰为半码的输入，含 10.12 mA / 250 Ω');
+});
+
 test('丢帧：漏掉 seq 2 时识别序号缺口，旧值不填充缺失样本，本地与远端序号/原始码对齐', () => {
   const local = [
     createFrame(1, 4, R_150),
