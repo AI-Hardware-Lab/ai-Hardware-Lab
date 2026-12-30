@@ -13,6 +13,26 @@ const R_DARK = 20000;
 const ON_AT = 1.40;
 const OFF_AT = 1.80;
 const MID_SAMPLE = 1.60;
+const ON_AT_MV = 1400;
+const OFF_AT_MV = 1800;
+const MID_MV = 1600;
+
+// 1.1 题设（北辰 2026-12-30 13:05 UTC 在 #35 确认）：
+// 3.30 V 电源正端 -> R1（330 Ω）-> LED（教学近似固定正向压降 2.00 V）-> K 端 -> 回线 -> 电源负端（标 “−”）。
+const LOOP_VCC = 3.30;
+const LOOP_R = 330;
+const LOOP_LED_DROP = 2.00;
+
+// KVL：Vcc = I·R + Vled，正常回线接通时 I = (Vcc − Vled) / R ≈ 3.94 mA，R1 压降 1.30 V。
+function loopCurrent({vcc = LOOP_VCC, resistor = LOOP_R, ledDrop = LOOP_LED_DROP} = {}) {
+  if (![vcc, resistor, ledDrop].every(Number.isFinite) || resistor <= 0) throw new RangeError('invalid loop parameters');
+  return Math.max(0, (vcc - ledDrop) / resistor);
+}
+
+function loopResistorDrop(options = {}) {
+  const {resistor = LOOP_R} = options;
+  return loopCurrent(options) * resistor;
+}
 
 // 串联分压：I = Vcc / (Rup + Rdown)，采样点对地电压 Vout = I * Rdown。
 function dividerVoltage({vcc = VCC, rUp, rDown = R_DOWN} = {}) {
@@ -35,6 +55,12 @@ function nextLampState(prev, vout, {onAt = ON_AT, offAt = OFF_AT} = {}) {
   if (vout <= onAt) return 'on';
   if (vout >= offAt) return 'off';
   return prev;
+}
+
+// 样章按毫伏整数判定（北辰 #35 确认）：<=1400 mV 开、>=1800 mV 关、中间保持。
+function nextLampStateMv(prev, mv) {
+  if (!Number.isInteger(mv)) throw new RangeError('sample must be integer mV');
+  return nextLampState(prev, mv / 1000);
 }
 
 function lampAfterResistor(prev, rUp, options = {}) {
@@ -62,15 +88,23 @@ const REFERENCE = Object.freeze({
   ON_AT,
   OFF_AT,
   MID_SAMPLE,
+  ON_AT_MV,
+  OFF_AT_MV,
+  MID_MV,
   bright: Object.freeze({rUp: R_BRIGHT, vout: dividerVoltage({rUp: R_BRIGHT})}),
   dark: Object.freeze({rUp: R_DARK, vout: dividerVoltage({rUp: R_DARK})}),
   mid: Object.freeze({rUp: rUpForVoltage(MID_SAMPLE), vout: MID_SAMPLE}),
   onThreshold: Object.freeze({rUp: rUpForVoltage(ON_AT), vout: ON_AT}),
   offThreshold: Object.freeze({rUp: rUpForVoltage(OFF_AT), vout: OFF_AT}),
+  loop: Object.freeze({
+    vcc: LOOP_VCC, resistor: LOOP_R, ledDrop: LOOP_LED_DROP,
+    current: loopCurrent(), resistorDrop: loopResistorDrop(),
+  }),
 });
 
 module.exports = {
-  VCC, R_DOWN, R_BRIGHT, R_DARK, ON_AT, OFF_AT, MID_SAMPLE,
-  dividerVoltage, rUpForVoltage, nextLampState, lampAfterResistor,
-  swapMeterLeads, resistorDrop, REFERENCE,
+  VCC, R_DOWN, R_BRIGHT, R_DARK, ON_AT, OFF_AT, MID_SAMPLE, ON_AT_MV, OFF_AT_MV, MID_MV,
+  LOOP_VCC, LOOP_R, LOOP_LED_DROP,
+  dividerVoltage, rUpForVoltage, nextLampState, nextLampStateMv, lampAfterResistor,
+  swapMeterLeads, resistorDrop, loopCurrent, loopResistorDrop, REFERENCE,
 };

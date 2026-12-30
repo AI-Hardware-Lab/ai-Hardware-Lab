@@ -43,6 +43,25 @@ test('2.6 门限等号与未舍入判定：1.40 V 开、1.80 V 关，1.396/1.404
   assert.equal(M.nextLampState('on', 1.804), 'off');
 });
 
+test('2.6 毫伏整数判定（北辰 #35 确认）：1400 开、1800 关、1600 保持', () => {
+  // 从默认灭出发的判别序列：1404 仍灭 → 1396 点亮 → 返回 1404 保持亮。
+  assert.equal(M.nextLampStateMv('off', 1404), 'off');
+  assert.equal(M.nextLampStateMv('off', 1396), 'on');
+  assert.equal(M.nextLampStateMv('on', 1404), 'on');
+  // 等号：1400 归开、1800 归关，与初态无关。
+  assert.equal(M.nextLampStateMv('off', 1400), 'on');
+  assert.equal(M.nextLampStateMv('on', 1400), 'on');
+  assert.equal(M.nextLampStateMv('on', 1800), 'off');
+  assert.equal(M.nextLampStateMv('off', 1800), 'off');
+  // 重做回到 1600 mV：默认灭；相同电压初始亮对照保持亮；“调到 1600 mV 并记录”不重置。
+  assert.equal(M.nextLampStateMv('off', 1600), 'off');
+  assert.equal(M.nextLampStateMv('on', 1600), 'on');
+  assert.equal(M.nextLampStateMv('on', 2200), 'off');
+  assert.equal(M.nextLampStateMv('off', 1100), 'on');
+  // 判定必须使用整数 mV 输入，不接受已舍入的浮点近似。
+  assert.throws(() => M.nextLampStateMv('off', 1400.4), /integer mV/);
+});
+
 test('2.6 两种初态与两条回到 1.60 V 的路径终值相同、灯态不同', () => {
   // 上电直接位于 1.60 V：默认灭；若提供“初始亮”对照，则保持亮。
   assert.equal(M.nextLampState('off', 1.60), 'off');
@@ -81,6 +100,26 @@ test('2.6 反复移动、边界往返与重置的期望序列', () => {
   // 重置：回到初始默认灭；若带初始亮对照则回到亮。
   assert.equal(M.nextLampState('off', 1.60), 'off');
   assert.equal(M.nextLampState('on', 1.60), 'on');
+});
+
+test('1.1 接回回线题设复算（北辰 #35 确认）：3.94 mA、R1 压降 1.30 V、导线 0 V', () => {
+  // 3.30 V = I × 330 Ω + 2.00 V → I = 1.30 / 330 ≈ 3.939 mA（界面显示约 3.94 mA），R1 压降 1.30 V。
+  assert.ok(Math.abs(M.REFERENCE.loop.current - 0.003939393939) < 1e-9);
+  assert.ok(Math.abs(M.REFERENCE.loop.current * 1000 - 3.94) < 0.005);
+  assert.ok(Math.abs(M.REFERENCE.loop.resistorDrop - 1.30) < 1e-9);
+  assert.equal(M.LOOP_VCC, 3.30);
+  assert.equal(M.LOOP_R, 330);
+  assert.equal(M.LOOP_LED_DROP, 2.00);
+
+  // 表笔“红减黑”：量理想导线为 0 V；量 R1 为 +1.30 V 或（对调后）−1.30 V；对调只变号。
+  assert.equal(M.swapMeterLeads(0), 0);
+  assert.ok(Math.abs(M.swapMeterLeads(1.30) + 1.30) < 1e-9);
+  assert.ok(Math.abs(M.swapMeterLeads(-1.30) - 1.30) < 1e-9);
+  assert.ok(Math.abs(M.swapMeterLeads(1.30) - (-M.REFERENCE.loop.resistorDrop)) < 1e-9);
+
+  // 候选 A 接回正端：回路两端同为 3.30 V，等势 → 无电流、灯灭；候选 B 接回负端 → 正常电流。
+  assert.equal(M.loopCurrent({vcc: 0}), 0, '两端等势时电流应为 0');
+  assert.ok(M.loopCurrent({vcc: 3.30}) > 0.0039);
 });
 
 test('1.1 表笔对调：理想导线仍 0，限流电阻只变号且幅值不变', () => {
