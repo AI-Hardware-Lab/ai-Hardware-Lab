@@ -76,6 +76,49 @@ function divider(g,p){
  }
  return null;
 }
+// Work from the entire signal node. A bypass resistor preserves the DC
+// path, and both capacitors participate in the decay after a step.
+function loadedRC(g,p){
+ for(const i of [0,1]){
+   const mid=g.node(p,i);
+   if(mid.ground||g.src(mid))continue;
+   const legs=g.group(mid).filter(r=>!typ(r.p,'junction voltmeter'));
+   if(![3,4].includes(legs.length)||!legs.every(r=>typ(r.p,'resistor capacitor')))continue;
+   const far=r=>g.node(r.p,1-r.i);
+   const input=legs.find(r=>g.src(far(r)));
+   if(!input)continue;
+   const source=far(input);
+   const part=(type,top)=>legs.find(r=>r.p.type===type&&(top?far(r)===source:far(r).ground))?.p;
+   const r1=part('resistor',true),r2=part('resistor',false),ci=part('capacitor',false),cp=part('capacitor',true);
+   if(!r2||!ci||legs.length!==[r1,r2,ci,cp].filter(Boolean).length)continue;
+   if(!cp){
+     const tau=ci.value/(1/r1.value+1/r2.value);
+     const role=p===r1?'串联电阻':p===r2?'并联负载':'滤波电容';
+     return {role:'带负载的 RC 低通',line:p.id+' 是低通网络的'+role+'。'+r2.id+' 与 '+ci.id+' 并联，低频增益由电阻分压决定。理想电压源下，τ = ('+r1.id+' ∥ '+r2.id+') × '+ci.id+' ≈ '+f(tau,'s')+'。',
+       measure:'比较输入与 '+ci.id+' 两端的幅度和相位，逐步提高输入频率，观察输出衰减。',
+       remove:p===r1?'输入支路断开。':p===r2?'卸去负载后，时间常数变为 '+r1.id+' × '+ci.id+'。':'只剩电阻分压，高频衰减作用消失。'};
+   }
+   if(r1){
+     const a=r1.value*cp.value,b=r2.value*ci.value;
+     const equal=Math.abs(a-b)<=1e-9*Math.max(a,b);
+     const role=p===cp?'上臂补偿电容':p===ci?'下臂电容':p===r1?'分压上臂':'分压下臂';
+     const line=p.id+' 是'+role+'。'+cp.id+' 并联在 '+r1.id+' 两端，直流仍经 '+r1.id+' 和 '+r2.id+' 分压。'+
+       r1.id+' × '+cp.id+' = '+f(a,'s')+'，'+r2.id+' × '+ci.id+' = '+f(b,'s')+'。'+
+       (equal?'两臂时间常数相等，补偿匹配。':a<b?'上臂时间常数偏小，补偿不足，前沿变圆。':'上臂时间常数偏大，补偿过度，前沿容易过冲。');
+     return {role,line,measure:'同步看输入与 '+r2.id+' 两端的方波，比较上升沿后的瞬时值和平台值。',
+       remove:typ(p,'capacitor')?'电阻分压路径仍在，但两臂的高频补偿失配。':'原来的直流分压比不再成立。',
+       change:'分别计算上下臂的电阻与并联电容之积，两者相等时补偿匹配。'};
+   }
+   const tau=r2.value*(cp.value+ci.value);
+   const role=p===cp?'边沿耦合电容':p===ci?'受扰节点电容':'泄放电阻';
+   const line=p.id+' 是'+role+'。边沿通过 '+cp.id+' 耦合到 '+ci.id+'，之后节点通过 '+r2.id+' 向地放电。'+
+     '理想电压源保持恒定时，恢复时间常数 τ = '+r2.id+' × ('+cp.id+' + '+ci.id+') ≈ '+f(tau,'s')+'。';
+   return {role,line,measure:'看受扰节点对地电压，量同一次尖峰从峰值衰减到约 37% 所需的时间。',
+     remove:p===cp?'输入与受扰节点之间失去这条耦合路径。':p===ci?'节点总电容减小，恢复更快。':'节点失去电阻泄放通路。',
+     change:'其余参数不变时，增大 '+p.id+' 会延长恢复时间。'};
+ }
+ return null;
+}
 function classify(g,p){
  const {node,peers,others,group,rail,src,across}=g,at=i=>node(p,i);
  const act=(role,line,remove='',measure='',change='')=>({role,line,remove,measure,change});
@@ -86,6 +129,12 @@ function classify(g,p){
      const gate=peers(p,i,fet,2)[0]?.p,base=peers(p,i,bjt,2)[0]?.p;
      if(gate||base){
        const dev=gate||base,ctrl=gate?'栅极':'基极',t=gate?'G':'B',s=dev.type==='igbt'||base?'E':'S',shunt=far===node(dev,1);
+       if(gate&&low&&!shunt&&dev.type==='pmos'){
+         return act('栅极下拉偏置',p.id+' 把 '+dev.id+' 的栅极拉向地，建立相对源极的偏置。源极为正时，VGS = VG − VS 可以为负，达到驱动条件时 PMOS 导通。',
+           '若无其他偏置，去掉下拉电阻后栅极可能悬空。',
+           '分别测栅极、源极对地电压，用栅极减源极得到 VGS，再核对负载电流。',
+           '增大下拉电阻会减弱下拉，实际栅极放电通常更慢。');
+       }
        if(shunt||onRail&&!base&&dev.type==='pmos'||low&&dev.type!=='pmos'&&!base){
          const direct=shunt?'让 '+t+' 回到 '+s+' 附近，使 V'+t+s+' 靠近 0 V。':'是否关断还要看 '+s+' 的电位。';
          return act(ctrl+(low?'下拉':onRail?'上拉':shunt?'回拉':'偏置'),p.id+' 接在 '+dev.id+' 的'+ctrl+'与'+(low?'地':onRail?'正电源':s+' 端')+'之间。驱动释放时，'+direct,
@@ -110,12 +159,16 @@ function classify(g,p){
      }
    }
  }
+ if(is('capacitor resistor')){
+   const loaded=loadedRC(g,p);if(loaded)return loaded;
+ }
  const partDiv=divider(g,p);if(partDiv)return partDiv;
  if(is(caps+' resistor')){
    const isR=is('resistor');
    for(const i of [0,1]){
      const other=peers(p,i,isR?caps:'resistor').find(r=>node(r.p,1-r.i)!==at(1-i));
-     if(!other)continue;
+     if(!other||at(i).ground||src(at(i)))continue;
+     if(others(p,i).some(r=>r.p!==other.p&&!typ(r.p,'voltmeter')))continue;
      const rn=isR?at(1-i):node(other.p,1-other.i),cn=isR?node(other.p,1-other.i):at(1-i);
      const low=cn?.ground&&src(rn),high=rn?.ground&&src(cn);
      if(!low&&!high)continue;
@@ -160,7 +213,7 @@ function inspect(d,id,lesson=0){
  const card=N[p.type],pins=g.local(p),missing=pins.filter(x=>x.empty);
  const same=!C.one(p)&&g.node(p,0)===g.node(p,1),extra=Devices.get(p);
  const orphan=missing.length&&!C.one(p);
- const ref=LabRoles[lesson-1],known=lesson&&ref?.id===p.id&&LabKits.get(lesson)?.doc;
+ const ref=globalThis.LabRoles?.[lesson-1],known=lesson&&ref?.id===p.id&&globalThis.LabKits?.get(lesson)?.doc;
  const matches=!!(known&&known.parts.length===d.parts.length&&known.wires.length===d.wires.length&&
    known.parts.every(t=>g.by.get(t.id)?.type===t.type)&&known.wires.every((w,i)=>[w.from,w.to].every((k,j)=>k===d.wires[i][j?'to':'from'])));
  const note=orphan?'引脚 '+missing.map(p=>p.pin).join('、')+' 未接到其他元件。请对照引脚功能判断哪些必须接，哪些允许留空。':same?'前两个端子在同一网络上，两端压差为零。检查是否有导线绕过了元件。':!d.parts.some(t=>t.type==='ground')?'图里还没有参考地。可以先看连接，暂时不能据此判断对地电压。':'';
@@ -233,10 +286,11 @@ const concepts=[
 ];
 function find(text,doc,selected){
  const q=normalize(text),p=doc&&E.at(doc,selected),parts=doc?.parts||[];
- const words=(String(text||'').normalize('NFKC').match(/[a-zA-Z][a-zA-Z0-9_]{0,35}/g)||[]);
+ const words=(String(text||'').normalize('NFKC').match(/[a-zA-Z][a-zA-Z0-9_]*(?:-[a-zA-Z0-9_]+)*/g)||[]);
  const idMatch=words.map(w=>parts.find(t=>t.id===w)||parts.find(t=>normalize(t.id)===normalize(w))).find(Boolean);
  if(idMatch)return {id:idMatch.id};
- const unknown=words.find(w=>/^(?:r|rs|rl|c|l|d|led|v|q|m|u|s|ic|rt|j|a|sw|vcc)\d+$/i.test(w));
+ const unknown=words.find(w=>/^[a-z]{1,4}[-_]?\d+$/i.test(w)&&
+   !Object.values(N).some(c=>c.terms.some(t=>normalize(t)===normalize(w))));
  if(unknown)return {error:'当前电路里没有 '+unknown+'。先选中实际位号，或直接输入元件名称。'};
  const exact=Object.values(N).find(c=>c.terms.some(v=>normalize(v)===q));
  const choices=[];
@@ -249,12 +303,12 @@ function find(text,doc,selected){
  choices.sort((a,b)=>b.score-a.score);
  let card=exact||choices[0]?.c;
  if(!exact&&/开漏|栅极|基极|门极|下拉|上拉|限流/.test(q)&&/电阻|阻值/.test(q))card=N.resistor;
- const anyMos=/mos管|mosfet|场效应管|^mos$/.test(q),anyBjt=/三极管|bjt/.test(q);
+ const anyMos=/mos管|mosfet|场效应管/.test(q)||words.some(w=>/^mos$/i.test(w)),anyBjt=/三极管|bjt/.test(q);
  if(typ(p,fet)&&anyMos&&C.mos(p)&&!/(?:n|p)mos|[np]沟道/.test(q))card=N[p.type];
  if(typ(p,bjt)&&anyBjt&&!/pnp|npn/.test(q))card=N[p.type];
  if(card){
     const similar=parts.filter(r=>r.type===card.type);
-    if(p?.type===card.type)return {id:p.id};
+    if(p?.type===card.type)return {id:p.id,ids:similar.map(v=>v.id)};
     if(similar.length===1)return {id:similar[0].id};
     return {type:card.type,ids:similar.map(v=>v.id)};
  }
@@ -309,7 +363,8 @@ function answer({doc,selected,lesson=0,question='',live=null,type='',screen=''})
  if(cmd==='pin'){line=m.pins.length?'按当前网络逐脚列出，导线交叉但没有共用节点的地方不导通。':m.detail||m.measure;more=m.line}
  if(cmd==='value'){line=[m.value,m.fields.slice(0,5).join(' · '),readout].filter(Boolean).join('　')||m.measure;more=m.line}
  if(cmd==='why'){more=card.does!==line?card.does:card.detail}
- const note=m.note||(target.ids?.length>1?'图里有多个同类元件。可按位号继续问 '+target.ids.slice(0,7).join('、')+'。':'');
+ const multiple=target.ids?.length>1?'图里有多个同类元件。'+(m.id?'当前讲解 '+m.id+'。':'')+'可按位号继续问 '+target.ids.slice(0,7).join('、')+'。':'';
+ const note=[m.note,multiple].filter(Boolean).join(' ');
  if(!m.contextual&&m.id&&!note&&cmd==='role')more=more||'上面是这一类元件的用途。请结合下方实际连接，核对它在本电路承担的任务。';
  if(m.incomplete&&cmd==='remove')line='接法尚未确认。下述是一般电路中的情况。'+line;
  return {...m,note,line,cmd,more:more===line?'':more,additional,readout,screen};
@@ -318,7 +373,7 @@ const tidy=raw=>({
  attempts:LabPath.int(raw?.attempts),correct:Math.min(LabPath.int(raw?.attempts),LabPath.int(raw?.correct)),
  saved:(Array.isArray(raw?.saved)?raw.saved:[]).slice(-30).map(x=>({date:LabPath.date(x?.date),title:LabPath.str(x?.title,115),q:LabPath.str(x?.q,200),answer:LabPath.str(x?.answer,1600)})).filter(x=>x.q&&x.answer)
 });
-LabPath.register('partCoach',tidy);
+globalThis.LabPath?.register('partCoach',tidy);
 function shelf(g){
  return (g.path??=LabPath.empty()).partCoach??=tidy();
 }

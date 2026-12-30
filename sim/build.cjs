@@ -4,10 +4,12 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {Script}=require('node:vm');
 const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
-function bundle(){
+function bundle({embedded=false}={}){
   const html=read('index.html')
-    .replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
-    .replace(/<script src="([\w.-]+\.js)"><\/script>/g,(_,file)=>{
+    // The classroom mounts its own guide and owns the learner's progress.
+    .replace(/<!-- standalone -->([\s\S]*?)<!-- \/standalone -->/g,(_,resources)=>embedded?'':resources)
+    .replace(/<link rel="stylesheet" href="((?:\.\.\/)?[\w.-]+\.css)">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
+    .replace(/<script src="((?:\.\.\/)?[\w.-]+\.js)"><\/script>/g,(_,file)=>{
       const src=read(file);
       new Script(src,{filename:file});
       return '<script>\n/* '+file+' */\n'+src.replace(/<\/script/gi,'<\\/script')+'\n</script>';

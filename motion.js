@@ -3,7 +3,7 @@
    the (virtual) common return. Parallel ideal wires do not have unique currents. */
 (()=>{
 'use strict';
-const C=CircuitDoc,E=LabEngineering,I=LabInstruments,K=LabKits;
+const C=CircuitDoc,E=LabEngineering,I=LabInstruments;
 function wireModel(d){
  const graph=new Map(),roots=[],groups=[],ambiguous=new Set();
  const node=k=>{if(!graph.has(k))graph.set(k,[]);return graph.get(k)};
@@ -94,7 +94,9 @@ function remove(doc,id){
  return C.validate(d);
 }
 function readValue(text,unit){
- const v=C.parseValue(text,unit)?.value??LabDrills.number(text);
+ // Switch state and divider count are unitless, even outside the classroom.
+ const raw=String(text??'').normalize('NFKC').trim().replace(/−/g,'-');
+ const v=C.parseValue(raw,unit)?.value??(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN);
  if(!Number.isFinite(v))throw Error('请按标注的单位填写数值。电阻也可填 4.7k 或 4.7kΩ。');
  return v;
 }
