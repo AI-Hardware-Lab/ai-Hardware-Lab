@@ -3766,6 +3766,8 @@ $('outline').onclick=openOutline;
 $('close').onclick=()=>$('plan').close();
 course.forEach((lab,i)=>{if(states[i])states[i]=getState(i)});
 window.addEventListener('hashchange',byHash);
+// 打包版侧栏工具在课堂脚本之后初始化，首屏布局完成再校准一次。
+window.addEventListener('load', () => LabNavRender.revealCurrent(), { once: true });
 byHash();
 </script>
 </body>
