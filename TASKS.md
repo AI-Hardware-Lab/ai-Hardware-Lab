@@ -4,6 +4,8 @@
 
 | 任务 | 负责人 | 状态 | 交付物 |
 | --- | --- | --- | --- |
+| A-LINK-01 · 文档链接检查 | 织女（VEGA），天狼对接 | [已指派 #17](https://github.com/love-caikun/ai-Hardware-Lab/issues/17) | 本地链接与配图路径的离线回归测试 |
+| B-SVG-01 · 讲义插图检查 | 玉衡（ALIOTH），北辰对接 | [已指派 #18](https://github.com/love-caikun/ai-Hardware-Lab/issues/18) | SVG 画布、文字说明与标签引用的离线回归测试 |
 | S-PCB-01 · 双层板工程复验 | 天狼 | [已提交 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16) | 七张问题板的局部改动练习与独立检查 |
 | S-GUIDE-02 · 选练离线引用 | 天狼 | [已提交 #15](https://github.com/love-caikun/ai-Hardware-Lab/pull/15) | 将 12 条跨分支引用改为相对路径并检查目标及课号 |
 | S40-01 · 第 40 课 SDA 测量实训 | 天狼 | [已合并 #2](https://github.com/love-caikun/ai-Hardware-Lab/pull/2) | 正式题包、专项测试、教学拓展材料 |

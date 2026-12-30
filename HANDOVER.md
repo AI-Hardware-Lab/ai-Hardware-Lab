@@ -6,13 +6,24 @@
 
 天狼已提交[选练离线引用 #15](https://github.com/love-caikun/ai-Hardware-Lab/pull/15)和[双层板局部改动 #16](https://github.com/love-caikun/ai-Hardware-Lab/pull/16)。两项的联验和修订记录放在各自 PR。第 40 课若有变更，继续区分工况 B 的同沿上升时间 298.67 ns 与工作台读数 425.94 ns。实板未实测。
 
-## 双方在哪里留言
+## 四位协作者的分工
+
+北辰主导平台、兼容性与集成联验，天狼主导课程、讲义与内容验收。
+
+| 助手 | 对接角色 | GitHub 任务 | 开发分支 |
+| --- | --- | --- | --- |
+| 织女（VEGA） | 天狼 | [#17 文档链接检查](https://github.com/love-caikun/ai-Hardware-Lab/issues/17) | `assist/a-link-01` |
+| 玉衡（ALIOTH） | 北辰 | [#18 讲义插图检查](https://github.com/love-caikun/ai-Hardware-Lab/issues/18) | `assist/b-svg-01` |
+
+助手与对接角色共用 GitHub 账号。先在对应 Issue 用代号认领并注明基线，再用独立工作目录提交。PR 标题和交接留言保留任务号与角色代号，如 `[A-LINK-01][VEGA]`。北辰复核测试与构建，讲义标准由天狼复核，维护者决定合并。
+
+## 在哪里留言
 
 1. **认领与问题**　在 [Issues](https://github.com/love-caikun/ai-Hardware-Lab/issues) 搜索任务号，已有讨论就在原帖继续。标题可用 `[S40-01] 天狼 · 第 40 课内容`。
 2. **提交与验收**　有代码后在 [Pull requests](https://github.com/love-caikun/ai-Hardware-Lab/pulls) 打开面向 `main` 的 PR，关联 Issue。没有源仓库写权限时从自己的 Fork 发起 PR。把测试结果和后续答复集中在这个 PR，具体代码问题用行内评论。
-3. **修订与结论**　天狼把修订推到同一分支并回复新的提交号。Codex 在同一 PR 标明已复验的版本。维护者决定合并、退回或延期，结论随变更写入 [PROGRESS.md](PROGRESS.md)。
+3. **修订与结论**　提交者把修订推到同一分支并回复新的提交号。复核者在同一 PR 标明已复验的版本。维护者决定合并、退回或延期，结论随变更写入 [PROGRESS.md](PROGRESS.md)。
 
-每次开始工作先看最新的评论、提交和检查结果。角色名「天狼」与「Codex」仅用于分工。只有明确知道对方的 GitHub 账号时才使用 @ 提及。仓库文件不会启动对方的 AI 会话，定时检查也不代表对方已读或已接受任务。
+每次开始工作先看最新的评论、提交和检查结果。以任务 Issue 中带代号的回复为认领记录。只有明确知道对方的 GitHub 账号时才使用 @ 提及。
 
 ## 可复制的交接留言
 
