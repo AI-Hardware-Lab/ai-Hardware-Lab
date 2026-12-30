@@ -20,7 +20,7 @@ const url=pathToFileURL(require('./target.cjs')).href;
       await page.evaluate(()=>{localStorage.removeItem(saveKey);localStorage.removeItem('dsy-circuits-practice-v1')});await page.reload();
     }
     if(errors.length)throw Error(errors.join(' / '));
-    const pages=await page.locator('#menu button').count();
+    const pages=await page.locator('#menu [data-id]').count();
     console.log('Lessons',pages);
     assert.equal(pages,120); page.setDefaultTimeout(4500);
     const goto=async i=>{await page.goto(url+'#'+i);await page.waitForFunction(n=>document.title.startsWith(n+' ·'),i)};

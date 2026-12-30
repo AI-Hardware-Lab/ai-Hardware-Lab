@@ -1,0 +1,40 @@
+/* A-NAV-01 (VEGA) 十单元学习目录与先修回看/下一步样式。
+   与 course.html <style> 内嵌规则逐字一致；build.cjs 内联 nav.css 时幂等叠加，单独打开 course.html 同样完整生效。 */
+#menu.navDir{gap:3px;display:grid;align-content:start;padding-right:2px}
+#menu.navDir a{color:inherit;text-decoration:none}
+#menu .navUnit{margin:0;border-bottom:1px solid #edf4f2;padding:0}
+#menu .navUnit>summary{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 8px;margin:0;padding:7px 6px;color:#174f45;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;border-radius:7px;list-style:none}
+#menu .navUnit>summary::-webkit-details-marker{display:none}
+#menu .navUnit>summary::before{content:"▸";flex:0 0 auto;color:#5b7f77;font-size:11px;transition:transform .12s}
+#menu .navUnit[open]>summary::before{transform:rotate(90deg)}
+#menu .navUnit>summary:hover{background:#f1f8f6;color:#007666}
+#menu .navUnit[open]>summary{background:#f6fbfa}
+#menu .navUnit>summary .unitTitle{flex:1 1 auto;min-width:0}
+#menu .navUnit>summary .unitRange{flex:0 0 auto;font:11px/1.5 var(--mono);color:#52736d}
+#menu .navUnit .navUnitBody{display:grid;gap:1px;padding:2px 0 7px}
+#menu .navUnit .unitGoal{margin:0 2px 5px;padding:4px 8px;border-left:2px solid #bfe3da;border-radius:0 5px 5px 0;background:#f8fcfb;color:#456864;font-size:11.5px;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+#menu a.navLesson{display:flex;align-items:center;gap:6px;min-height:32px;padding:5px 7px 5px 12px;border:1px solid transparent;border-radius:7px;background:none;box-shadow:none;color:#264b47;font-size:12.5px;line-height:1.35;font-weight:400;text-decoration:none}
+#menu a.navLesson:hover{background:#f1f8f6;border-color:#d5ebe5;color:#005e52}
+#menu a.navLesson:focus-visible{outline:3px solid #f2ae42;outline-offset:1px}
+#menu a.navLesson .num{flex:0 0 auto;min-width:22px;font:11.5px var(--mono);color:#5c7a75}
+#menu a.navLesson .lessonName{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}
+#menu a.navLesson.done .num{color:#05705d}
+#menu a.navLesson.done .lessonName{color:#05705d}
+#menu a.navLesson[aria-current=step]{background:#e2f4ef;border-color:#bfe7dc;color:#005e52;font-weight:700}
+#menu a.navLesson[aria-current=step] .num{color:#005e52}
+#menu a.navLesson .passFlag{flex:0 0 auto;color:#05705d;font-size:11px;font-weight:700}
+#menu a.navLesson .blindTag{flex:0 0 auto;padding:0 4px;border-radius:4px;background:#fbf3dc;color:#6b5317;font-size:10.5px;font-weight:500;line-height:1.5}
+#menu a.navLesson .qflag{flex:0 0 auto;margin-left:0;color:#a54f12;font-size:11px;font-weight:700}
+#menu a.navLesson[data-solder]::after{content:"";flex:0 0 auto;width:6px;height:6px;margin-left:0;border-radius:50%;background:#20a486}
+#menu a.navLesson[data-solder="2"]::after{outline:1px solid #20a486;outline-offset:2px}
+#menu .menuContext{margin:8px 0 2px;padding:9px 9px 8px;border:1px solid #d7eae5;border-radius:9px;background:#f7fcfa;display:grid;gap:5px;font-size:12px;line-height:1.5;color:#345f58}
+#menu .menuContext .ctxTitle{margin:0;font-size:12px;font-weight:700;color:#174f45}
+#menu .menuContext .ctxRow{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;font-size:11.5px;overflow-wrap:anywhere}
+#menu .menuContext .ctxLabel{flex:0 0 auto;color:#5a7b74}
+#menu .menuContext a{color:#007666;text-decoration:underline;text-underline-offset:2px;border-radius:3px}
+#menu .menuContext a:hover{color:#004c40}
+#mobileNavLinks{flex:1 0 100%;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;font-size:12px;line-height:1.45;color:#345f58;overflow-wrap:anywhere}
+#mobileNavLinks:empty{display:none}
+#mobileNavLinks .mobNavRow{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0}
+#mobileNavLinks a{color:#007666;text-decoration:underline;text-underline-offset:2px}
+#mobileNavLinks .blindTag{display:inline-block;padding:0 4px;border-radius:4px;background:#fbf3dc;color:#6b5317;font-size:11px}
