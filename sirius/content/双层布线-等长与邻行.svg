@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="472" viewBox="0 0 960 472" role="img" aria-labelledby="title desc">
+  <title id="title">同样长的两条线，中段仍然离得太远</title>
+  <desc id="desc">第 4 块板改后的顶层局部图。A、B 总长分别为 36.07 mm。靠近两端的水平线间隔 3 mm，中间的水平段间隔 8 mm，超出本题的邻行范围。终端 RT 仍离接口 18 mm。</desc>
+  <style>
+    text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:18px;fill:#173248}
+    .heading{font-size:26px;font-weight:bold}.note{font-size:16px;fill:#496579}
+    .axis{fill:none;stroke:#a5b9c4;stroke-width:1.5}.grid{stroke:#dce7ec;stroke-width:1;fill:none}
+    .blue{stroke:#1865ad}.green{stroke:#007765}.orange{stroke:#b34e19}
+    .trace{fill:none;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+  </style>
+  <rect width="960" height="472" rx="14" fill="#f6f9fa"/>
+  <text x="32" y="46" class="heading">等长以后，再量三处距离</text>
+  <text x="924" y="44" text-anchor="end" class="note">04  /  RS-485　·　局部改后</text>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0 L6 3.5 L0 7Z" fill="#496579"/>
+    </marker>
+  </defs>
+  <rect x="30" y="66" width="900" height="303" rx="9" fill="#fff" stroke="#dce7ec"/>
+  <g fill="#dff3ed">
+    <rect x="106" y="201" width="154" height="66"/>
+    <rect x="733" y="201" width="121" height="66"/>
+  </g>
+  <rect x="315" y="146" width="363" height="176" fill="#fff2de"/>
+  <path class="grid" stroke-dasharray="5 5" d="M458 90V145M854 90V195"/>
+  <text x="56" y="103" class="note">顶层走线中心线　·　同一比例</text>
+  <g stroke="#496579" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M461 113H851"/>
+    <path d="M179 206V262"/>
+    <path d="M568 151V317"/>
+  </g>
+  <text x="656" y="100" text-anchor="middle">终端到接口 18 mm</text>
+  <text x="192" y="240" style="font-size:16px">3 mm</text>
+  <text x="580" y="241">8 mm</text>
+  <polyline id="A" class="trace blue" points="106,201 260,201 315,146 678,146 733,201 854,201"/>
+  <polyline id="B" class="trace orange" points="106,267 260,267 315,322 678,322 733,267 854,267"/>
+  <path class="trace blue" d="M458 146V201"/>
+  <path class="trace orange" d="M458 322V267"/>
+  <rect x="443" y="201" width="30" height="66" rx="4" fill="#fff" stroke="#173248" stroke-width="2"/>
+  <text x="412" y="240">RT</text>
+  <g fill="#1865ad">
+    <circle cx="106" cy="201" r="6"/><circle cx="854" cy="201" r="6"/><circle cx="458" cy="146" r="5"/><circle cx="458" cy="201" r="6"/>
+  </g>
+  <g fill="#b34e19">
+    <circle cx="106" cy="267" r="6"/><circle cx="854" cy="267" r="6"/><circle cx="458" cy="322" r="5"/><circle cx="458" cy="267" r="6"/>
+  </g>
+  <text x="58" y="240">U1</text><text x="878" y="240">J1</text>
+  <text x="76" y="207" style="fill:#1865ad;font-weight:bold">A</text>
+  <text x="76" y="273" style="fill:#b34e19;font-weight:bold">B</text>
+  <text x="118" y="303" class="note">两端在 2～4 mm 内</text>
+  <text x="496" y="351" text-anchor="middle" class="note">中段平行，间距超出本题范围</text>
+  <text x="38" y="409" style="font-weight:bold">两线长度差 0 mm</text>
+  <text x="38" y="441" class="note">主线各长 36.07 mm</text>
+  <text x="354" y="409" style="font-weight:bold">成对邻行 34.7%</text>
+  <text x="354" y="441" class="note">本题至少要求 85%</text>
+  <text x="667" y="409" style="font-weight:bold">终端支路各长 2.5 mm</text>
+  <text x="667" y="441" class="note">独立检查，不计入主线长度</text>
+</svg>

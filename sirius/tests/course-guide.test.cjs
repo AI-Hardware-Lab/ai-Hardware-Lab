@@ -45,6 +45,7 @@ test('实物编号、产品主课、综合项目与跨课工单不混号',()=>{
     });
     for(const d of LabProduct.list)if(d.lesson===n)refs.push('[图P'+d.id+'][product]');
     for(const p of LabProjects.list)if(p.jobs.some(([lesson])=>lesson===n))refs.push('[项'+pad(p.id)+'][project]');
+    for(const d of LabBoard.list)if(d.lesson===n)refs.push('[板'+pad(d.id)+'](双层布线-七板复核.md)');
     assert.equal(links,refs.join(' '),'第 '+n+' 课');
   }
   assert.deepEqual(noBench,[29,36,50,86]);
