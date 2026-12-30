@@ -38,6 +38,7 @@ test('实物编号、产品主课、综合项目与跨课工单不混号',()=>{
       noBench.push(n);
       refs.push('[动态 '+n+'](动态信号-四项对照.md)');
     }
+    if(n>=97&&n<=102)refs.push('[仿'+n+'](传感器-双通道对照.md)');
     if(n===40)refs.push('[SDA][sda]');
     for(const f of fields)refs.push('[审'+pad(f.id)+'][b'+Math.ceil(f.id/6)+']');
     cross.forEach((group,i)=>{

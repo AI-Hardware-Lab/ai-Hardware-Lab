@@ -1,0 +1,31 @@
+{
+  "name": "99-热电偶补偿",
+  "parts": [
+    {"type":"thermocouple","id":"TC1","x":-180,"y":-100,"rot":90,"hot":75,"cold":25,"slope":41,"rs":5},
+    {"type":"dc","id":"V1","x":-180,"y":120,"rot":90,"value":0.001025},
+    {"type":"switch","id":"S1","x":0,"y":-260,"rot":0,"closed":false},
+    {"type":"resistor","id":"R1","x":140,"y":-100,"rot":90,"value":95},
+    {"type":"voltmeter","id":"VM1","x":340,"y":0,"rot":90},
+    {"type":"ground","id":"GND1","x":-180,"y":260,"rot":0},
+    {"type":"junction","id":"J1","x":-180,"y":-260,"rot":0},
+    {"type":"junction","id":"J2","x":-180,"y":0,"rot":0},
+    {"type":"junction","id":"J3","x":-180,"y":200,"rot":0}
+  ],
+  "wires": [
+    {"from":"J1:0","to":"TC1:0","via":[]},
+    {"from":"J1:0","to":"S1:0","via":[]},
+    {"from":"J1:0","to":"VM1:0","via":[{"x":-180,"y":-340},{"x":340,"y":-340}]},
+    {"from":"S1:1","to":"R1:0","via":[{"x":140,"y":-260}]},
+    {"from":"J2:0","to":"TC1:1","via":[]},
+    {"from":"J2:0","to":"V1:0","via":[]},
+    {"from":"J2:0","to":"R1:1","via":[{"x":140,"y":0}]},
+    {"from":"J3:0","to":"V1:1","via":[]},
+    {"from":"J3:0","to":"GND1:0","via":[]},
+    {"from":"J3:0","to":"VM1:1","via":[{"x":340,"y":200}]}
+  ],
+  "channels": [
+    {"id":"TC1","mode":"v","show":true},
+    {"id":"VM1","mode":"v","show":true}
+  ],
+  "base": 0.001
+}

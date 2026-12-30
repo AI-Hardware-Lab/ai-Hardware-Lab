@@ -1,0 +1,32 @@
+{
+  "name": "101-霍尔带载",
+  "parts": [
+    {"type":"dc","id":"V1","x":-320,"y":20,"rot":90,"value":3.3},
+    {"type":"hall","id":"U1","x":-100,"y":-100,"rot":0,"field":10,"sens":20,"ro":10},
+    {"type":"voltmeter","id":"VM1","x":100,"y":20,"rot":90},
+    {"type":"switch","id":"S1","x":240,"y":-100,"rot":0,"closed":false},
+    {"type":"resistor","id":"R1","x":380,"y":20,"rot":90,"value":90},
+    {"type":"ground","id":"GND1","x":-100,"y":200,"rot":0},
+    {"type":"junction","id":"J1","x":100,"y":-100,"rot":0},
+    {"type":"junction","id":"J2","x":-100,"y":140,"rot":0},
+    {"type":"junction","id":"J3","x":100,"y":140,"rot":0}
+  ],
+  "wires": [
+    {"from":"V1:0","to":"U1:2","via":[{"x":-320,"y":-100}]},
+    {"from":"J1:0","to":"U1:0","via":[]},
+    {"from":"J1:0","to":"VM1:0","via":[]},
+    {"from":"J1:0","to":"S1:0","via":[]},
+    {"from":"S1:1","to":"R1:0","via":[{"x":380,"y":-100}]},
+    {"from":"J2:0","to":"U1:1","via":[]},
+    {"from":"J2:0","to":"GND1:0","via":[]},
+    {"from":"J2:0","to":"J3:0","via":[]},
+    {"from":"J2:0","to":"V1:1","via":[{"x":-320,"y":140}]},
+    {"from":"J3:0","to":"VM1:1","via":[]},
+    {"from":"J3:0","to":"R1:1","via":[{"x":380,"y":140}]}
+  ],
+  "channels": [
+    {"id":"VM1","mode":"v","show":true},
+    {"id":"R1","mode":"i","show":true}
+  ],
+  "base": 0.001
+}

@@ -1,0 +1,29 @@
+{
+  "name": "100-微光与暗电流",
+  "parts": [
+    {"type":"dc","id":"V1","x":-280,"y":0,"rot":90,"value":3.3},
+    {"type":"photodiode","id":"PD1","x":-60,"y":-140,"rot":270,"light":0.000002,"resp":0.5,"dark":1e-7},
+    {"type":"resistor","id":"R1","x":-60,"y":160,"rot":90,"value":100000},
+    {"type":"switch","id":"S1","x":100,"y":0,"rot":0,"closed":false},
+    {"type":"resistor","id":"R2","x":260,"y":160,"rot":90,"value":100000},
+    {"type":"ground","id":"GND1","x":-60,"y":340,"rot":0},
+    {"type":"junction","id":"J1","x":-60,"y":0,"rot":0},
+    {"type":"junction","id":"J2","x":-60,"y":260,"rot":0}
+  ],
+  "wires": [
+    {"from":"V1:0","to":"PD1:1","via":[{"x":-280,"y":-240},{"x":-60,"y":-240}]},
+    {"from":"J1:0","to":"PD1:0","via":[]},
+    {"from":"J1:0","to":"R1:0","via":[]},
+    {"from":"J1:0","to":"S1:0","via":[]},
+    {"from":"S1:1","to":"R2:0","via":[{"x":260,"y":0}]},
+    {"from":"J2:0","to":"R1:1","via":[]},
+    {"from":"J2:0","to":"GND1:0","via":[]},
+    {"from":"J2:0","to":"V1:1","via":[{"x":-280,"y":260}]},
+    {"from":"J2:0","to":"R2:1","via":[{"x":260,"y":260}]}
+  ],
+  "channels": [
+    {"id":"R1","mode":"v","show":true},
+    {"id":"PD1","mode":"i","show":true}
+  ],
+  "base": 0.001
+}
