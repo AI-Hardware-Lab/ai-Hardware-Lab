@@ -4,7 +4,19 @@
 
 保留 `lab-next/` 的目录结构，解压后用浏览器打开[六章目录](directory/index.html)。先选 **1.1 接回回线**，接着试 [1.2 电容充放电](teaching/capacitor.html)，再做 **2.6 自动夜灯**。三节顶部都能返回目录，另 34 节仅展示规划。教师可对照[讲解和独立复测](teaching/README.md)备课。
 
-离线试学请一并保留 [index.html](index.html)、[directory/index.html](directory/index.html) 和 [teaching/capacitor.html](teaching/capacitor.html)。切换小节会重做目标实验，请先记下读数。试学不读取旧档，也不保存进度。
+离线使用请解压整个项目，再双击 [六章目录](directory/index.html)。工作台使用同级 `sim/` 下的仿真器和项目根目录的元件助手脚本。切换小节会重做目标演示，请先记下读数。
+
+## 从演示进入仿真工作台
+
+在任一试学页选择「进入仿真工作台」。先对照参考电路的双通道读数，再选中元件点「元件助手」提问。点「空白搭建」可以自己放元件、接线和测量。「测量与排错」里可载入故障，修改电路后点「复测电路」，求解器会在副本上测量。
+
+| 试学 | 参考电路 | 复测目标 |
+| --- | --- | --- |
+| 1.1 | S1 对应课堂回线的通断。讲解用 2 V 固定压降，工作台 LED 用 1.8 V 拐点和 3 Ω 斜率电阻。 | 找出灯偏暗的原因，恢复约 4.50 mA 的电流。 |
+| 1.2 | 沿用所选容量，从零开始。S1 和 S2 分别控制等阻值的充电和放电支路。 | 保持 3.3 V 与 1 kΩ，检查充电 100 ms 时能否到约 2.09 V。 |
+| 2.6 | RL1 与 R1 重现初始分压，U1 保留进入时的回差状态。S1、S2 分别短暂拉高和拉低输入。 | 从两个方向回到 1.60 V，检查先灭后亮。 |
+
+「返回课程」会暂停仿真，在同一页面再次进入可继续编辑。「参考电路」会按最新课堂参数重新载入。切换到其他页面或刷新前，请导出 JSON 保存电路。工程只包含元件、连线和通道设置，瞬时波形可另存为 CSV。试学不读写原工作台草稿和最近电路。
 
 - `#loop` 先抽掉回线，试两种接法。换一种画法，看能否找到相同的两个端点。把红黑表笔交换，比较导线和电阻两端的读数。LED 按 2.00 V 固定正向压降近似。移动光点仅示意约定电流方向。
 - `teaching/capacitor.html` 从 0 V 充电，在 100 ms 对照两种容量。300 ms 断开开关，500 ms 接电阻放电。用时间轴的左右方向键逐毫秒核对电压和电流，再给夜灯控制板选择储能电容。
@@ -23,6 +35,7 @@ node --test lab-next/qa/start-logic.test.cjs lab-next/qa/directory.test.cjs
 node lab-next/smoke.cjs
 node lab-next/qa/start-ui.cjs
 node lab-next/qa/directory-ui.cjs
+node lab-next/qa/workbench-ui.cjs
 ```
 
 在安装了 Node.js 24、Playwright 和 Edge 的环境执行 `node lab-next/smoke.cjs`。可设置 `PULSE_SCREEN_DIR` 指向已有的本机截图目录。该脚本在断网的新浏览器上下文测试 1440、1366、390 和 320 像素四档视口。所有实验均为教学模型，未做实板测量。

@@ -134,6 +134,7 @@
     header nav { min-height:50px }
   }
 </style>
+<link rel="stylesheet" href="../workbench.css">
 </head>
 <body>
 <header>
@@ -178,6 +179,10 @@
       <path d="M203 43h25m0-18v36m10-36v36m0-18h25" stroke="#0b605a" stroke-width="3" fill="none"/>
       <g font-size="13" fill="#3b5656" text-anchor="middle"><text x="49" y="103">铝电解</text><text x="135" y="103">贴片陶瓷</text><text x="233" y="103">电容符号</text></g>
     </svg>
+  </div>
+  <div class="lab-launch">
+    <button id="practice" class="lab-enter">进入仿真工作台</button>
+    <small>自由搭建 · 示波器测量 · 元件助手</small>
   </div>
   <section aria-label="电容充放电实验">
     <div class="prediction line paper">
@@ -324,6 +329,7 @@
     <a href="../index.html#night">继续试学 2.6 自动夜灯 →</a>
   </footer>
 </main>
+<script src="../workbench.js"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
@@ -481,6 +487,10 @@ function evaluateChoice(choice) {
   result.textContent = message + 'A 剩 ' + remaining(40) + ' V，B 剩 ' + remaining(80) + ' V。至少需要 ' + required + ' µF。' + next;
 }
 
+byId('practice').addEventListener('click', () => {
+  seek(time.value);
+  openLessonBench('cap', {uf:capacitance});
+});
 play.addEventListener('click', togglePlayback);
 time.addEventListener('input', () => seek(time.value));
 document.addEventListener('visibilitychange', () => {
