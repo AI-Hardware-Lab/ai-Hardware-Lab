@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLab · 第一章 认识元器件</title>
+<link rel="stylesheet" href="chapter.css">
+</head>
+<body>
+<header><div class="wrap">
+  <a href="#1" id="brand" aria-label="PulseLab 第一节"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#10695f"/><path d="M5 19H11L15 9L21 27L25 16H31" stroke="#cefbe5" stroke-width="2.7" fill="none" stroke-linejoin="round"/></svg>PulseLab</a>
+  <span class="pipe"></span><span class="brandText">硬件实验室</span>
+  <span id="saved"></span><button class="lite" id="export">↓　导出选型表</button>
+</div></header>
+<div class="wrap shell">
+  <aside><div class="chapter"><div class="over">CHAPTER　01</div><h2>认识元器件</h2>
+  <div class="row"><progress id="progress" max="7" value="0" aria-label="完成小节"></progress><span id="count"></span></div></div>
+  <nav id="menu" aria-label="第一章目录"></nav>
+  <small id="hint">教学仿真 · 虚拟低压实验<br>数据仅用于练习，未做实板测量。</small></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="extra"><div class="row"><strong id="extraTitle"></strong><button id="close">返回本节 ×</button></div><div id="frames"></div></dialog>
+<script src="models.js"></script>
+<script src="lessons.js"></script>
+<script src="art.js"></script>
+<script src="wiring.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
