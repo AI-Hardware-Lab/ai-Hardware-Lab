@@ -1,0 +1,59 @@
+'use strict';
+// A-START-01 六章目录静态契约检查（不依赖浏览器与样章）。
+// 运行：node --test lab-next/qa/directory.test.cjs
+// 目录尚未合入时显式 skip，不把计划写成通过；浏览器验收见 directory-ui.cjs。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const DIRECTORY = process.env.LAB_NEXT_DIR || path.join(__dirname, '..', 'directory', 'index.html');
+
+test('六章目录：仅 1.1/2.6 可试学且只含两条相对链接，其余 35 节规划中且无交互入口', {
+  skip: !fs.existsSync(DIRECTORY) && 'lab-next/directory/index.html 尚未提供（A-START-01 目录候选未合入）',
+}, () => {
+  const html = fs.readFileSync(DIRECTORY, 'utf8');
+  // 静态原型：无脚本、无表单控件、无进度语义。
+  assert.equal(/<script\b/i.test(html), false, '目录原型不应包含脚本');
+  assert.equal(/<(button|input|select|textarea|progress|meter)\b/i.test(html), false, '目录原型不应包含按钮、输入控件或进度条');
+  assert.equal(/\bsrc\s*=\s*["']https?:/i.test(html), false, '不应引用外部资源');
+
+  // 小节计数与状态：37 节 = 2 可试学 + 35 规划中。
+  const lessons = [...html.matchAll(/<li class="lesson ([^"]*)" data-lesson="([^"]+)">/g)]
+    .map(m => ({classes: m[1].split(/\s+/), id: m[2]}));
+  assert.equal(lessons.length, 37, '六章目录应共 37 节');
+  const open = lessons.filter(l => l.classes.includes('lesson--open')).map(l => l.id);
+  const planned = lessons.filter(l => l.classes.includes('lesson--planned'));
+  assert.deepEqual(open, ['1.1', '2.6'], '仅 1.1、2.6 可试学');
+  assert.equal(planned.length, 35, '应有 35 节规划中');
+  for (const lesson of lessons) {
+    assert.equal(lesson.classes.includes('lesson--open') !== lesson.classes.includes('lesson--planned'), true,
+      lesson.id + ' 应且只应属于可试学或规划中之一');
+  }
+
+  // 所有 <a href>：内部锚点之外只允许 ../index.html#loop 与 ../index.html#night（内联 data: 图标不算链接）。
+  const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
+  const external = [...new Set(hrefs.filter(h => !h.startsWith('#')))].sort();
+  assert.deepEqual(external, ['../index.html#loop', '../index.html#night'], '试学链接应只使用两条相对路径');
+  assert.equal(/\bhref="(?:https?:|\/\/|javascript:)[^"]*"/i.test(html), false, '不应含外部、协议相对或脚本链接');
+  // 两条相对链接各出现两次：首屏卡片 + 所在小节行。
+  assert.equal(hrefs.filter(h => h === '../index.html#loop').length, 2, '../index.html#loop 应在首屏卡片与 1.1 小节各一处');
+  assert.equal(hrefs.filter(h => h === '../index.html#night').length, 2, '../index.html#night 应在首屏卡片与 2.6 小节各一处');
+
+  // 三个通信专题与 4.5 / 5.5 的练习标记。
+  for (const block of [/3\.5 A[\s\S]{0,800}?UART[\s\S]{0,200}?I²C[\s\S]{0,120}?SPI/, /3\.5 B[\s\S]{0,400}?RS-485/, /3\.5 C[\s\S]{0,400}?CAN/]) {
+    assert.match(html, block, '缺少通信专题：' + block);
+  }
+  assert.ok((html.match(/class="topic"/g) || []).length === 3, '应有 3 个通信专题');
+  assert.ok((html.match(/4\.5 布线练习/g) || []).length >= 3, '三个通信专题应各有 4.5 布线练习');
+  assert.ok((html.match(/5\.5 排故练习/g) || []).length >= 3, '三个通信专题应各有 5.5 排故练习');
+  assert.match(html, /data-lesson="4\.5"[\s\S]{0,1200}?通信布线练习[\s\S]{0,300}?RS-485[\s\S]{0,100}?CAN/,
+    '4.5 应标出 RS-485/CAN 通信布线练习');
+  assert.match(html, /data-lesson="5\.5"[\s\S]{0,1200}?通信排故练习[\s\S]{0,400}?RS-485[\s\S]{0,200}?发送使能[\s\S]{0,200}?CAN/,
+    '5.5 应标出 RS-485/CAN 通信排故练习');
+
+  // 首屏两张试学卡片与“第一次打开”的起点说明。
+  assert.ok((html.match(/class="try-card\b/g) || []).length === 2, '首屏应有两张试学卡片');
+  assert.match(html, /id="try"[\s\S]{0,1600}?接回回线[\s\S]{0,1600}?自动夜灯/, '首屏应依次介绍接回回线与自动夜灯');
+  assert.match(html, /第一次打开[\s\S]{0,200}?1\.1[\s\S]{0,60}?接回回线/, '应写明第一次打开从 1.1 接回回线开始');
+});

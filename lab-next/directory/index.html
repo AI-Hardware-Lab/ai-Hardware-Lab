@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="PulseLab 新硬件实验室六章学习目录：从认识一颗电阻到独立做出一块板。1.1 接回回线与 2.6 自动夜灯可试学，其余小节按规划标出。">
+<title>PulseLab 新硬件实验室 · 六章学习目录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102626'/%3E%3Cpath d='M6 16h7l3-6 4 12 3-6h3' fill='none' stroke='%23ffd28a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --night:#102126;
+    --night-soft:#1a3338;
+    --paper:#f4f0e6;
+    --card:#fffdf7;
+    --ink:#16262a;
+    --ink-soft:#42565a;
+    --muted:#5c6f72;
+    --line:#ddd5c5;
+    --teal:#0d5a54;
+    --teal-dark:#0a4640;
+    --mint:#7ad7c4;
+    --amber:#b86a08;
+    --amber-soft:#fbe9c9;
+    --amber-ink:#7a4a05;
+    --cream:#f6f2e5;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --mono:"Cascadia Mono","SFMono-Regular","JetBrains Mono",Consolas,"Liberation Mono",ui-monospace,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){
+    html{scroll-behavior:smooth}
+  }
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  svg{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  :focus-visible{outline:3px solid #0b6e66;outline-offset:3px}
+  .site-header :focus-visible,.site-footer :focus-visible{outline-color:#ffd28a}
+
+  .skip-link{
+    position:absolute;left:12px;top:-64px;z-index:100;
+    background:#fffdf7;color:#102126;padding:10px 14px;border-radius:10px;
+    font-weight:700;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.28);
+  }
+  .skip-link:focus{top:8px}
+
+  .site-header{position:sticky;top:0;z-index:50;background:var(--night);color:var(--cream);border-bottom:1px solid rgba(255,255,255,.07)}
+  .header-inner{display:flex;align-items:center;gap:14px;min-height:56px}
+  .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;color:var(--cream);text-decoration:none}
+  .brand-mark{width:28px;height:28px;flex:none}
+  .brand-text{display:flex;align-items:baseline;gap:8px;line-height:1;white-space:nowrap}
+  .brand-text strong{font-size:1rem;letter-spacing:.04em}
+  .brand-text span{font-size:.8rem;color:#b9d2cd;letter-spacing:.05em}
+  .top-nav{display:flex;gap:2px;align-items:center}
+  .top-nav a{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;
+    color:#d5e5e1;text-decoration:none;font-size:.86rem;font-weight:600;
+  }
+  .top-nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+  .proto-badge{
+    flex:none;font-size:.72rem;font-weight:600;color:#ffd28a;white-space:nowrap;
+    border:1px solid rgba(255,210,138,.4);border-radius:999px;padding:4px 9px;
+  }
+
+  .hero{position:relative;overflow:hidden;background:var(--night);color:var(--cream)}
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(122,215,196,.16) 1px,transparent 1px);
+    background-size:22px 22px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 58%);
+    mask-image:linear-gradient(90deg,transparent 0%,#000 58%);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-140px;top:-280px;width:560px;height:560px;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,197,110,.22),transparent);
+  }
+  .hero-grid{
+    position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+    gap:24px;align-items:center;padding:28px 0 26px;
+  }
+  .hero-copy{min-width:0}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;margin:0 0 9px;
+    font-size:.76rem;font-weight:700;letter-spacing:.15em;color:#8fd9cc;
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;border-radius:2px;background:#ffd28a}
+  .hero h1{
+    margin:0 0 11px;color:#f8f4e8;font-weight:800;
+    font-size:clamp(1.85rem,3.55vw,2.95rem);line-height:1.14;letter-spacing:-.01em;
+    text-wrap:balance;
+  }
+  .hero h1 .mark{color:#ffd28a}
+  .lead{margin:0;max-width:40em;font-size:clamp(.94rem,1.2vw,1.04rem);line-height:1.72;color:#c5d9d4}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+  .facts li{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);
+    font-size:.76rem;color:#d8e8e4;line-height:1.5;
+  }
+  .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint)}
+  .hero-art{width:100%;max-width:330px;height:auto;justify-self:end}
+  .hero-art text{font-family:var(--mono)}
+  .hero-art .flow{stroke-dasharray:1 11;stroke-linecap:round}
+  .hero-art .glow{transform-origin:336px 152px}
+  @media (prefers-reduced-motion:no-preference){
+    .hero-art .flow{animation:flow 2.6s linear infinite}
+    .hero-art .glow{animation:glow 3.6s ease-in-out infinite alternate}
+    @keyframes flow{to{stroke-dashoffset:-24}}
+    @keyframes glow{from{opacity:.72}to{opacity:1}}
+  }
+
+  .try-section{padding:28px 0 6px}
+  .section-kicker{
+    display:flex;align-items:center;gap:8px;margin:0 0 5px;
+    font-size:.76rem;font-weight:700;letter-spacing:.14em;color:var(--teal);
+  }
+  .section-kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+  .section-head h2{
+    margin:0 0 7px;font-size:clamp(1.32rem,2.4vw,1.72rem);line-height:1.3;letter-spacing:-.01em;
+    text-wrap:balance;
+  }
+  .section-sub{margin:0;max-width:66em;font-size:.93rem;line-height:1.68;color:var(--ink-soft)}
+
+  .try-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+  .try-card{
+    position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;
+    padding:17px 20px 17px;border:1px solid var(--line);border-radius:18px;background:var(--card);
+    box-shadow:0 14px 30px -26px rgba(16,33,38,.55);
+  }
+  .try-card::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:4px;
+    background:linear-gradient(90deg,var(--teal),#57b8a8);
+  }
+  .try-card--first::before{background:linear-gradient(90deg,#b86a08,#f0b25c)}
+  .try-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .try-flag{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    font-size:.74rem;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+    color:#0b524c;background:#e2f2ee;
+  }
+  .try-card--first .try-flag{color:var(--amber-ink);background:var(--amber-soft)}
+  .try-title{display:flex;align-items:baseline;gap:10px;margin:0 0 5px}
+  .try-num{font-family:var(--mono);font-size:1.3rem;font-weight:700;line-height:1;color:var(--teal);letter-spacing:-.02em}
+  .try-title h3{margin:0;font-size:clamp(1.26rem,2vw,1.45rem);line-height:1.3;letter-spacing:-.01em}
+  .try-desc{margin:0 0 11px;font-size:.92rem;line-height:1.66;color:var(--ink-soft)}
+  .try-label{
+    display:inline-block;margin-right:7px;padding:2px 7px;border-radius:6px;vertical-align:2px;
+    background:#ece7da;color:#48564f;font-size:.7rem;font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  }
+  .try-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .try-skill{font-size:.76rem;color:var(--muted);letter-spacing:.02em}
+  .try-note{margin:11px 0 0;font-size:.8rem;line-height:1.65;color:var(--muted)}
+
+  .status{
+    display:inline-flex;align-items:center;gap:5px;white-space:nowrap;line-height:1;
+    padding:5px 9px;border-radius:999px;border:1px solid transparent;
+    font-size:.74rem;font-weight:700;
+  }
+  .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .status--open{color:#0b524c;background:#e2f2ee;border-color:#b9ddd5}
+  .status--planned{color:#56605c;background:#ece7da;border-color:#ddd5c3}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;
+    padding:0 18px;border:1.5px solid transparent;border-radius:12px;
+    font-size:.93rem;font-weight:700;line-height:1;text-decoration:none;white-space:nowrap;
+    transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+  }
+  .btn--primary{background:var(--teal);color:#fffdf7}
+  .btn--primary:hover{background:var(--teal-dark)}
+  .btn--outline{background:transparent;color:var(--teal);border-color:#9ac7bf}
+  .btn--outline:hover{background:#e6f1ee;border-color:var(--teal)}
+
+  .catalog{padding:34px 0 6px}
+  .legend{
+    display:flex;flex-wrap:wrap;gap:8px 22px;margin:13px 0 0;padding:0;list-style:none;
+    font-size:.83rem;line-height:1.55;color:var(--ink-soft);
+  }
+  .legend li{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+  .chapter-jump{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0 0;padding:0;list-style:none}
+  .chapter-jump a{
+    display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;
+    border:1px solid var(--line);border-radius:999px;background:var(--card);
+    color:var(--ink);text-decoration:none;font-size:.83rem;font-weight:600;
+  }
+  .chapter-jump a:hover{border-color:var(--teal);color:var(--teal)}
+  .chapter-jump .n{font-family:var(--mono);font-size:.74rem;font-weight:700;color:var(--teal)}
+
+  .chapter{margin-top:28px;padding-top:28px;border-top:1px solid var(--line);scroll-margin-top:72px}
+  .chapter-head{position:relative;margin-bottom:12px;padding-right:86px}
+  .chapter-ord{
+    display:flex;align-items:center;gap:8px;margin:0 0 5px;
+    font-size:.74rem;font-weight:700;letter-spacing:.12em;color:var(--teal);
+  }
+  .chapter-ord .sep{opacity:.45}
+  .chapter-head h2{
+    margin:0 0 7px;font-size:clamp(1.26rem,2.25vw,1.6rem);line-height:1.36;letter-spacing:-.005em;
+    text-wrap:balance;
+  }
+  .chapter-goal{margin:0;max-width:74ch;font-size:.9rem;line-height:1.72;color:var(--ink-soft)}
+  .chapter-num{
+    position:absolute;right:0;top:-4px;pointer-events:none;user-select:none;
+    font-family:var(--mono);font-size:3.2rem;font-weight:800;line-height:1;letter-spacing:-.04em;
+    color:rgba(13,90,84,.11);
+  }
+
+  .lessons{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+  .lesson{
+    display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:14px;row-gap:4px;
+    padding:13px 2px;border-top:1px solid var(--line);
+  }
+  .lesson-no{
+    padding-top:1px;font-family:var(--mono);font-size:.84rem;font-weight:700;line-height:1.8;
+    color:var(--teal);letter-spacing:0;
+  }
+  .lesson--planned .lesson-no{color:#5a6c68}
+  .lesson-body{min-width:0}
+  .lesson-body h3{
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;
+    margin:0 0 2px;font-size:1rem;font-weight:700;line-height:1.5;
+  }
+  .lesson-body p{margin:0;font-size:.88rem;line-height:1.68;color:var(--ink-soft)}
+  .lesson-preview{
+    padding:2px 7px;border-radius:6px;background:var(--amber-soft);color:var(--amber-ink);
+    font-size:.69rem;font-weight:600;line-height:1.5;white-space:nowrap;
+  }
+  .lesson-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-top:2px}
+  .lesson-link{
+    display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:40px;padding:0 12px;
+    border:1px solid #9ac7bf;border-radius:10px;background:var(--card);
+    color:var(--teal);text-decoration:none;font-size:.83rem;font-weight:700;
+  }
+  .lesson-link:hover{background:#e6f1ee;border-color:var(--teal)}
+  .lesson-body .lesson-flag{
+    margin-top:8px;padding:8px 10px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+    background:#fbf1dc;color:#5d4215;font-size:.82rem;line-height:1.62;
+  }
+  .lesson-flag strong{color:var(--amber-ink)}
+
+  .topics{
+    grid-column:1 / -1;min-width:0;margin-top:8px;padding:13px;
+    border:1px solid var(--line);border-radius:14px;background:rgba(236,231,218,.45);
+  }
+  .topics-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px;margin:0 0 9px}
+  .topics-title{margin:0;font-size:.84rem;font-weight:700;color:var(--ink)}
+  .topics-note{margin:0;font-size:.77rem;line-height:1.55;color:#4d6165}
+  .topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .topic{
+    display:flex;flex-direction:column;gap:6px;min-width:0;padding:12px 13px;
+    border:1px solid var(--line);border-radius:12px;background:var(--card);
+  }
+  .topic-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0}
+  .topic-code{
+    padding:2px 6px;border-radius:6px;background:#e6f1ee;color:var(--teal);
+    font-family:var(--mono);font-size:.7rem;font-weight:700;line-height:1.45;
+  }
+  .topic-head h4{margin:0;font-size:.98rem;font-weight:700;line-height:1.4}
+  .topic-head .status{margin-left:auto}
+  .topic-intro{margin:0;font-size:.82rem;line-height:1.64;color:var(--ink-soft)}
+  .topic-map{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+  .topic-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:8px;margin:0;padding-top:6px;border-top:1px dashed var(--line)}
+  .topic-row dt{font-size:.73rem;font-weight:700;line-height:1.65;color:var(--teal);white-space:nowrap}
+  .topic-row--fix dt{color:var(--amber-ink)}
+  .topic-row dd{margin:0;font-size:.8rem;line-height:1.62;color:var(--ink-soft)}
+
+  .milestone{
+    display:flex;align-items:baseline;gap:12px;margin:13px 0 0;padding:11px 15px;
+    border:1px dashed #cfc4ad;border-radius:12px;background:rgba(255,253,247,.6);
+  }
+  .milestone-label{
+    flex:none;padding:4px 9px;border-radius:6px;background:var(--amber-soft);color:var(--amber-ink);
+    font-size:.72rem;font-weight:700;letter-spacing:.08em;white-space:nowrap;
+  }
+  .milestone p{margin:0;font-size:.84rem;line-height:1.68;color:var(--ink-soft)}
+
+  .site-footer{margin-top:56px;background:var(--night);color:#c8d8d4}
+  .footer-inner{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:14px 32px;padding:28px 0 24px}
+  .footer-brand{margin:0 0 5px;color:#f3efe2;font-size:.95rem;font-weight:700;letter-spacing:.03em}
+  .footer-text{margin:0 0 5px;font-size:.82rem;line-height:1.7;color:#c8d8d4}
+  .footer-meta{margin:0;font-size:.75rem;line-height:1.65;color:#9fb6b1}
+  .footer-top{
+    display:inline-flex;align-items:center;min-height:44px;padding:0 2px;
+    color:#ffd28a;font-size:.85rem;font-weight:600;text-decoration:none;white-space:nowrap;
+  }
+  .footer-top:hover{text-decoration:underline}
+
+  @media (max-width:960px){
+    .hero-art{display:none}
+    .hero-grid{grid-template-columns:1fr;gap:0}
+    .topic-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:700px){
+    .wrap{width:min(1120px,100% - 32px)}
+    .hero-grid{padding:20px 0 18px}
+    .eyebrow{margin-bottom:7px;font-size:.71rem}
+    .hero h1{font-size:clamp(1.6rem,7.4vw,2rem);margin-bottom:8px}
+    .lead{font-size:.91rem;line-height:1.64}
+    .facts{display:none}
+    .try-section{padding:19px 0 4px}
+    .section-kicker{font-size:.71rem;margin-bottom:4px}
+    .section-head h2{font-size:1.27rem;margin-bottom:5px}
+    .section-sub{font-size:.86rem;line-height:1.62}
+    .try-grid{grid-template-columns:1fr;gap:10px;margin-top:10px}
+    .try-card{padding:13px 15px 14px;border-radius:15px}
+    .try-kicker{margin-bottom:4px}
+    .try-title{margin-bottom:4px}
+    .try-title h3{font-size:1.2rem}
+    .try-num{font-size:1.18rem}
+    .try-desc{margin-bottom:9px;font-size:.86rem;line-height:1.58}
+    .try-skill{display:none}
+    .btn{min-height:44px;padding:0 16px;font-size:.9rem}
+    .try-foot .btn{flex:1}
+    .try-note{margin-top:8px;font-size:.77rem;line-height:1.55}
+    .catalog{padding:24px 0 4px}
+    .legend{margin-top:10px;font-size:.8rem;gap:6px 16px}
+    .chapter-jump{margin-top:12px;gap:7px}
+    .chapter-jump a{min-height:40px;padding:0 11px;font-size:.79rem}
+    .chapter{margin-top:22px;padding-top:22px;scroll-margin-top:62px}
+    .chapter-head{padding-right:0;margin-bottom:10px}
+    .chapter-num{display:none}
+    .chapter-head h2{font-size:1.22rem}
+    .chapter-goal{font-size:.86rem;line-height:1.66}
+    .lesson{grid-template-columns:38px minmax(0,1fr);column-gap:8px;padding:12px 0}
+    .lesson-no{font-size:.8rem}
+    .lesson-body h3{font-size:.97rem}
+    .lesson-body p{font-size:.86rem;line-height:1.64}
+    .lesson-side{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;padding-top:2px}
+    .lesson-link{min-height:44px;padding:0 13px}
+    .lesson-body .lesson-flag{font-size:.8rem}
+    .topics{padding:10px}
+    .topic{padding:11px 12px}
+    .milestone{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px}
+    .milestone p{font-size:.82rem}
+    .site-footer{margin-top:36px}
+    .footer-inner{padding:22px 0 20px}
+  }
+  @media (max-width:520px){
+    .top-nav{display:none}
+    .header-inner{gap:8px;min-height:52px}
+    .brand-text span{font-size:.74rem}
+  }
+  @media (max-width:400px){
+    .brand-text span{display:none}
+    .topic-row{grid-template-columns:1fr;gap:1px}
+    .topic-row dt{white-space:normal}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#catalog">跳到六章目录</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="PulseLab 新硬件实验室，回到页面顶部">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="#1d3b3c"/>
+        <path d="M6 16h7l3-6 4 12 3-6h3" fill="none" stroke="#ffd28a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="26" cy="16" r="2" fill="#7ad7c4"/>
+      </svg>
+      <span class="brand-text"><strong>PulseLab</strong><span>新硬件实验室</span></span>
+    </a>
+    <nav class="top-nav" aria-label="页面导航">
+      <a href="#try">试学入口</a>
+      <a href="#catalog">六章目录</a>
+    </nav>
+    <span class="proto-badge">目录原型</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">新硬件实验室 · 六章学习目录</p>
+        <h1 id="hero-title">从一颗电阻开始，<br><span class="mark">做出一块能用的板。</span></h1>
+        <p class="lead">六章，从认识一颗电阻到独立做出一块板。先开放两节试学，其余按六章规划标出。</p>
+        <ul class="facts" aria-label="目录概况">
+          <li>六章 · 37 个小节</li>
+          <li>2 节可试学</li>
+          <li>离线可用 · 不保存记录</li>
+        </ul>
+      </div>
+      <svg class="hero-art" viewBox="0 0 440 280" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffcf87" stop-opacity=".68"/>
+            <stop offset="100%" stop-color="#ffcf87" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle class="glow" cx="336" cy="152" r="84" fill="url(#ledGlow)"/>
+        <g fill="none" stroke="#7ad7c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".92">
+          <path d="M90 74H144"/>
+          <polyline points="144,74 150,62 160,86 170,62 180,86 190,62 200,86 210,62 220,86 230,62 236,74"/>
+          <path d="M236 74H336V122"/>
+          <path d="M336 182V232H90V158"/>
+          <path d="M90 140V74"/>
+          <path d="M70 140H110" stroke-width="2.4"/>
+          <path d="M82 158H98" stroke-width="2.4"/>
+          <circle cx="336" cy="152" r="30" stroke="#ffd28a" stroke-width="2.4"/>
+          <path d="M322 137L350 137L336 160Z" fill="#ffd28a" fill-opacity=".17" stroke="#ffd28a" stroke-width="2.1"/>
+          <path d="M320 160H352" stroke="#ffd28a" stroke-width="2.1"/>
+          <path d="M374 131L390 119M379 146L397 141" stroke="#ffd28a" stroke-width="2" opacity=".75"/>
+          <path d="M388 118l5 2M393 140l5 2" stroke="#ffd28a" stroke-width="2" opacity=".75"/>
+        </g>
+        <path class="flow" d="M236 74H336V122M336 182V232H90V158M90 140V74" fill="none" stroke="#ffd28a" stroke-width="2.6" opacity=".85"/>
+        <g fill="#ffd28a">
+          <circle cx="90" cy="74" r="4"/>
+          <circle cx="236" cy="74" r="4"/>
+          <circle cx="90" cy="232" r="4"/>
+        </g>
+        <g fill="#b6d8d1" font-size="12" letter-spacing=".3">
+          <text x="190" y="44" text-anchor="middle">R1 · 330 Ω</text>
+          <text x="122" y="145">+ 3.3 V</text>
+          <text x="122" y="172">−</text>
+          <text x="214" y="254" text-anchor="middle">回线</text>
+        </g>
+        <text x="336" y="210" text-anchor="middle" fill="#ffd28a" font-size="12" letter-spacing=".6">LED</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="try-section" id="try" aria-labelledby="try-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-kicker">试学入口</p>
+        <h2 id="try-title">第一次打开，先点亮第一盏灯</h2>
+        <p class="section-sub">第一次打开，从 <strong>1.1 接回回线</strong> 开始；再试 <strong>2.6 自动夜灯</strong>。两节相互独立，可直接打开任意一节。</p>
+      </div>
+
+      <div class="try-grid">
+        <article class="try-card try-card--first" aria-labelledby="try-loop-title">
+          <div class="try-kicker">
+            <span class="try-flag">建议从这里开始</span>
+            <span class="status status--open">可试学</span>
+          </div>
+          <div class="try-title">
+            <span class="try-num">1.1</span>
+            <h3 id="try-loop-title">接回回线</h3>
+          </div>
+          <p class="try-desc"><span class="try-label">练什么</span>抽掉回线、换画法、对调表笔：认清回路与正负端，验证导线两端 0&nbsp;V、电阻有压降。</p>
+          <div class="try-foot">
+            <span class="try-skill">回路 · 正负端 · 电压表</span>
+            <a class="btn btn--primary" href="../index.html#loop" aria-label="开始试学 1.1 接回回线">开始试学<span aria-hidden="true"> →</span></a>
+          </div>
+        </article>
+
+        <article class="try-card" aria-labelledby="try-night-title">
+          <div class="try-kicker">
+            <span class="try-flag">接着试学</span>
+            <span class="status status--open">可试学</span>
+          </div>
+          <div class="try-title">
+            <span class="try-num">2.6</span>
+            <h3 id="try-night-title">自动夜灯</h3>
+          </div>
+          <p class="try-desc"><span class="try-label">练什么</span>光线变暗灯亮、变亮灯灭：越过 1.40&nbsp;V 与 1.80&nbsp;V 门限，看回差怎样让灯不乱闪。</p>
+          <div class="try-foot">
+            <span class="try-skill">分压 · 门限 · 回差</span>
+            <a class="btn btn--outline" href="../index.html#night" aria-label="开始试学 2.6 自动夜灯">开始试学<span aria-hidden="true"> →</span></a>
+          </div>
+        </article>
+      </div>
+
+      <p class="try-note">两节试学可直接打开，离线可用、不保存记录。其余 35 个小节标为规划中，暂不可进入。</p>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-kicker">六章目录</p>
+        <h2 id="catalog-title">六章，从认识一颗电阻到独立做一块板</h2>
+        <p class="section-sub">目录按六章确认版展开：3.5 通信专题已补入 RS-485 与 CAN，对应布线练习标在 4.5，排故练习标在 5.5。</p>
+      </div>
+
+      <ul class="legend" aria-label="小节状态说明">
+        <li><span class="status status--open">可试学</span>已开放，可从试学卡片或小节右侧进入</li>
+        <li><span class="status status--planned">规划中</span>目录已定，实验尚未开放，不可进入</li>
+      </ul>
+
+      <nav aria-label="快速跳到某一章">
+        <ul class="chapter-jump">
+          <li><a href="#ch1"><span class="n">01</span>认识元器件</a></li>
+          <li><a href="#ch2"><span class="n">02</span>连成电路</a></li>
+          <li><a href="#ch3"><span class="n">03</span>原理图</a></li>
+          <li><a href="#ch4"><span class="n">04</span>布局布线</a></li>
+          <li><a href="#ch5"><span class="n">05</span>排故</a></li>
+          <li><a href="#ch6"><span class="n">06</span>独立设计</a></li>
+        </ul>
+      </nav>
+
+      <section class="chapter" id="ch1" aria-labelledby="ch1-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第一章</span><span class="sep">/</span><span>7 个小节</span></p>
+          <h2 id="ch1-title">拿到一个元器件，怎样认识它？</h2>
+          <p class="chapter-goal">先给一盏已经亮着的虚拟灯。沿电源正端、电阻、LED 和回线找到负端，再用三次现象带出电压、电流、极性、参考地和表笔。</p>
+          <span class="chapter-num" aria-hidden="true">01</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--open" data-lesson="1.1">
+            <span class="lesson-no">1.1</span>
+            <div class="lesson-body">
+              <h3>电阻 <span class="lesson-preview">试学 · 接回回线</span></h3>
+              <p>用一个已经亮着的回路，认识限流、分压、上拉下拉与采样；试学先练“接回回线”：抽掉回线、换画法、对调表笔。</p>
+            </div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../index.html#loop" aria-label="试学 1.1 电阻：接回回线">去试学<span aria-hidden="true"> →</span></a>
+            </div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.2">
+            <span class="lesson-no">1.2</span>
+            <div class="lesson-body">
+              <h3>电容</h3>
+              <p>看极板积累电荷、电压随时间变化；用在去耦、储能、滤波和耦合。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.3">
+            <span class="lesson-no">1.3</span>
+            <div class="lesson-body">
+              <h3>二极管家族</h3>
+              <p>分开看正向导通、反向截止与受控击穿；认识 LED、普通二极管、肖特基和 TVS 各自的边界。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.4">
+            <span class="lesson-no">1.4</span>
+            <div class="lesson-body">
+              <h3>三极管</h3>
+              <p>看 NPN 从截止到放大再到饱和；比较引脚排列、驱动能力、饱和压降与功耗。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.5">
+            <span class="lesson-no">1.5</span>
+            <div class="lesson-body">
+              <h3>MOS 管</h3>
+              <p>看栅极充放电与沟道形成；按实际驱动电压找导通电阻，辨认体二极管方向。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.6">
+            <span class="lesson-no">1.6</span>
+            <div class="lesson-body">
+              <h3>电感和线圈</h3>
+              <p>看开关闭合、断开时磁场能量去哪了；认识储能、滤波、继电器与电机驱动中的饱和电流、温升与直流电阻。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="1.7">
+            <span class="lesson-no">1.7</span>
+            <div class="lesson-body">
+              <h3>开关和传感元件</h3>
+              <p>看触点抖动、光照和温度改变阻值；比较工作范围、响应时间与误差，用于按键、明暗判断和温度检测。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="ch2" aria-labelledby="ch2-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第二章</span><span class="sep">/</span><span>6 个小节</span></p>
+          <h2 id="ch2-title">几颗器件连起来，为什么就能工作？</h2>
+          <p class="chapter-goal">每个小电路都走一遍：看实物接线 → 翻译成符号 → 从空白重画 → 估算 → 接表验证。</p>
+          <span class="chapter-num" aria-hidden="true">02</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--planned" data-lesson="2.1">
+            <span class="lesson-no">2.1</span>
+            <div class="lesson-body">
+              <h3>认图和画图</h3>
+              <p>认电源与地、节点、跨线、网络标号、位号、引脚号和测点；把刚才点亮的灯画出来，辨认两种画法下相同的连接。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="2.2">
+            <span class="lesson-no">2.2</span>
+            <div class="lesson-body">
+              <h3>限流和分压</h3>
+              <p>给 LED 选电阻，再把两个电阻接成分压器；看接上负载后电压为什么变了，以及为什么不能随便用它给芯片供电。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="2.3">
+            <span class="lesson-no">2.3</span>
+            <div class="lesson-body">
+              <h3>上拉、下拉和悬空</h3>
+              <p>给按键一个确定的默认状态；换一种接法，预测按下是高还是低。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="2.4">
+            <span class="lesson-no">2.4</span>
+            <div class="lesson-body">
+              <h3>RC 充放电和滤波</h3>
+              <p>先消除短暂毛刺，再观察滤得太重为什么响应变慢；改变取样位置，比较低通和高通。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="2.5">
+            <span class="lesson-no">2.5</span>
+            <div class="lesson-body">
+              <h3>三极管和 MOS 开关</h3>
+              <p>同一盏灯换 NPN 和 NMOS 两种低端驱动，比较控制端、负载电流与损耗；把灯换成线圈，补出关断后的电流路径。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--open" data-lesson="2.6">
+            <span class="lesson-no">2.6</span>
+            <div class="lesson-body">
+              <h3>从模拟信号做出判断 <span class="lesson-preview">试学 · 自动夜灯</span></h3>
+              <p>先测光敏分压带载前后的变化，再引入比较器与回差；试学“自动夜灯”观察光线在门限附近时怎样不闪。</p>
+            </div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../index.html#night" aria-label="试学 2.6 从模拟信号做出判断：自动夜灯">去试学<span aria-hidden="true"> →</span></a>
+            </div>
+          </li>
+        </ol>
+        <aside class="milestone">
+          <span class="milestone-label">阶段作品</span>
+          <p>只给一只光敏电阻和目标行为，自己画出明暗检测与开灯电路：先用比较器完成，暂时不引入程序。</p>
+        </aside>
+      </section>
+
+      <section class="chapter" id="ch3" aria-labelledby="ch3-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第三章</span><span class="sep">/</span><span>7 个小节</span></p>
+          <h2 id="ch3-title">从一份需求画出整张原理图</h2>
+          <p class="chapter-goal">每画一个模块，先核对封装与脚位，列出一个正常范围和一个能区分两种故障的测点，带一个可触达的参考点；初次上电前均做断电检查。</p>
+          <span class="chapter-num" aria-hidden="true">03</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--planned" data-lesson="3.1">
+            <span class="lesson-no">3.1</span>
+            <div class="lesson-body">
+              <h3>拆需求</h3>
+              <p>夜灯增加延时熄灯和调光，比较模拟与控制器方案；标出接口方向、感光位置、输入、输出、负载和电压域，估算电流并画电源与信号流向。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.2">
+            <span class="lesson-no">3.2</span>
+            <div class="lesson-body">
+              <h3>供电和稳压</h3>
+              <p>从输入接口、保护到 LDO 和 Buck；对比压差、发热、纹波、输入输出电容和使能。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.3">
+            <span class="lesson-no">3.3</span>
+            <div class="lesson-body">
+              <h3>单片机最小系统</h3>
+              <p>逐个供电脚检查去耦、复位、时钟、启动配置和下载接口，先让控制器能独立工作。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.4">
+            <span class="lesson-no">3.4</span>
+            <div class="lesson-body">
+              <h3>采样和信号调理</h3>
+              <p>分压、放大、滤波、参考电压、ADC 与采样时间；核对明暗两端和门限附近。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.5">
+            <span class="lesson-no">3.5</span>
+            <div class="lesson-body">
+              <h3>通信接口</h3>
+              <p>用 UART 看调试信息、I²C 接传感器、SPI 读外设；再分开练习两线半双工 RS-485 和经典高速 CAN。下方为三个通信专题。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="topics" id="comm-topics">
+              <div class="topics-head">
+                <p class="topics-title">3.5 通信专题</p>
+                <p class="topics-note">均为规划内容：在 3.5 学原理图与操作，在 4.5 练布线，在 5.5 练排故。</p>
+              </div>
+              <div class="topic-grid">
+                <article class="topic" aria-labelledby="topic-a-title">
+                  <div class="topic-head">
+                    <span class="topic-code">3.5 A</span>
+                    <h4 id="topic-a-title">UART、I²C、SPI</h4>
+                    <span class="status status--planned">规划中</span>
+                  </div>
+                  <p class="topic-intro">读调试口，接传感器与外设；分别检查电平、上下拉、时序与连接器。</p>
+                  <dl class="topic-map">
+                    <div class="topic-row"><dt>4.5 布线练习</dt><dd>参考面连续性、线序、接口位置。</dd></div>
+                    <div class="topic-row topic-row--fix"><dt>5.5 排故练习</dt><dd>查供电、线序、时序和地址。</dd></div>
+                  </dl>
+                </article>
+                <article class="topic" aria-labelledby="topic-b-title">
+                  <div class="topic-head">
+                    <span class="topic-code">3.5 B</span>
+                    <h4 id="topic-b-title">RS-485</h4>
+                    <span class="status status--planned">规划中</span>
+                  </div>
+                  <p class="topic-intro">两线半双工：从 UART 到差分收发器，画 A/B 与收发方向控制；区分物理层和 Modbus RTU 报文。</p>
+                  <dl class="topic-map">
+                    <div class="topic-row"><dt>4.5 布线练习</dt><dd>看主干、短支线、端点匹配、空闲偏置和保护位置。</dd></div>
+                    <div class="topic-row topic-row--fix"><dt>5.5 排故练习</dt><dd>对照发送使能、差分波形和接收端，区分过早释放与占用过久。</dd></div>
+                  </dl>
+                </article>
+                <article class="topic" aria-labelledby="topic-c-title">
+                  <div class="topic-head">
+                    <span class="topic-code">3.5 C</span>
+                    <h4 id="topic-c-title">CAN</h4>
+                    <span class="status status--planned">规划中</span>
+                  </div>
+                  <p class="topic-intro">区分控制器与收发器；两个标准数据帧同时起发，观察显性、隐性、仲裁与应答。</p>
+                  <dl class="topic-map">
+                    <div class="topic-row"><dt>4.5 布线练习</dt><dd>跟踪 CANH、CANL、终端与支线，检查接口保护和回流。</dd></div>
+                    <div class="topic-row topic-row--fix"><dt>5.5 排故练习</dt><dd>查收发器模式、终端、位时序与应答，区分让出仲裁与没有应答。</dd></div>
+                  </dl>
+                </article>
+              </div>
+            </div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.6">
+            <span class="lesson-no">3.6</span>
+            <div class="lesson-body">
+              <h3>输出与驱动</h3>
+              <p>从指示灯到调光、继电器和电机，判断何时需要外部驱动、续流或隔离。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="3.7">
+            <span class="lesson-no">3.7</span>
+            <div class="lesson-body">
+              <h3>保护和整图审查</h3>
+              <p>区分反接、过流、静电、过压与感性关断；逐端口审查正常路径、异常路径、测试点和封装，引入 ERC。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+        </ol>
+        <aside class="milestone">
+          <span class="milestone-label">阶段作品</span>
+          <p>给夜灯增加可调门限和亮度，比较继续用模拟电路和引入单片机的代价；提交原理图、关键物料选型依据和各测点的正常范围。通信只在相应扩展中增加。</p>
+        </aside>
+      </section>
+
+      <section class="chapter" id="ch4" aria-labelledby="ch4-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第四章</span><span class="sep">/</span><span>7 个小节</span></p>
+          <h2 id="ch4-title">同一张原理图，为什么两块 PCB 表现不同？</h2>
+          <p class="chapter-goal">先定接口、安装孔、发光和感光位置，再放电源、主控、采样和驱动。几何检查通过不代表实测通过。</p>
+          <span class="chapter-num" aria-hidden="true">04</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--planned" data-lesson="4.1">
+            <span class="lesson-no">4.1</span>
+            <div class="lesson-body">
+              <h3>准备制板</h3>
+              <p>核对符号、引脚、封装、极性和焊盘；确定板框、层叠、板厂能力、接口和安装限制。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.2">
+            <span class="lesson-no">4.2</span>
+            <div class="lesson-body">
+              <h3>先布局</h3>
+              <p>先定接口、安装孔、发光和感光位置，再放电源、主控、采样和驱动；发现夜灯照到自己的传感器会怎样。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.3">
+            <span class="lesson-no">4.3</span>
+            <div class="lesson-body">
+              <h3>哪些位置不能随便换</h3>
+              <p>把去耦电容移远、拉大 Buck 高频电流环路、把静电保护器件放到接口远端；对比回路与风险，区分手册硬约束与经验建议。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.4">
+            <span class="lesson-no">4.4</span>
+            <div class="lesson-body">
+              <h3>线宽、间距与过孔</h3>
+              <p>按铜厚、电流、长度、允许压降、温升和工艺判断；先找整条路径中最窄的一段，再考虑加宽。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.5">
+            <span class="lesson-no">4.5</span>
+            <div class="lesson-body">
+              <h3>布线和回流</h3>
+              <p>分别追踪电源、开关、采样、时钟和通信线的去路与回路，比较跨地缝与连续参考面的差别。</p>
+              <p class="lesson-flag"><strong>含通信布线练习（规划）：</strong>在 RS-485 和 CAN 练习中标出物理端点、终端和支线；检查接口保护与回流，详见 3.5 通信专题。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.6">
+            <span class="lesson-no">4.6</span>
+            <div class="lesson-body">
+              <h3>铺铜及检查</h3>
+              <p>选网络、定间距和焊盘连接方式、重新填充；查孤岛、细颈、割裂和回流绕路，再决定地过孔位置。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="4.7">
+            <span class="lesson-no">4.7</span>
+            <div class="lesson-body">
+              <h3>出板前复核</h3>
+              <p>检查 DRC、连接、可焊性、测试点和生产文件；给出一块规则全过但功能仍有风险的板，让学生指出原因。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+        </ol>
+        <aside class="milestone">
+          <span class="milestone-label">阶段作品</span>
+          <p>沿用第三章的网表，保留两版布局；圈出一条关键回路，说明为什么移动这颗元件，以及打算用什么测量验证。缺少寄生或光学模型时使用明确标注的合成记录。</p>
+        </aside>
+      </section>
+
+      <section class="chapter" id="ch5" aria-labelledby="ch5-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第五章</span><span class="sep">/</span><span>7 个小节</span></p>
+          <h2 id="ch5-title">板子有问题，下一步测哪里？</h2>
+          <p class="chapter-goal">在虚拟低压台上，先练开机前检查，再逐步撤掉提示。每题都要写：可能原因 → 测哪两点、用哪一档 → 预计看到什么 → 读数排除了什么 → 下一步 → 修后复测。</p>
+          <span class="chapter-num" aria-hidden="true">05</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--planned" data-lesson="5.1">
+            <span class="lesson-no">5.1</span>
+            <div class="lesson-body">
+              <h3>上电前</h3>
+              <p>疑似短路或蜂鸣：焊桥、正常低阻支路、电容充电；先断电并确认放电，再分段检查，不能凭一声蜂鸣判短路。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.2">
+            <span class="lesson-no">5.2</span>
+            <div class="lesson-body">
+              <h3>电源链</h3>
+              <p>完全不开机：输入没到、保护阻断、稳压未使能、负载拉低；排除危险后才进入限流上电练习。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.3">
+            <span class="lesson-no">5.3</span>
+            <div class="lesson-body">
+              <h3>启动链</h3>
+              <p>一开灯就重启：电源瞬降、复位异常、共用回流压降；比较稳压器输出与芯片脚边波形。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.4">
+            <span class="lesson-no">5.4</span>
+            <div class="lesson-body">
+              <h3>采样链</h3>
+              <p>明暗读数乱跳：光学反馈、参考漂移、滤波与采样时间不匹配。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.5">
+            <span class="lesson-no">5.5</span>
+            <div class="lesson-body">
+              <h3>通信链</h3>
+              <p>外设不响应：没供电、线序、上拉、电平、时序或地址错误。</p>
+              <p class="lesson-flag"><strong>含通信排故练习（规划）：</strong>RS-485 对照发送使能、差分波形与接收端，区分过早释放与占用过久；CAN 查收发器模式、终端、位时序与应答，区分让出仲裁与没有应答。详见 3.5 通信专题。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.6">
+            <span class="lesson-no">5.6</span>
+            <div class="lesson-body">
+              <h3>驱动链</h3>
+              <p>控制信号有了，灯还不亮：灯的极性、开路、驱动不足、回路中断。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="5.7">
+            <span class="lesson-no">5.7</span>
+            <div class="lesson-body">
+              <h3>间歇故障</h3>
+              <p>冷机正常、带载一会儿失效：温升、接触不良、电源余量；恢复原条件，再增加一个边界工况复验。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+        </ol>
+        <aside class="milestone">
+          <span class="milestone-label">阶段作品</span>
+          <p>两块都不亮的板，故障不同：先用最少但足够的证据定位，再修复；猜中坏件却说不出依据，继续练选测点。</p>
+        </aside>
+      </section>
+
+      <section class="chapter" id="ch6" aria-labelledby="ch6-title">
+        <header class="chapter-head">
+          <p class="chapter-ord"><span>第六章</span><span class="sep">/</span><span>3 个小节</span></p>
+          <h2 id="ch6-title">换一道需求，独立完成一块板</h2>
+          <p class="chapter-goal">把前五章的方法带到新需求里：自己选型、画图、布线和验证，并写得出每一步的依据。</p>
+          <span class="chapter-num" aria-hidden="true">06</span>
+        </header>
+        <ol class="lessons">
+          <li class="lesson lesson--planned" data-lesson="6.1">
+            <span class="lesson-no">6.1</span>
+            <div class="lesson-body">
+              <h3>贯穿项目验收</h3>
+              <p>自动夜灯从手动点亮到自动控制；用遮光、门限徘徊、电源波动、负载切换验收。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="6.2">
+            <span class="lesson-no">6.2</span>
+            <div class="lesson-body">
+              <h3>换题独立设计</h3>
+              <p>温度报警器：只给需求和器件资料，自己做选型、原理图、布局布线和测试计划。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+          <li class="lesson lesson--planned" data-lesson="6.3">
+            <span class="lesson-no">6.3</span>
+            <div class="lesson-body">
+              <h3>陌生板盲查</h3>
+              <p>给一张没见过的图和一块故障板，独立写出证据链；最后才打开参考解法。</p>
+            </div>
+            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">PulseLab · 新硬件实验室</p>
+      <p class="footer-text">六章学习目录原型。所有实验均为教学模型；标为规划中的小节尚未开放。</p>
+      <p class="footer-meta">六章目录依据 #33 确认版 · 试学由北辰 P-START-01 提供 · 织女 VEGA · A-START-01 目录原型</p>
+    </div>
+    <a class="footer-top" href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+</body>
+</html>
