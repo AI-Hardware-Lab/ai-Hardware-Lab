@@ -212,6 +212,7 @@ const STRUCTURE = `(() => {
       loop: anchors.filter(h => h === '../index.html#loop').length,
       night: anchors.filter(h => h === '../index.html#night').length,
     },
+    projectEntries: $('#ch6 .project-entry a[href]').map(a => a.getAttribute('href')),
     nonHashAnchors: [...new Set(anchors.filter(h => !h.startsWith('#')))].sort(),
     hasScriptSrc: $('script[src]').length,
     hasExternalStyles: $('link[rel="stylesheet"], link[rel="preload"]').length,
@@ -263,7 +264,8 @@ const STRUCTURE = `(() => {
       assert.deepEqual(info.openIds, ['1.1', '2.6']);
       assert.equal(info.plannedLinks, 0, 'planned lessons must not expose links or buttons');
       assert.deepEqual(info.tryTargetCounts, { loop: 2, night: 2 });
-      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night']);
+      assert.deepEqual(info.projectEntries, ['../projects/navigation/index.html']);
+      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night', '../projects/navigation/index.html']);
       assert.equal(info.hasScriptSrc, 0);
       assert.equal(info.hasExternalStyles, 0);
       assert.equal(info.mediaSrcs, 0);

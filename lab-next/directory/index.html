@@ -359,6 +359,14 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none !important;transition:none !important}
   }
+  .project-entry{
+    display:flex;align-items:center;gap:18px;justify-content:space-between;margin-top:18px;
+    padding:22px;border-radius:16px;border:1px solid #b9d4cb;background:#e4f2ec
+  }
+  .project-entry h3{font-size:1.12rem;color:var(--teal-dark);margin:0 0 5px}
+  .project-entry p{max-width:52ch;font-size:.94rem;color:var(--ink-soft);line-height:1.7;margin:0}
+  .project-entry .btn{flex-shrink:0}
+  @media (max-width:680px){.project-entry{padding:16px;flex-direction:column;align-items:stretch;gap:12px}}
 </style>
 </head>
 <body id="top">
@@ -932,6 +940,13 @@
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
         </ol>
+        <aside class="project-entry" aria-labelledby="project-start">
+          <div>
+            <h3 id="project-start">六章之后，试做采集节点</h3>
+            <p>先用 RS-485 传回电压，再把输入改成 4～20 mA。也可以先看 16 个项目，选择适合你的方向。</p>
+          </div>
+          <a class="btn btn--primary" id="go-projects" href="../projects/navigation/index.html">进入工程项目库 <span aria-hidden="true">→</span></a>
+        </aside>
       </section>
     </div>
   </section>

@@ -159,6 +159,7 @@ const STRUCTURE = `(() => {
     topicNote: txt(document.querySelector('#comm-topics .topics-note')),
     topics,
     anchors: anchors.map(a => a.getAttribute('href')),
+    projectEntries: all('#ch6 > .project-entry a[href]').map(a => a.getAttribute('href')),
     nonHashAnchors: [...new Set(anchors.map(a => a.getAttribute('href')).filter(h => !h.startsWith('#')))].sort(),
     scriptCount: all('script').length,
     scriptSrcCount: all('script[src]').length,
@@ -203,9 +204,12 @@ async function structureScenario(url) {
         assert.ok(!/可试学/.test(lesson.text), lesson.id + ' 规划小节不应声称可试学');
       }
 
-      // 相对链接：只允许 ../index.html#loop 与 ../index.html#night，且与小节一一对应。
-      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night'],
-        '目录中非锚点链接只应是两条相对试学链接');
+      // 独立验证章末工程入口，不把它计入试学小节。
+      const gateway = '../projects/navigation/index.html';
+      assert.deepEqual(info.projectEntries, [gateway]);
+      assert.equal(info.anchors.filter(h => h === gateway).length, 1);
+      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), ['../index.html#loop', '../index.html#night'],
+        '除章末工程入口外只允许两条试学链接');
       const l11 = info.lessons.find(l => l.id === '1.1');
       const l26 = info.lessons.find(l => l.id === '2.6');
       assert.deepEqual(l11.links, ['../index.html#loop'], '1.1 小节链接应为 ../index.html#loop');
@@ -380,10 +384,55 @@ async function keyboardScenario(url, sampleExists) {
   }
 }
 
+
+async function projectsScenario(url) {
+  const entry = new URL('../projects/navigation/index.html',url).href;
+  for (const [width,height] of [[1366,768],[390,844],[320,740]]) {
+    const env = await openEnv({width,height});
+    const {page} = env;
+    const fit = async () => assert.ok(await page.evaluate(()=>
+      document.documentElement.scrollWidth <= innerWidth), width+'px 出现横向溢出');
+    const enter = async (selector,destination) => {
+      const link=page.locator(selector);
+      await link.focus();
+      assert.ok(await link.evaluate(a=>a===document.activeElement));
+      await page.keyboard.press('Enter');
+      await page.waitForURL(destination,{timeout:5000});
+      await fit();
+    };
+    try {
+      await page.goto(url+'#ch6');
+      const start=page.locator('#go-projects');
+      await start.scrollIntoViewIfNeeded();
+      if(process.env.PULSE_SCREEN_DIR) await page.screenshot({
+        path:path.join(process.env.PULSE_SCREEN_DIR,'chapter6-'+width+'.png')
+      });
+      await enter('#go-projects',entry);
+      await enter('a[href="../../directory/index.html#ch6"]',url+'#ch6');
+      await enter('#go-projects',entry);
+      for (const [fragment,selector] of [
+        ['lab','#internal'],['map','#routes'],['c2','#scan'],['d1','#fix']
+      ]) {
+        const path='../index.html#'+fragment;
+        await enter('a[href="'+path+'"]',new URL(path,entry).href);
+        await page.locator(selector).waitFor({state:'visible',timeout:5000});
+        await page.goBack();
+        await page.waitForURL(entry,{timeout:5000});
+        await fit();
+      }
+      await enter('a[href="../../directory/index.html#ch6"]',url+'#ch6');
+      assert.equal((await storageState(page)).local,0);
+      checkClean(env);
+    } finally {
+      await env.context.close();
+    }
+  }
+}
+
 (async () => {
   if (!fs.existsSync(DIRECTORY)) {
     console.log('SKIP lab-next/directory/index.html 尚未提供（等待织女 A-START-01 目录候选）。');
-    console.log('SUMMARY pass=0 fail=0 skip=2 (六章目录结构与两档首屏、键盘与试学跳转)');
+    console.log('SUMMARY pass=0 fail=0 skip=3 (六章目录结构与两档首屏、键盘与试学跳转)');
     return;
   }
   await loadChromium();
@@ -393,6 +442,7 @@ async function keyboardScenario(url, sampleExists) {
     const sampleExists = fs.existsSync(SAMPLE);
     await scenario('目录结构与两档首屏（1366×768、390×844）：37 节/仅 1.1、2.6 可试学/相对链接/RS-485 与 CAN 专题/零外链/零存储', () => structureScenario(url));
     await scenario('键盘可达性与试学跳转：skip-link/卡片 Enter/小节行 Enter → ../index.html#loop 与 #night', () => keyboardScenario(url, sampleExists));
+    await scenario('第六章、工程过渡页、四个入口与返回，1366 / 390 / 320 断网键盘操作',()=>projectsScenario(url));
   } finally {
     await browser.close();
   }

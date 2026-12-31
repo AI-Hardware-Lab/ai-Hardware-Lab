@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const DIRECTORY = process.env.LAB_NEXT_DIR || path.join(__dirname, '..', 'directory', 'index.html');
 
-test('六章目录：仅 1.1/2.6 可试学且只含两条相对链接，其余 35 节规划中且无交互入口', {
+test('六章目录：仅 1.1/2.6 可试学，35 节仍规划中，第六章末单列工程库入口', {
   skip: !fs.existsSync(DIRECTORY) && 'lab-next/directory/index.html 尚未提供（A-START-01 目录候选未合入）',
 }, () => {
   const html = fs.readFileSync(DIRECTORY, 'utf8');
@@ -31,9 +31,13 @@ test('六章目录：仅 1.1/2.6 可试学且只含两条相对链接，其余 3
       lesson.id + ' 应且只应属于可试学或规划中之一');
   }
 
-  // 所有 <a href>：内部锚点之外只允许 ../index.html#loop 与 ../index.html#night（内联 data: 图标不算链接）。
+  // 所有 <a href>：两条试学路径外，只允许第六章末独立的工程库过渡页。
   const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
-  const external = [...new Set(hrefs.filter(h => !h.startsWith('#')))].sort();
+  const gateway = '../projects/navigation/index.html';
+  assert.equal(hrefs.filter(h => h === gateway).length, 1);
+  assert.match(html, /id="ch6"[\s\S]*?data-lesson="6\.3"[\s\S]*?<\/ol>\s*<aside class="project-entry"[\s\S]*?id="go-projects" href="\.\.\/projects\/navigation\/index\.html"/);
+  assert.ok(fs.existsSync(path.resolve(path.dirname(DIRECTORY), gateway)), '工程项目过渡页必须存在');
+  const external = [...new Set(hrefs.filter(h => !h.startsWith('#') && h !== gateway))].sort();
   assert.deepEqual(external, ['../index.html#loop', '../index.html#night'], '试学链接应只使用两条相对路径');
   assert.equal(/\bhref="(?:https?:|\/\/|javascript:)[^"]*"/i.test(html), false, '不应含外部、协议相对或脚本链接');
   // 两条相对链接各出现两次：首屏卡片 + 所在小节行。
