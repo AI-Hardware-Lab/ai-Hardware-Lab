@@ -17,7 +17,7 @@
 
     if (lesson === 'loop') {
       const loop = example(5);
-      loop.name = '1.1 接回回线';
+      loop.name = '1.1 认识电阻 · 接回回线';
       loop.parts.find(p => p.id === 'V1').value = 3.3;
       loop.parts.find(p => p.id === 'S1').closed = params.get('closed') !== '0';
       loop.channels = [channel('R1'), channel('LED1', 'i')];

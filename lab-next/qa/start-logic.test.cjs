@@ -104,7 +104,7 @@ test('2.6 反复移动、边界往返与重置的期望序列', () => {
   assert.equal(M.nextLampState('on', 1.60), 'on');
 });
 
-test('1.1 接回回线题设复算（北辰 #35 确认）：3.94 mA、R1 压降 1.30 V、导线 0 V', () => {
+test('1.1 认识电阻 · 接回回线题设复算（北辰 #35 确认）：3.94 mA、R1 压降 1.30 V、导线 0 V', () => {
   // 3.30 V = I × 330 Ω + 2.00 V → I = 1.30 / 330 ≈ 3.939 mA（界面显示约 3.94 mA），R1 压降 1.30 V。
   assert.ok(Math.abs(M.REFERENCE.loop.current - 0.003939393939) < 1e-9);
   assert.ok(Math.abs(M.REFERENCE.loop.current * 1000 - 3.94) < 0.005);

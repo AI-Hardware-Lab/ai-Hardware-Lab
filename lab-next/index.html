@@ -66,6 +66,7 @@ nav a{display:grid;place-items:center;min-height:44px}
 .preview small{color:#d3e6e6;display:block}
 .preview output{display:block;font:600 22px/1.45 Consolas,monospace}
 .compare .feedback{min-height:0;padding:10px 13px}
+#wiringNote{display:block;margin-top:5px;font-weight:600}
 #beginLoop{margin-top:auto}
 #review{color:var(--pine);min-height:44px}
 @media(max-width:800px){
@@ -157,8 +158,11 @@ nav a{display:grid;place-items:center;min-height:44px}
       </svg>
       <div><b id="brightness"></b><output id="current" aria-label="小灯电流"></output><small>电流单位为毫安（mA）</small></div>
     </div>
-    <div id="compareNote" class="feedback" role="status"></div>
-    <button id="beginLoop" class="primary" aria-controls="experiment">下一步，用 330 Ω 电阻接线　→</button>
+    <div id="compareNote" class="feedback" role="status">
+      <span id="compareText"></span>
+      <span id="wiringNote" hidden></span>
+    </div>
+    <button id="beginLoop" class="primary" aria-controls="experiment" aria-describedby="wiringNote">下一步，用 330 Ω 电阻接线　→</button>
   </div>
 </section>
 <div id="moreBasics" hidden>
@@ -247,7 +251,9 @@ function compareResistor(ohms){
  $('diode').setAttribute('opacity',.18+.82*mA/6);
  say('brightness',sample.level);
  say('current',mA.toFixed(2)+' mA');
- say('compareNote',sample.note);
+ say('compareText',sample.note);
+ say('wiringNote',ohms===330?'':'预览 '+ohms+' Ω，接线固定用 330 Ω。');
+ show('wiringNote',ohms!==330);
 }
 for(const button of document.querySelectorAll('[data-ohms]')){
  button.onclick=()=>compareResistor(Number(button.dataset.ohms));

@@ -7,13 +7,16 @@ const {chromium} = require('playwright');
 
 const root = path.resolve(process.env.PULSE_LESSON_DIR || path.join(__dirname, '..'));
 const lessons = [
-  ['loop', 'index.html', '#loop', 'R1', '330 Ω'],
-  ['cap', 'teaching/capacitor.html', '', 'C1', '100 µF'],
-  ['night', 'index.html', '#night', 'RL1']
+  ['loop', 'index.html', '#loop', 'R1', '330 Ω', /4\.50 mA.*1\.49 V/],
+  ['cap', 'teaching/capacitor.html', '', 'C1', '100 µF', /100 ms.*2\.09 V/],
+  ['night', 'index.html', '#night', 'RL1', null, /1\.60 V，灯灭.*1\.60 V，灯亮/]
 ];
 
 async function exercise(browser, width, height) {
-  const context = await browser.newContext({viewport:{width, height}, offline:true, acceptDownloads:true});
+  const mobile = width < 750;
+  const context = await browser.newContext({
+    viewport:{width, height}, offline:true, acceptDownloads:true, hasTouch:mobile, isMobile:mobile
+  });
   const errors = [];
   try {
     await context.addInitScript(() => {
@@ -28,7 +31,21 @@ async function exercise(browser, width, height) {
     page.on('pageerror', err => errors.push(err.message));
     page.on('request', req => { if (/^https?:/.test(req.url())) errors.push(req.url()) });
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) });
-    const action = name => page.locator('[data-action="' + name + '"]').click();
+    const action = name => {
+      const button = page.locator('[data-action="' + name + '"]');
+      return mobile ? button.tap() : button.click();
+    };
+    const readResult = async text => {
+      const output = page.locator('#work-result').filter({hasText:text});
+      await output.waitFor();
+      const visible = await output.evaluate(el => {
+        const area = el.closest('#work-guide').getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        return rect.top >= area.top - 1 && rect.bottom <= area.bottom + 1;
+      });
+      assert.ok(visible, width + 'px 复测读数被说明区遮挡：' + text);
+      return output.innerText();
+    };
     const frame = page.frameLocator('.lab-work iframe:visible');
     const part = id => frame.locator('#symbols [data-part="' + id + '"].device');
     const fit = async () => {
@@ -40,7 +57,7 @@ async function exercise(browser, width, height) {
       await frame.locator('#projectTitle').waitFor();
       await page.locator('.work-load').waitFor({state:'hidden'});
     };
-    for (const [lesson, file, hash, focus, correction] of lessons) {
+    for (const [lesson, file, hash, focus, correction, expected] of lessons) {
       await page.goto(pathToFileURL(path.join(root, file)).href + hash);
       if (lesson === 'cap') await page.locator('[data-cap="220"]').click();
       if (lesson === 'loop') {
@@ -50,6 +67,8 @@ async function exercise(browser, width, height) {
       if (lesson === 'night') await page.locator('#onBoot').click();
       await enter();
       await fit();
+      const title = (await page.locator('#work-title').textContent()).replace(/\s+/g, ' ');
+      assert.equal(await frame.locator('#projectTitle').textContent(), title);
       assert.ok(await frame.locator('#library [data-tile]').count() >= 105);
       assert.equal(await frame.locator('#legend').isVisible(), true);
       if (lesson === 'cap') assert.match(await part('C1').textContent(), /220/);
@@ -83,26 +102,31 @@ async function exercise(browser, width, height) {
       if (await page.locator('#work-guide').isHidden()) await action('tips');
       await action('fault');
       await action('verify');
-      await page.locator('#work-result').filter({hasText:'未达目标'}).waitFor();
-      if (width > 1000) {
-        if (lesson === 'night') {
-          await part('U1').click();
-          await frame.locator('#devMode').selectOption('1');
-        } else {
-          const input = frame.locator('#properties [data-key="value"] input');
-          await input.fill(correction);
-          await input.press('Enter');
-        }
-        await action('verify');
-        await page.locator('#work-result').filter({hasText:'复测通过'}).waitFor();
-        await frame.locator('#export').click();
-        const downloading = page.waitForEvent('download');
-        await frame.locator('#menu').getByText(/工程文件/).click();
-        const download = await downloading;
-        const project = JSON.parse(fs.readFileSync(await download.path(), 'utf8').replace(/^\uFEFF/, ''));
-        assert.match(project.name, /排错/);
-        assert.equal(project.channels.length, 2);
+      await readResult('未达目标');
+      if (lesson === 'night') {
+        await part('U1').click();
+        await frame.locator('#devMode').selectOption('1');
+      } else {
+        // 载入故障时已选中 R1 或 C1，窄屏需手动展开属性。
+        if (await frame.locator('#inspector').isHidden()) await frame.locator('#openInfo').click();
+        const input = frame.locator('#properties [data-key="value"] input');
+        await input.fill(correction);
+        await input.press('Enter');
       }
+      await fit();
+      await action('verify');
+      assert.match(await readResult('复测通过'), expected);
+      await frame.locator('#export').click();
+      const downloading = page.waitForEvent('download');
+      await frame.locator('#menu').getByText(/工程文件/).click();
+      const download = await downloading;
+      const project = JSON.parse(fs.readFileSync(await download.path(), 'utf8').replace(/^\uFEFF/, ''));
+      assert.equal(project.name, title + ' · 排错');
+      assert.equal(download.suggestedFilename(), project.name + '.json');
+      assert.equal(project.channels.length, 2);
+      const repaired = project.parts.find(p => p.id === (lesson === 'night' ? 'U1' : focus));
+      if (lesson === 'night') assert.equal(repaired.invert, 1);
+      else assert.ok(Math.abs(repaired.value - (lesson === 'loop' ? 330 : 100e-6)) < 1e-12);
       await action('back');
       await page.locator('.lab-work').waitFor({state:'hidden'});
       if (lesson === 'cap') await page.locator('[data-cap="100"]').click();
