@@ -1,0 +1,34 @@
+{
+  "name": "102-电流环余量",
+  "parts": [
+    {"type":"dc","id":"V2","x":-300,"y":60,"rot":90,"value":2},
+    {"type":"vcsink","id":"U1","x":-80,"y":0,"rot":0,"gm":0.01,"limit":0.05,"drop":1},
+    {"type":"dc","id":"V1","x":400,"y":60,"rot":90,"value":5},
+    {"type":"resistor","id":"R1","x":260,"y":-100,"rot":180,"value":150},
+    {"type":"resistor","id":"R2","x":100,"y":-100,"rot":180,"value":100},
+    {"type":"switch","id":"S1","x":100,"y":-240,"rot":0,"closed":false},
+    {"type":"ground","id":"GND1","x":-80,"y":220,"rot":0},
+    {"type":"junction","id":"J1","x":20,"y":-100,"rot":0},
+    {"type":"junction","id":"J2","x":180,"y":-100,"rot":0},
+    {"type":"junction","id":"J3","x":-80,"y":160,"rot":0}
+  ],
+  "wires": [
+    {"from":"V2:0","to":"U1:2","via":[]},
+    {"from":"J3:0","to":"U1:1","via":[]},
+    {"from":"J3:0","to":"GND1:0","via":[]},
+    {"from":"J3:0","to":"V2:1","via":[{"x":-300,"y":160}]},
+    {"from":"J3:0","to":"V1:1","via":[{"x":400,"y":160}]},
+    {"from":"V1:0","to":"R1:0","via":[{"x":400,"y":-100}]},
+    {"from":"J1:0","to":"U1:0","via":[]},
+    {"from":"J1:0","to":"R2:1","via":[]},
+    {"from":"J1:0","to":"S1:0","via":[{"x":20,"y":-240}]},
+    {"from":"J2:0","to":"R1:1","via":[]},
+    {"from":"J2:0","to":"R2:0","via":[]},
+    {"from":"J2:0","to":"S1:1","via":[{"x":180,"y":-240}]}
+  ],
+  "channels": [
+    {"id":"R1","mode":"v","show":true},
+    {"id":"U1","mode":"v","show":true}
+  ],
+  "base": 0.001
+}

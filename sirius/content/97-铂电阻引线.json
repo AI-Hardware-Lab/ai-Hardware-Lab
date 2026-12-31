@@ -1,0 +1,36 @@
+{
+  "name": "97-铂电阻引线",
+  "parts": [
+    {"type":"current","id":"I1","x":-320,"y":0,"rot":270,"value":0.001},
+    {"type":"voltmeter","id":"VM1","x":-140,"y":0,"rot":90},
+    {"type":"rtd","id":"RT1","x":280,"y":0,"rot":90,"r0":100,"alpha":0.00385,"temp":25},
+    {"type":"resistor","id":"R1","x":80,"y":-120,"rot":0,"value":1.2},
+    {"type":"resistor","id":"R2","x":80,"y":120,"rot":0,"value":0.8},
+    {"type":"switch","id":"S1","x":80,"y":-240,"rot":0,"closed":false},
+    {"type":"ground","id":"GND1","x":-140,"y":180,"rot":0},
+    {"type":"junction","id":"J1","x":-140,"y":-120,"rot":0},
+    {"type":"junction","id":"J2","x":-140,"y":120,"rot":0},
+    {"type":"junction","id":"J3","x":-40,"y":-120,"rot":0},
+    {"type":"junction","id":"J4","x":200,"y":-120,"rot":0}
+  ],
+  "wires": [
+    {"from":"J1:0","to":"I1:1","via":[{"x":-320,"y":-120}]},
+    {"from":"J1:0","to":"VM1:0","via":[]},
+    {"from":"J1:0","to":"J3:0","via":[]},
+    {"from":"J2:0","to":"I1:0","via":[{"x":-320,"y":120}]},
+    {"from":"J2:0","to":"VM1:1","via":[]},
+    {"from":"J2:0","to":"GND1:0","via":[]},
+    {"from":"J2:0","to":"R2:0","via":[]},
+    {"from":"J3:0","to":"R1:0","via":[]},
+    {"from":"J3:0","to":"S1:0","via":[{"x":-40,"y":-240}]},
+    {"from":"J4:0","to":"R1:1","via":[]},
+    {"from":"J4:0","to":"S1:1","via":[{"x":200,"y":-240}]},
+    {"from":"J4:0","to":"RT1:0","via":[{"x":280,"y":-120}]},
+    {"from":"RT1:1","to":"R2:1","via":[{"x":280,"y":120}]}
+  ],
+  "channels": [
+    {"id":"VM1","mode":"v","show":true},
+    {"id":"RT1","mode":"v","show":true}
+  ],
+  "base": 0.001
+}
