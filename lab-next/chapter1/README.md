@@ -2,6 +2,8 @@
 
 由 [六章目录](../curriculum.md) 和 [#33 的分工](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33#issuecomment-8254684174) 实现。保留本目录的相对位置，在 Edge 或 Chrome 打开 [index.html](index.html) 即可离线学习七节核心课。访问 `#1` 至 `#7` 可直接定位小节，`#8` 进入验收。此入口与旧版进度、正式下载版、工作台草稿相互独立。
 
+从[六章目录](../directory/index.html#ch1)进入第一章的对照实验。1.1、1.2、1.7 顶部的链接分别打开电阻、电容和 2.6 自动夜灯试学，均可进入仿真工作台。1.3 可跳到二极管专项。关联页在新标签打开，原页的记录与滑块不变。目录版须保留整个项目结构。独立单文件不提供这些跨文件链接。
+
 第一次可先展开「第一次做实验」，再切换「看接线」和「看内部」。慢放会扫描横轴，暂停动画会停下粒子与当前扫描。绿色读左轴，橙色读右轴。先预测，调到 A、B 工况并分别记下读数。猜错可以继续，答完选型题后看依据。两组读数齐全且选型正确才点亮小节。七节和七道复测都通过才算完成。支持重测，重新预测会清除该小节的两次记录。
 
 使用独立的 `PulseLab.chapter1.v1` 浏览器本地键，只存预测、两组标记和选项编号。每次从固定工况重算表格，不写入旧档。浏览器限制本地存储时保留本次页面内进度。关闭前可导出带 BOM 的 UTF-8 CSV。扩展练习与章内计分分开，扩展记录在当前页有效，重载前请单独导出。
@@ -24,13 +26,14 @@
 node tests/run.cjs
 node lab-next/chapter1/pack.cjs chapter-preview.html
 node lab-next/chapter1/browser-check.cjs chapter-preview.html
+node lab-next/chapter1/links-ui.cjs
 ```
 
-本轮的完整体验包另外内嵌 [1.1 回线](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/tree/95d6cc1d483224c15d5f8feb597a59d5435a6f4f/lab-next)、[#52 电容](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/52) 和 [#55 二极管](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/55) 的独立实验。生成完整包要求本地 Git 已有三个固定的提交对象。下面前两条仅用于在缺少候选时获取 GitHub 对象，随后可断网。打包器只读取三个 HTML，不切分支、不合并。外部目录链接在打包时移除，专项的本地锚点在所在子页处理。完整包保留 1.1 内的 2.6 延伸入口。工作台集成仍跟随 [#53](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/53) 独立验收。
+本轮的完整体验包另外内嵌 [1.1 回线](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/tree/95d6cc1d483224c15d5f8feb597a59d5435a6f4f/lab-next)、[#52 电容](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/52) 和 [#55 二极管](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/pull/55) 的独立实验。二极管实验使用当前分支的页面。回线与电容扩展使用两个固定的历史版本，生成完整包前请确认本地有对应的 Git 对象。打包器只读取三个 HTML，不切分支、不合并。外部目录链接在打包时移除，专项的本地锚点在所在子页处理。完整包保留 1.1 内的 2.6 延伸入口。工作台需要目录版。运行 `links-ui.cjs` 会用键盘实测七节、验收页和六章目录往返，以及跨页打开三个工作台与二极管专项。
 
 ```sh
-git fetch origin refs/pull/52/head
-git fetch origin refs/pull/55/head
+git cat-file -e 95d6cc1:lab-next/index.html
+git cat-file -e c847d5b:lab-next/teaching/capacitor.html
 node lab-next/chapter1/pack.cjs chapter-full.html --full
 node lab-next/chapter1/browser-check.cjs chapter-full.html --full
 ```

@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const DIRECTORY = process.env.LAB_NEXT_DIR || path.join(__dirname, '..', 'directory', 'index.html');
 
-test('六章目录：1.1、1.2、2.6 可试学，34 节仍规划中，第六章末单列工程库入口', {
+test('六章目录：第一章七节与 2.6 可试学，29 节仍规划中，第六章末单列工程库入口', {
   skip: !fs.existsSync(DIRECTORY) && 'lab-next/directory/index.html 尚未提供（A-START-01 目录候选未合入）',
 }, () => {
   const html = fs.readFileSync(DIRECTORY, 'utf8');
@@ -18,14 +18,14 @@ test('六章目录：1.1、1.2、2.6 可试学，34 节仍规划中，第六章�
   assert.equal(/<(button|input|select|textarea|progress|meter)\b/i.test(html), false, '目录原型不应包含按钮、输入控件或进度条');
   assert.equal(/\bsrc\s*=\s*["']https?:/i.test(html), false, '不应引用外部资源');
 
-  // 小节计数与状态：37 节 = 3 可试学 + 34 规划中。
+  // 小节计数与状态：37 节 = 8 可试学 + 29 规划中。
   const lessons = [...html.matchAll(/<li class="lesson ([^"]*)" data-lesson="([^"]+)">/g)]
     .map(m => ({classes: m[1].split(/\s+/), id: m[2]}));
   assert.equal(lessons.length, 37, '六章目录应共 37 节');
   const open = lessons.filter(l => l.classes.includes('lesson--open')).map(l => l.id);
   const planned = lessons.filter(l => l.classes.includes('lesson--planned'));
-  assert.deepEqual(open, ['1.1', '1.2', '2.6']);
-  assert.equal(planned.length, 34);
+  assert.deepEqual(open, ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.6']);
+  assert.equal(planned.length, 29);
   for (const lesson of lessons) {
     assert.equal(lesson.classes.includes('lesson--open') !== lesson.classes.includes('lesson--planned'), true,
       lesson.id + ' 应且只应属于可试学或规划中之一');
@@ -38,10 +38,16 @@ test('六章目录：1.1、1.2、2.6 可试学，34 节仍规划中，第六章�
   assert.match(html, /id="ch6"[\s\S]*?data-lesson="6\.3"[\s\S]*?<\/ol>\s*<aside class="project-entry"[\s\S]*?id="go-projects" href="\.\.\/projects\/navigation\/index\.html"/);
   assert.ok(fs.existsSync(path.resolve(path.dirname(DIRECTORY), gateway)), '工程项目过渡页必须存在');
   const external = [...new Set(hrefs.filter(h => !h.startsWith('#') && h !== gateway))].sort();
+  const chapterLinks = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
   const capacitor = '../teaching/capacitor.html';
-  assert.deepEqual(external, ['../index.html#loop', '../index.html#night', capacitor]);
+  assert.deepEqual(external, [...chapterLinks, '../index.html#loop', '../index.html#night', capacitor]);
   assert.equal(hrefs.filter(h => h === capacitor).length, 2);
   assert.match(html, /data-lesson="1\.2"(?:(?!<\/li>)[\s\S])*href="\.\.\/teaching\/capacitor\.html"/);
+  for (const [i, href] of chapterLinks.entries()) {
+    assert.equal(hrefs.filter(h => h === href).length, 1);
+    if(i<7) assert.ok(html.split('data-lesson="1.'+(i+1)+'"')[1].split('</li>')[0].includes('href="'+href+'"'));
+  }
+  assert.ok(fs.existsSync(path.resolve(path.dirname(DIRECTORY),'../chapter1/index.html')));
   const page = fs.readFileSync(path.resolve(path.dirname(DIRECTORY), capacitor), 'utf8');
   assert.match(page, /href="\.\.\/directory\/index\.html#ch1"/);
   assert.match(page, /href="\.\.\/index\.html#night"/);

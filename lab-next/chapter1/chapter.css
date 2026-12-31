@@ -40,6 +40,10 @@ progress::-webkit-progress-bar{background:#dce6df;border-radius:10px}progress::-
 #hint{display:block;margin:19px 10px 0;line-height:1.9;font-size:12px}
 main{padding:28px 0 60px;outline:none}
 .row{justify-content:space-between}
+.related{display:flex;align-items:center;flex-wrap:wrap;column-gap:18px;row-gap:3px;margin:-7px 0 14px;border-bottom:1px solid var(--line);padding-bottom:10px;font-size:13px;color:var(--muted)}
+.related a{font-weight:700;display:inline-flex;align-items:center;min-height:38px;text-decoration:none}
+.related a:hover{text-decoration:underline}
+.related #practiceLink{padding:0 12px;border-radius:10px;background:#dcefe6}
 .headline{margin-bottom:19px}.headline p{font-size:14px}
 .headline button{flex-shrink:0}
 .pane{background:#fff;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 5px 16px #1c3d3b04}

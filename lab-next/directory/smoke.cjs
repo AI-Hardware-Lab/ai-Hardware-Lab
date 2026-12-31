@@ -261,12 +261,13 @@ const STRUCTURE = `(() => {
       assert.equal(info.lang, 'zh-CN');
       assert.deepEqual(info.chapters, ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6']);
       assert.equal(info.lessons, 37);
-      assert.equal(info.plannedCount, 34);
-      assert.deepEqual(info.openIds, ['1.1', '1.2', '2.6']);
+      assert.equal(info.plannedCount, 29);
+      assert.deepEqual(info.openIds, ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.6']);
       assert.equal(info.plannedLinks, 0, 'planned lessons must not expose links or buttons');
       assert.deepEqual(info.tryTargetCounts, { loop: 2, capacitor: 2, night: 2 });
       assert.deepEqual(info.projectEntries, ['../projects/navigation/index.html']);
-      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html']);
+      const chapter = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
+      assert.deepEqual(info.nonHashAnchors, [...chapter, '../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html']);
       assert.equal(info.hasScriptSrc, 0);
       assert.equal(info.hasExternalStyles, 0);
       assert.equal(info.mediaSrcs, 0);
