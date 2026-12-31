@@ -43,7 +43,10 @@ async function exercise(browser, width, height) {
     for (const [lesson, file, hash, focus, correction] of lessons) {
       await page.goto(pathToFileURL(path.join(root, file)).href + hash);
       if (lesson === 'cap') await page.locator('[data-cap="220"]').click();
-      if (lesson === 'loop') await page.locator('#cut').click();
+      if (lesson === 'loop') {
+        await page.locator('#beginLoop').press('Enter');
+        await page.locator('#cut').click();
+      }
       if (lesson === 'night') await page.locator('#onBoot').click();
       await enter();
       await fit();

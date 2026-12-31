@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PulseLab · 点亮第一盏灯</title>
+<title>PulseLab · 认识电阻</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Microsoft Yahei",system-ui,sans-serif;color:#163338;background:#f5f7f5;line-height:1.65;--pine:#006b60;--sun:#ffc453}
 header{background:#fff;border-bottom:1px solid #d8e3df}
@@ -44,17 +44,138 @@ details{padding:14px 20px;overflow:visible;margin:13px 0}summary{font-weight:600
 @media(max-width:800px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:18px}header>div{justify-content:center}main{padding:20px 0;position:relative}#reset{position:absolute;right:0;top:12px}.label{display:block;margin-bottom:10px}.brand{font-size:18px}nav{width:100%}nav a{flex:1;text-align:center;padding:8px 2px;font-size:13px}.top{padding:12px 15px}.meter small{font-size:11px}.meter{padding:10px 2px}.grid{margin-top:14px}.panel h2{font-size:18px}svg text{font-size:21px}footer a{width:100%;text-align:center}}
 nav a{display:grid;place-items:center;min-height:44px}
 @media(max-width:800px){nav a{flex:1 0 auto;white-space:nowrap}}
+#title:focus{outline:none}
+#lead{max-width:60em}
+#next{background:var(--pine);color:white;text-align:center}
+#intro{grid-template-columns:minmax(0,1.18fr) minmax(360px,1fr)}
+.specimen{color:white;background:#103037;border-radius:17px;overflow:hidden;display:flex;flex-direction:column}
+.specimen h2{font-size:16px;padding:19px 24px 0;margin:0;color:#a0ebd5}
+.specimen>svg{display:block;width:100%;max-height:266px;flex:1 0 auto;margin:auto}
+.specimen p{padding:0 24px 18px;color:#e0eeee;font-size:15px;margin:0}
+.symbol{display:flex;align-items:center;gap:20px;background:#0b252e;padding:16px 24px;font-size:14px;color:#cce3e0}
+.symbol svg{width:25%;max-width:118px;flex:none}
+.symbol strong{display:block;color:white;font-size:16px}
+.compare h2{margin:0}
+.compare{gap:12px}
+.compare legend{color:#425d5a;font-weight:400;padding-bottom:12px}
+.compare button{min-height:44px}
+.compare .row button{padding:9px 2px;font-size:16px;white-space:nowrap}
+.preview{display:flex;align-items:center;gap:20px;border-radius:12px;background:#103037;color:#fff;padding:4px 20px 4px 0}
+.preview svg{width:35%;height:114px;flex:none}
+.preview b{color:#ffda85;font-size:18px}
+.preview small{color:#d3e6e6;display:block}
+.preview output{display:block;font:600 22px/1.45 Consolas,monospace}
+.compare .feedback{min-height:0;padding:10px 13px}
+#beginLoop{margin-top:auto}
+#review{color:var(--pine);min-height:44px}
+@media(max-width:800px){
+ #intro{grid-template-columns:1fr}
+ .specimen h2{padding:14px 16px 0;font-size:15px}
+ .specimen p{font-size:14px;padding:0 16px 12px}
+ .specimen>svg{max-height:166px}
+ .symbol{padding:10px 16px;gap:12px;font-size:13px}
+ .symbol strong{font-size:14px}
+ .preview{gap:9px;padding-right:6px}
+ .preview svg{height:100px}
+ .preview b{font-size:16px}
+ .compare{gap:12px;padding:16px}
+ #tag{font-size:12px;letter-spacing:0}
+}
 </style>
 <link rel="stylesheet" href="workbench.css">
 <header><div><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006b60"/><path d="M6 18H12L16 9L20 25L24 16H28" fill="none" stroke="white" stroke-width="2.5"/></svg>PulseLab <small>硬件实验室 · 试学</small></div>
 <nav aria-label="试学导航">
   <a id="catalogLink" href="directory/index.html">六章目录</a>
-  <a id="aLoop" href="#loop">1.1　接回回线</a>
+  <a id="aLoop" href="#loop">1.1　认识电阻</a>
   <a id="aNight" href="#night">2.6　自动夜灯</a>
 </nav></div></header>
 <main>
-<div class="row"><div><div class="label" id="tag"></div><h1 id="title"></h1></div><button id="reset" class="mini">↺　重做本节</button></div><p id="lead"></p>
-<div class="lab-launch"><button id="practice" class="lab-enter">进入仿真工作台</button><small>自由搭建 · 示波器测量 · 元件助手</small></div>
+<div class="row"><div><div class="label" id="tag"></div><h1 id="title" tabindex="-1"></h1></div><button id="reset" class="mini">↺　重做本节</button></div><p id="lead"></p>
+<section id="intro" class="grid" aria-label="认识电阻和限流" hidden>
+  <div class="specimen">
+    <h2>认一认　色环电阻</h2>
+    <svg viewBox="0 0 540 212" role="img" aria-labelledby="resistorName">
+      <title id="resistorName">带两根金属引脚的色环电阻</title>
+      <defs>
+        <linearGradient id="ceramic" x2="0" y2="1">
+          <stop stop-color="#b17e48"/><stop offset=".22" stop-color="#ffe4ab"/><stop offset=".56" stop-color="#f4c281"/><stop offset="1" stop-color="#986537"/>
+        </linearGradient>
+        <linearGradient id="leadMetal" x2="0" y2="1">
+          <stop stop-color="#627e85"/><stop offset=".33" stop-color="#f4fcff"/><stop offset="1" stop-color="#66787c"/>
+        </linearGradient>
+        <linearGradient id="shine" x2="0" y2="1">
+          <stop stop-color="#fff" stop-opacity="0"/><stop offset=".25" stop-color="#fff" stop-opacity=".35"/>
+          <stop offset=".5" stop-opacity="0"/><stop offset="1" stop-opacity=".32"/>
+        </linearGradient>
+        <path id="bodyShape" d="M138 110Q138 64 167 64H191C210 64 208 72 229 72H311C332 72 330 64 349 64H373Q402 64 402 110T373 156H349C330 156 332 148 311 148H229C208 148 210 156 191 156H167Q138 156 138 110Z"/>
+        <clipPath id="sleeve"><use href="#bodyShape"/></clipPath>
+      </defs>
+      <g stroke="#86cdbc" fill="none" stroke-width="1.6">
+        <path d="M83 100V60H123M457 100V60H417M233 158V186H197"/>
+      </g>
+      <g text-anchor="middle"><text x="83" y="48">引脚</text><text x="457" y="48">引脚</text>
+        <text x="270" y="44" class="warm" id="resistance"></text><text x="164" y="194">色环</text></g>
+      <rect x="22" y="104" width="496" height="12" rx="5" fill="url(#leadMetal)"/>
+      <use href="#bodyShape" fill="url(#ceramic)"/>
+      <g clip-path="url(#sleeve)">
+        <rect id="band1" x="177" y="64" width="20" height="92"/>
+        <rect id="band2" x="223" y="64" width="20" height="92"/>
+        <rect id="band3" x="268" y="64" width="20" height="92"/>
+        <rect x="350" y="64" width="15" height="92" fill="#cda130"/>
+        <rect x="138" y="64" width="264" height="92" fill="url(#shine)"/>
+      </g>
+    </svg>
+    <p>两根金属脚叫引脚。这种电阻不分正负，两头可以互换。身上的彩色条纹叫色环，用来标出阻值和允许的误差。</p>
+    <div class="symbol">
+      <svg viewBox="0 0 120 44" role="img" aria-label="电阻符号是两端各有一根引线的长方形">
+        <path d="M2 22H25M95 22H118M25 8H95V36H25Z" fill="none" stroke="#92e5ce" stroke-width="3"/>
+      </svg>
+      <div><strong>图纸上的电阻</strong>R 代表电阻，R1 是这颗电阻的编号。</div>
+    </div>
+  </div>
+  <div class="panel compare">
+    <h2>换一颗电阻，灯会怎样？</h2>
+    <fieldset>
+      <legend>阻值表示电阻对电流的阻碍程度，单位是欧姆（Ω）。电源和小灯不变，试着让灯比用 330 Ω 时暗一点。</legend>
+      <div class="row">
+        <button data-ohms="220">220 Ω</button>
+        <button data-ohms="330">330 Ω</button>
+        <button data-ohms="1000">1000 Ω</button>
+      </div>
+    </fieldset>
+    <div class="preview">
+      <svg viewBox="0 0 140 120" aria-hidden="true">
+        <defs>
+          <radialGradient id="lightPool"><stop stop-color="#ffea77"/><stop offset="1" stop-color="#ffc040" stop-opacity="0"/></radialGradient>
+          <linearGradient id="lens"><stop stop-color="#d28527"/><stop offset=".32" stop-color="#fff2a2"/><stop offset="1" stop-color="#f79c2a"/></linearGradient>
+        </defs>
+        <path d="M60 78V110M80 78V100" stroke="#c6d7d7" stroke-width="5"/>
+        <circle id="bloom" cx="70" cy="55" r="67" fill="url(#lightPool)"/>
+        <path id="diode" d="M47 77V49a23 23 0 0 1 46 0V77Z" fill="url(#lens)" stroke="#ffdf83" stroke-width="2"/>
+        <path d="M54 52Q54 39 63 36" fill="none" stroke="#fff8cd" stroke-width="4"/>
+        <rect x="42" y="74" width="56" height="9" rx="3" fill="url(#lens)"/>
+      </svg>
+      <div><b id="brightness"></b><output id="current" aria-label="小灯电流"></output><small>电流单位为毫安（mA）</small></div>
+    </div>
+    <div id="compareNote" class="feedback" role="status"></div>
+    <button id="beginLoop" class="primary" aria-controls="experiment">下一步，用 330 Ω 电阻接线　→</button>
+  </div>
+</section>
+<div id="moreBasics" hidden>
+  <details>
+    <summary>怎么看懂这颗电阻的色环？</summary>
+    <p>把金色放在右边，从左往右读。前两环给出两个数字，第三环告诉你要乘多少，最后的金环表示允许有 5% 的误差。</p>
+    <p id="bandReading" role="status"></p>
+  </details>
+  <details>
+    <summary>除了保护小灯，电阻还能做什么？</summary>
+    <p><strong>调节信号电压。</strong> 把两个电阻一个接一个连起来，可以从中间取到较低的电压，这叫分压。自动夜灯用这种方法把明暗变化变成电压变化。</p>
+    <p><strong>让按键状态更明确。</strong> 按键松开时，可以用电阻把输入端接到电源或地，让它保持确定的高电平或低电平。这两种接法分别叫上拉和下拉。</p>
+    <p><strong>测电流。</strong> 已知阻值时，量出电阻两端的电压，就能算出通过它的电流。接下来的实验可以用这个办法核对电流读数。</p>
+  </details>
+</div>
+<div id="experiment" hidden>
+<div class="lab-launch"><button id="review" class="mini">←　回看电阻的作用</button><button id="practice" class="lab-enter">进入仿真工作台</button><small>自由搭建 · 示波器测量 · 元件助手</small></div>
 <div class="grid"><section class="board" aria-label="实验台"><div class="top"><span id="boardLabel"></span><strong id="lamp"></strong><button id="rotate">换一种画法</button></div>
 <svg viewBox="0 0 600 304" role="img" id="circuit" aria-label="直流电源、限流电阻和发光二极管的串联回路"></svg>
 <svg viewBox="0 0 600 304" role="img" id="scope" aria-label="光敏分压、比较器、灯状态与回差图">
@@ -83,7 +204,7 @@ nav a{display:grid;place-items:center;min-height:44px}
 <div class="stack" id="wireButtons"><button id="cut" class="primary">抽掉回线</button><button id="wrong" hidden>接 A　回到电源正端</button><button id="correct" hidden>接 B　回到电源负端</button></div>
 <div id="testTools" class="stack" hidden><fieldset><legend>选择电压表的两个测点</legend><div class="row"><button id="flat">一段导线</button><button id="drop">电阻两端</button></div></fieldset><button id="swap">对调红黑表笔</button></div>
 <div id="loopNote" class="feedback" role="status"></div>
-<button id="next" class="primary" hidden>去试自动夜灯　→</button>
+<a id="next" href="teaching/capacitor.html" hidden>下一节　1.2 认识电容　→</a>
 </section>
 <section class="panel" id="nightTools" hidden>
 <div><div class="label">回差实验</div><h2>两次回到 1.60 V</h2><p>从亮处和暗处各出发一次，比较灯的状态。</p></div>
@@ -93,7 +214,8 @@ nav a{display:grid;place-items:center;min-height:44px}
 <ul id="tracks" aria-label="本次观察记录"></ul><div id="nightNote" class="feedback" role="status"></div>
 </section></div>
 <details id="theory"><summary id="summary"></summary><div id="explain"></div></details>
-<footer><small>独立试学 · 虚拟低压电路 · 教学模型，非实板读数 · 关闭后不留记录</small><a id="other" href="#night">试试自动夜灯　→</a></footer>
+</div>
+<footer><small>离线试学 · 教学模型，亮度仅作示意 · 关闭后不留记录</small><a id="other" href="#night">试试自动夜灯　→</a></footer>
 </main>
 <script src="workbench.js"></script>
 <script>
@@ -102,6 +224,46 @@ const $=id=>document.getElementById(id);
 const say=(id,x)=>$(id).textContent=x;
 const show=(id,v)=>$(id).toggleAttribute('hidden',!v);
 const setPressed=(id,v)=>$(id).setAttribute('aria-pressed',String(v));
+// The introduction compares three four-band resistors. The wiring exercise always uses 330 Ω.
+const bandColors=['#171619','#733b1e','#be3020','#ea7515'];
+const bandNames=['黑','棕','红','橙'];
+const samples={
+ 220:{bands:[2,2,1],level:'更亮',note:'换成较小的电阻，电流变大，灯更亮了。要让它暗一点，试试比 330 Ω 更大的阻值。'},
+ 330:{bands:[3,3,1],level:'原来的亮度',note:'记住现在的亮度。猜一猜，换成 1000 Ω 后，流过小灯的电流会变大还是变小？'},
+ 1000:{bands:[1,0,2],level:'更暗',note:'灯变暗了！同一电源和小灯，串联的电阻越大，电流就越小。这就是电阻的限流作用。'}
+};
+function compareResistor(ohms){
+ const sample=samples[ohms];
+ const mA=(3.30-2.00)*1000/ohms;
+ for(const button of document.querySelectorAll('[data-ohms]')){
+  button.setAttribute('aria-pressed',String(Number(button.dataset.ohms)===ohms));
+ }
+ sample.bands.forEach((digit,i)=>$('band'+(i+1)).setAttribute('fill',bandColors[digit]));
+ const [a,b,power]=sample.bands;
+ say('bandReading',sample.bands.map(n=>bandNames[n]).join('、')+'、金。前两环读作 '+(a*10+b)+'，第三环表示乘以 '+10**power+'，得到 '+ohms+' Ω。');
+ say('resistance',ohms+' Ω');
+ say('resistorName',ohms+' 欧姆色环电阻，两端各有一根金属引脚');
+ $('bloom').setAttribute('opacity',mA/6);
+ $('diode').setAttribute('opacity',.18+.82*mA/6);
+ say('brightness',sample.level);
+ say('current',mA.toFixed(2)+' mA');
+ say('compareNote',sample.note);
+}
+for(const button of document.querySelectorAll('[data-ohms]')){
+ button.onclick=()=>compareResistor(Number(button.dataset.ohms));
+}
+function resistorStep(intro){
+ show('intro',intro);show('moreBasics',intro);show('experiment',!intro);show('other',!intro);
+ say('title',intro?'电阻是做什么的？':'接回一根线，点亮一盏灯');
+ say('lead',intro?'电阻是一种能限制电流的元件。每秒流过小灯（LED）的电荷越多，电流就越大。电流太大可能烧坏小灯，加一颗合适的电阻就能保护它。':'这里用 330 Ω 的电阻 R1 给小灯限流。电阻和小灯一个接一个，电流只有一条路可走，这叫串联。');
+}
+function switchStep(intro){
+ resistorStep(intro);
+ $('title').focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+$('beginLoop').onclick=()=>switchStep(false);
+$('review').onclick=()=>{say('beginLoop','继续接线练习（330 Ω）　→');switchStep(true)};
 function meters(items){
  $('meter').innerHTML=items.map(([key,x])=>'<div><small>'+key+'</small><b>'+x+'</b></div>').join('');
 }
@@ -138,9 +300,9 @@ function drawLoop(){
  say('step',['01 / 03　观察','02 / 03　接线','03 / 03　测量'][stage]);
  say('task',['电流能绕一圈吗？','接回哪一端，灯才会亮？','交换表笔，数字怎么变？'][stage]);
  say('tip',[
- '从电源正端出发，沿电阻、发光二极管（LED）和回线走回负端。试着拿走一根线。',
- '回线断了，电流探头回到零。把 LED 的 K 端接回去，看看电流能否恢复。',
- '先量一段理想导线，再量电阻。每次都对调一次表笔，观察电压表。'
+ '从电源的正端（＋）出发，经过电阻和发光二极管（LED），再回到负端（−）。最后这段导线叫回线。试着拿走它。',
+ '回线断了，电流变成零。K 是小灯的负极（阴极）。把它接到哪里才能让电流重新流动？',
+ '电压表显示红、黑表笔两点之间的电压，单位是伏（V）。先量一段导线，再量电阻。每次都交换一下表笔。'
  ][stage]);
  show('cut',stage===0);show('wrong',stage===1);show('correct',stage===1);show('wireButtons',stage!==2);show('testTools',stage===2);
  setPressed('flat',!onR);setPressed('drop',onR);
@@ -155,7 +317,6 @@ $('rotate').onclick=()=>{mirror=!mirror;drawLoop()};
 $('flat').onclick=()=>{onR=false;drawLoop()};
 $('drop').onclick=()=>{onR=true;drawLoop()};
 $('swap').onclick=()=>{reverse=!reverse;drawLoop()};
-$('next').onclick=()=>location.hash='night';
 // Voltage in millivolts. The slider controls illumination via the inverse divider.
 let v=1600,lit=false,start=0,bootLit=false,history=new Map(),deviated=false;
 function updateNight(value){
@@ -189,20 +350,27 @@ $('middle').onclick=()=>{if(!deviated)history.set(start,lit);updateNight(1600)};
 $('light').oninput=e=>updateNight(Number(e.target.value));
 function init(){
  const night=location.hash==='#night';
- document.title=(night?'2.6 自动夜灯':'1.1 接回回线')+' · PulseLab 试学';
- for(const id of ['circuit','rotate','loopTools'])show(id,!night);
+ document.title=(night?'2.6 自动夜灯':'1.1 认识电阻')+' · PulseLab 试学';
+ for(const id of ['circuit','rotate','loopTools','review'])show(id,!night);
  for(const id of ['scope','nightTools'])show(id,night);
  $('aLoop').removeAttribute('aria-current');$('aNight').removeAttribute('aria-current');
  $(night?'aNight':'aLoop').setAttribute('aria-current','page');
  say('tag',night?'02　基础电路　/　2.6':'01　认识元器件　/　1.1');
- say('title',night?'天暗了，灯为什么不乱闪？':'接回一根线，点亮一盏灯');
- say('lead',night?'光线变暗，光敏电阻变大。观察采样电压怎样决定灯的开关。':'先看清电流走过的路，再用表笔验证你的判断。');
  say('boardLabel',night?'光敏分压与回差 · 功能示意':'串联回路 · 理想模型');
  $('theory').open=false;say('summary',night?'看原理　为什么要有两个门限？':'看原理　这颗电阻为什么串在这里？');
  $('explain').innerHTML=night?'<p>电源为 3.3 V，光敏电阻在上，10 kΩ 固定电阻在下。采样电压等于 3.3 V × 下臂阻值 ÷ 两臂阻值之和。滑块按采样电压刻度反推光敏阻值，不表示实际照度。示意图省略了比较器供电、反馈与灯驱动细节。</p><p>低至 1.40 V 时开灯，高至 1.80 V 时关灯。两者之间保留上次的状态，可以避免小幅波动引起反复开关。刚上电就处在 1.60 V 呢？要另行约定初始状态并设计实现。本实验默认初始灭，可以切换为初始亮作对照。</p>':'<p>把 LED 的正向压降简化为 2.00 V，电阻分到 3.30 − 2.00 = 1.30 V。由欧姆定律，电流约为 1.30 V ÷ 330 Ω = 3.94 mA。电阻起限流作用。回线断开，串联回路没有电流。图中移动光点只示意约定电流方向。</p><p>电阻加倍一定更热吗？对单个电阻，固定两端电压，功率减半。固定电流，功率反而加倍。比较发热前要先说清条件。</p>';
- say('other',night?'←　回到接线实验':'试试自动夜灯　→');
+ say('other',night?'←　回看 1.1 认识电阻':'跳到 2.6 自动夜灯　→');
  $('other').href=night?'#loop':'#night';
- if(night){boot(false)}else{stage=0;onR=mirror=wrong=reverse=false;observed.clear();connected=true;drawLoop()}
+ if(night){
+  show('intro',false);show('moreBasics',false);show('experiment',true);show('other',true);
+  say('title','天暗了，灯为什么不乱闪？');
+  say('lead','光敏电阻用来感知明暗。光线越暗，它的阻值越大。电路把阻值变化变成电压变化，再由比较器判断该开灯还是关灯。');
+  boot(false);
+ }else{
+  for(const item of $('moreBasics').querySelectorAll('details'))item.open=false;
+  compareResistor(330);resistorStep(true);say('beginLoop','下一步，用 330 Ω 电阻接线　→');
+  stage=0;onR=mirror=wrong=reverse=false;observed.clear();connected=true;drawLoop();
+ }
  window.scrollTo(0,0);
 }
 $('practice').onclick=()=>{

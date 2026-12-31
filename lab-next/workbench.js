@@ -4,7 +4,7 @@
   const simulator = new URL('../sim/index.html', document.currentScript.src);
   const guides = {
     loop: {
-      title: '1.1　接回回线',
+      title: '1.1　认识电阻 · 接回回线',
       measure: '单击 S1 通断回路。通道一看 R1 压降，通道二看 LED1 电流。把 330 Ω 改成 660 Ω，先预测电流再测量。',
       model: '试学把 LED 压降固定在 2 V，算得 3.94 mA。工作台采用 1.8 V 导通拐点和 3 Ω 斜率电阻，闭合时约 4.50 mA。用 R1 压降除以阻值复核。',
       task: '从空白页串联电源、开关、电阻和 LED，负端接地。也可以载入故障，查出灯为什么太暗。保持电源 3.3 V，恢复约 4.50 mA 和 1.49 V 的电阻压降。'

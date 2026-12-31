@@ -18,7 +18,9 @@
 
 以下口径已由北辰在 #35（2026-12-30 13:05 UTC）确认，天狼给出教学约定；如后续变更只改 `reference-model.cjs` 与向量。
 
-### 1.1 接回回线
+### 1.1 认识电阻
+
+默认看到电阻的外形和作用。三档阻值 220、330 和 1000 Ω 分别对应 5.91、3.94 和 1.30 mA。色环、亮度和电流同时变化。选择接线后，固定使用 330 Ω。回看介绍保留接线状态，重做则回到介绍。
 
 `3.30 V 电源正端 → R1（330 Ω）→ LED（教学近似固定正向压降 2.00 V）→ K 端 → 回线 → 电源负端（“−”）`。
 
@@ -66,14 +68,14 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 - 电容实验核对 100 ms 两种容量的读数、299/300 ms 断开及 499/500 ms 放电边界、暂停、重置、夜灯有效容量选型与两条返回路径。
 - 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
-- 交互：`a.skip-link` 为第一个 Tab 焦点；两张卡片的 `开始试学` 与 1.1/2.6 小节行的 `去试学` 均能用键盘 Enter 跳到样章 `../index.html#loop` / `#night`（落到 `#loopTools` / `#nightTools`）。
+- 交互：`a.skip-link` 为第一个 Tab 焦点；两张卡片的 `开始试学` 与 1.1/2.6 小节行的 `去试学` 均能用键盘 Enter 跳到样章 `../index.html#loop` / `#night`（落到 `#intro` / `#nightTools`）。
 
 ## 样章接口（按 `polaris/p-start-33@ee9581` 实测）
 
 `start-ui.cjs` 直接按北辰样章的现有 DOM 编写（若样章后续改接口，只更新脚本内选择器与本节）：
 
 - 导航：`#aLoop` / `#aNight`（`#loop` / `#night` 哈希路由）、`#other`、`#reset`（重做本节）。
-- 1.1：`#cut`（抽掉回线）→ `#wrong`（A 回正端，灯仍灭、电流 0.00 mA、有反馈）与 `#correct`（B 回负端，可直接改接亮灯）；`#rotate`（左右镜像）；`#flat` / `#drop`（测点）与 `#swap`（对调表笔）；读数 `#meter`（电源 / 预置电流探头 / 电压表）、`#lamp`、`#loopNote`、`#next`（四种测点×方向组合全部观察后出现）。
+- 1.1 从 `#intro` 通过 `#beginLoop` 进入 `#loopTools`，操作 `#cut`（抽掉回线）→ `#wrong`（A 回正端，灯仍灭、电流 0.00 mA、有反馈）与 `#correct`（B 回负端，可直接改接亮灯）；`#rotate`（左右镜像）；`#flat` / `#drop`（测点）与 `#swap`（对调表笔）；读数 `#meter`（电源 / 预置电流探头 / 电压表）、`#lamp`、`#loopNote`、`#next`（四种测点×方向组合全部观察后出现）。
 - 2.6：`#light`（range `1000–2200`，步长 1 mV）、`#reading`、`#meter`（上臂光敏电阻 / 采样点对地 / 输出状态）、`#ldr`、`#lamp`、`#tracks`、`#middle`（调到 1.60 V 并记录）、`#bright` / `#dark`（出发点）、`#offBoot` / `#onBoot`（初始灭/亮对照）、`#nightNote`；越过另一门限后 `#middle` 禁用。
 
 ## 结果口径

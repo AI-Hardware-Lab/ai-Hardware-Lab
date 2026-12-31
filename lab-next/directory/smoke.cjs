@@ -301,7 +301,7 @@ const STRUCTURE = `(() => {
         }));
         return { cards, vh: window.innerHeight, vw: window.innerWidth };
       })()`);
-      assert.deepEqual(fold.cards.map(card => card.title), ['接回回线', '自动夜灯']);
+      assert.deepEqual(fold.cards.map(card => card.title), ['认识电阻', '自动夜灯']);
       assert.deepEqual(fold.cards.map(card => card.href), ['../index.html#loop', '../index.html#night']);
       assert.equal(fold.cards[0].flag, '建议从这里开始');
       assert.match(fold.cards[0].desc, /练什么.*抽掉回线.*对调表笔/);
@@ -337,7 +337,7 @@ const STRUCTURE = `(() => {
         const landed = await client.evaluate(`({ href: location.href, hash: location.hash, title: document.querySelector('#title')?.textContent || '', h1: document.querySelector('#title')?.textContent || document.title })`);
         assert.ok(landed.href.endsWith('/lab-next/index.html#loop'), `Enter on 1.1 should open ../index.html#loop, got ${landed.href}`);
         assert.equal(landed.hash, '#loop');
-        assert.match(landed.title + landed.h1, /接回一根线|接回回线|点亮/);
+        assert.match(landed.title + landed.h1, /电阻/);
 
         await client.navigate(DIR_URL);
         focused = null;

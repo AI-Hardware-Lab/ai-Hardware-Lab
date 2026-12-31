@@ -222,7 +222,8 @@ async function structureScenario(url) {
       assert.equal(info.cards.length, 2, '首屏应有两张试学卡片');
       const [first, second] = info.cards;
       assert.equal(first.num, '1.1');
-      assert.equal(first.title, '接回回线');
+      assert.equal(first.title, '认识电阻');
+      assert.match(first.desc, /换一颗电阻.*抽掉回线/);
       assert.match(first.flag, /从这里开始/, '1.1 卡片应标明第一次打开的起点：' + first.flag);
       assert.match(first.desc, /练什么/, '1.1 卡片应说明练什么');
       assert.match(first.desc, /抽掉回线/, '1.1 卡片应说明抽掉回线');
@@ -237,7 +238,7 @@ async function structureScenario(url) {
       assert.match(second.desc, /回差/, '2.6 卡片应包含回差');
       assert.equal(second.status, '可试学');
       assert.equal(second.href, '../index.html#night');
-      assert.match(info.tryIntro, /第一次打开[\s\S]*1\.1[\s\S]*接回回线/, '首屏应写明第一次从 1.1 接回回线开始');
+      assert.match(info.tryIntro, /第一次打开[\s\S]*1\.1[\s\S]*认识电阻/, '首屏应写明第一次从 1.1 认识电阻开始');
       assert.match(info.tryIntro, /2\.6[\s\S]*自动夜灯/, '首屏应写明接着试 2.6 自动夜灯');
       for (const card of info.cards) {
         assert.equal(card.visible, true, `${viewport.label} 首屏应完整显示 ${card.title} 卡片：` + JSON.stringify(card.rect));
@@ -340,9 +341,12 @@ async function keyboardScenario(url, sampleExists) {
 
       await page.keyboard.press('Enter');
       await page.waitForURL(/#loop$/, {timeout: 5000});
-      await page.locator('#loopTools').waitFor({state: 'visible'});
+      await page.locator('#intro').waitFor({state: 'visible'});
       assert.ok(page.url().endsWith('/lab-next/index.html#loop'), '1.1 入口应打开 ../index.html#loop，实际 ' + page.url());
-      assert.match(await page.locator('#title').innerText(), /接回|点亮/, '1.1 落地页标题不符');
+      assert.match(await page.locator('#title').innerText(), /电阻/, '1.1 落地页标题不符');
+      assert.equal(await page.locator('#circuit').isVisible(), false);
+      await page.locator('#beginLoop').press('Enter');
+      await page.locator('#loopTools').waitFor({state: 'visible'});
       assert.equal(await page.locator('#aLoop').getAttribute('aria-current'), 'page');
 
       // 返回目录，Tab 到 2.6 卡片入口并用 Enter 打开样章 #night。
@@ -360,7 +364,7 @@ async function keyboardScenario(url, sampleExists) {
       assert.equal(await page.locator('#aNight').getAttribute('aria-current'), 'page');
 
       // 3) 小节行入口（1.1 / 2.6 的“去试学”）同样可用键盘激活并落到对应小节。
-      for (const [lessonId, target, tools] of [['1.1', '#loop', '#loopTools'], ['2.6', '#night', '#nightTools']]) {
+      for (const [lessonId, target, tools] of [['1.1', '#loop', '#intro'], ['2.6', '#night', '#nightTools']]) {
         await page.goBack();
         await page.locator('#try-title').waitFor({state: 'visible'});
         const rowLink = page.locator(`li[data-lesson="${lessonId}"] a[href$="${target}"]`);
