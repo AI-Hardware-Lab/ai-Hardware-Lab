@@ -125,7 +125,30 @@ async function loopScenario(url) {
   try {
     const {page} = env;
     await page.goto(url + '#loop');
+    await page.locator('#intro').waitFor({state:'visible'});
+    assert.match(await page.innerText('#lead'), /限制电流.*保护/);
+    assert.match(await page.innerText('#intro'), /引脚.*不分正负/s);
+    assert.equal(await page.locator('#circuit').isVisible(), false);
+    assert.equal(await page.locator('#practice').isVisible(), false);
+    await page.locator('#moreBasics summary').first().press('Enter');
+    const bands = {220:'红、红、棕、金',330:'橙、橙、棕、金',1000:'棕、黑、红、金'};
+    let previous = 0;
+    for (const [ohms, brightness] of [[1000,'更暗'], [330,'原来的亮度'], [220,'更亮']]) {
+      const option = page.locator('[data-ohms="' + ohms + '"]');
+      await option.press('Enter');
+      assert.equal(await option.getAttribute('aria-pressed'), 'true');
+      assert.equal(await page.locator('[data-ohms][aria-pressed=true]').count(), 1);
+      assert.equal(await page.innerText('#current'), (1300 / ohms).toFixed(2) + ' mA');
+      assert.equal(await page.innerText('#brightness'), brightness);
+      const reading = await page.innerText('#bandReading');
+      assert.ok(reading.startsWith(bands[ohms]) && reading.endsWith(ohms+' Ω。'));
+      const intensity = Number(await page.getAttribute('#bloom', 'opacity'));
+      assert.ok(intensity > previous && intensity <= 1);
+      previous = intensity;
+    }
+    await page.locator('#beginLoop').press('Enter');
     await page.locator('#loopTools').waitFor({state: 'visible'});
+    assert.match(await page.textContent('#circuit'), /330 Ω/);
     assert.equal(await page.locator('#nightTools').isVisible(), false, '1.1 下不应显示 2.6 面板');
 
     // 初态：先给一盏已亮的灯；3.30 V、R1 330 Ω、LED 2.00 V → 3.94 mA。
@@ -150,6 +173,9 @@ async function loopScenario(url) {
 
     // 错误候选 A（回正端）：两端等势 → 灯仍灭、电流仍 0，反馈更新，可直接改接。
     await page.locator('#wrong').click();
+    await page.locator('#review').click();
+    assert.equal(await page.textContent('#resistance'), '220 Ω');
+    await page.locator('#beginLoop').click();
     assert.equal(await lampState(page), 'off', '错误候选 A 不应点亮');
     assert.equal((await meter(page))['预置电流探头'], '0.00 mA', '错误候选 A 电流应为 0');
     const noteWrong = (await page.locator('#loopNote').innerText()).trim();
@@ -194,6 +220,9 @@ async function loopScenario(url) {
 
     // 清空重试：回到断线前已点亮初态，并可用键盘重新抽线。
     await page.locator('#reset').click();
+    assert.equal(await page.textContent('#resistance'), '330 Ω');
+    assert.equal(await page.locator('#bandReading').isVisible(), false);
+    await page.locator('#beginLoop').press('Enter');
     assert.equal(await lampState(page), 'on', '重做后应回到已点亮初态');
     assert.equal((await meter(page))['预置电流探头'], '3.94 mA');
     assert.equal(await page.locator('#cut').isVisible(), true);
@@ -332,10 +361,10 @@ async function uxScenario(url) {
     try {
       const {page} = env;
       await page.goto(url + '#loop');
-      await page.locator('#loopTools').waitFor({state: 'visible'});
+      await page.locator('#intro').waitFor({state: 'visible'});
       await page.evaluate(keys => { for (const [k, v] of Object.entries(keys)) localStorage.setItem(k, v); }, oldKeys);
       await page.reload();
-      await page.locator('#loopTools').waitFor({state: 'visible'});
+      await page.locator('#intro').waitFor({state: 'visible'});
 
       // 键盘切换小节：焦点依次落在两个入口，Enter 触发。
       await page.locator('#aLoop').focus();
@@ -346,7 +375,11 @@ async function uxScenario(url) {
       assert.equal(new URL(page.url()).hash, '#night');
       await page.locator('#aNight').focus();
       await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'aLoop', 'Shift+Tab 应回到 1.1 入口');
       await page.keyboard.press('Enter');
+      // hashchange 异步切换到导学，第二次回车必须等导学可见。
+      await page.locator('#intro').waitFor({state: 'visible'});
+      await page.locator('#beginLoop').press('Enter');
       await page.locator('#loopTools').waitFor({state: 'visible'});
       assert.equal(new URL(page.url()).hash, '#loop');
 
@@ -375,6 +408,7 @@ async function uxScenario(url) {
       // 无横向溢出（两个小节都要看一遍）；切回 1.1 时应重做目标实验（回到初始亮灯）。
       for (const section of ['loop', 'night']) {
         await page.locator(section === 'loop' ? '#aLoop' : '#aNight').click();
+        if (section === 'loop') await page.locator('#beginLoop').click();
         await page.locator(section === 'loop' ? '#loopTools' : '#nightTools').waitFor({state: 'visible'});
         if (section === 'loop') {
           assert.equal(await page.locator('#cut').isVisible(), true, '切回 1.1 应重做实验并回到抽线前');

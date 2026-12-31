@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="PulseLab 新硬件实验室六章学习目录：从认识一颗电阻到独立做出一块板。1.1 接回回线与 2.6 自动夜灯可试学，其余小节按规划标出。">
+<meta name="description" content="PulseLab 新硬件实验室六章学习目录。从认识一颗电阻到独立做出一块板。试学电阻限流、电容充放电与自动夜灯。">
 <title>PulseLab 新硬件实验室 · 六章学习目录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102626'/%3E%3Cpath d='M6 16h7l3-6 4 12 3-6h3' fill='none' stroke='%23ffd28a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -111,15 +111,7 @@
   }
   .facts li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--mint)}
   .hero-art{width:100%;max-width:330px;height:auto;justify-self:end}
-  .hero-art text{font-family:var(--mono)}
-  .hero-art .flow{stroke-dasharray:1 11;stroke-linecap:round}
-  .hero-art .glow{transform-origin:336px 152px}
-  @media (prefers-reduced-motion:no-preference){
-    .hero-art .flow{animation:flow 2.6s linear infinite}
-    .hero-art .glow{animation:glow 3.6s ease-in-out infinite alternate}
-    @keyframes flow{to{stroke-dashoffset:-24}}
-    @keyframes glow{from{opacity:.72}to{opacity:1}}
-  }
+  .hero-art text{font-family:var(--mono);font-size:20px;fill:#b6d8d1}
 
   .try-section{padding:28px 0 6px}
   .section-kicker{
@@ -396,48 +388,31 @@
       <div class="hero-copy">
         <p class="eyebrow">新硬件实验室 · 六章学习目录</p>
         <h1 id="hero-title">从一颗电阻开始，<br><span class="mark">做出一块能用的板。</span></h1>
-        <p class="lead">六章，从认识一颗电阻到独立做出一块板。先开放两节试学，其余按六章规划标出。</p>
+        <p class="lead">先看看电阻怎样保护小灯，再试电容怎样储能，最后让夜灯在暗处亮起。</p>
         <ul class="facts" aria-label="目录概况">
           <li>六章 · 37 个小节</li>
-          <li>2 节可试学</li>
+          <li>3 节可试学</li>
           <li>离线可用 · 不保存记录</li>
         </ul>
       </div>
       <svg class="hero-art" viewBox="0 0 440 280" aria-hidden="true" focusable="false">
         <defs>
-          <radialGradient id="ledGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffcf87" stop-opacity=".68"/>
-            <stop offset="100%" stop-color="#ffcf87" stop-opacity="0"/>
-          </radialGradient>
+          <linearGradient id="shell" x2="0" y2="1">
+            <stop stop-color="#c79151"/><stop offset=".25" stop-color="#ffe5b3"/>
+            <stop offset=".62" stop-color="#f5c486"/><stop offset="1" stop-color="#a57745"/>
+          </linearGradient>
         </defs>
-        <circle class="glow" cx="336" cy="152" r="84" fill="url(#ledGlow)"/>
-        <g fill="none" stroke="#7ad7c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".92">
-          <path d="M90 74H144"/>
-          <polyline points="144,74 150,62 160,86 170,62 180,86 190,62 200,86 210,62 220,86 230,62 236,74"/>
-          <path d="M236 74H336V122"/>
-          <path d="M336 182V232H90V158"/>
-          <path d="M90 140V74"/>
-          <path d="M70 140H110" stroke-width="2.4"/>
-          <path d="M82 158H98" stroke-width="2.4"/>
-          <circle cx="336" cy="152" r="30" stroke="#ffd28a" stroke-width="2.4"/>
-          <path d="M322 137L350 137L336 160Z" fill="#ffd28a" fill-opacity=".17" stroke="#ffd28a" stroke-width="2.1"/>
-          <path d="M320 160H352" stroke="#ffd28a" stroke-width="2.1"/>
-          <path d="M374 131L390 119M379 146L397 141" stroke="#ffd28a" stroke-width="2" opacity=".75"/>
-          <path d="M388 118l5 2M393 140l5 2" stroke="#ffd28a" stroke-width="2" opacity=".75"/>
+        <g transform="rotate(-12 220 140)">
+          <path d="M25 129H415" stroke="#b4ccc9" stroke-width="8" stroke-linecap="round"/>
+          <rect x="103" y="90" width="234" height="78" rx="27" fill="url(#shell)"/>
+          <path d="M145 90V168M184 90V168" stroke="#e57017" stroke-width="17"/>
+          <path d="M223 90V168" stroke="#753e24" stroke-width="17"/>
+          <path d="M292 90V168" stroke="#c79e32" stroke-width="13"/>
+          <path d="M118 108H322" stroke="#fff" stroke-opacity=".25" stroke-width="8" stroke-linecap="round"/>
         </g>
-        <path class="flow" d="M236 74H336V122M336 182V232H90V158M90 140V74" fill="none" stroke="#ffd28a" stroke-width="2.6" opacity=".85"/>
-        <g fill="#ffd28a">
-          <circle cx="90" cy="74" r="4"/>
-          <circle cx="236" cy="74" r="4"/>
-          <circle cx="90" cy="232" r="4"/>
-        </g>
-        <g fill="#b6d8d1" font-size="12" letter-spacing=".3">
-          <text x="190" y="44" text-anchor="middle">R1 · 330 Ω</text>
-          <text x="122" y="145">+ 3.3 V</text>
-          <text x="122" y="172">−</text>
-          <text x="214" y="254" text-anchor="middle">回线</text>
-        </g>
-        <text x="336" y="210" text-anchor="middle" fill="#ffd28a" font-size="12" letter-spacing=".6">LED</text>
+        <path d="M220 76V43H158M304 163V220H267" stroke="#7ad7c4" stroke-width="1.7" fill="none"/>
+        <text x="148" y="50" text-anchor="end">R1</text>
+        <text x="253" y="227" text-anchor="end">330 Ω</text>
       </svg>
     </div>
   </section>
@@ -446,8 +421,8 @@
     <div class="wrap">
       <div class="section-head">
         <p class="section-kicker">试学入口</p>
-        <h2 id="try-title">第一次打开，先点亮第一盏灯</h2>
-        <p class="section-sub">第一次打开，从 <strong>1.1 接回回线</strong> 开始；再试 <strong>2.6 自动夜灯</strong>。两节相互独立，可直接打开任意一节。</p>
+        <h2 id="try-title">电阻是怎样保护小灯的？</h2>
+        <p class="section-sub">第一次打开，从 <strong>1.1 认识电阻</strong> 开始，接着试 <a href="../teaching/capacitor.html"><strong>1.2 电容充放电</strong></a>，再做 <strong>2.6 自动夜灯</strong>。</p>
       </div>
 
       <div class="try-grid">
@@ -458,18 +433,18 @@
           </div>
           <div class="try-title">
             <span class="try-num">1.1</span>
-            <h3 id="try-loop-title">接回回线</h3>
+            <h3 id="try-loop-title">认识电阻</h3>
           </div>
-          <p class="try-desc"><span class="try-label">练什么</span>抽掉回线、换画法、对调表笔：认清回路与正负端，验证导线两端 0&nbsp;V、电阻有压降。</p>
+          <p class="try-desc"><span class="try-label">练什么</span>换一颗电阻，看灯有多亮。再抽掉回线、接回回线、对调表笔，验证电流和电压的变化。</p>
           <div class="try-foot">
-            <span class="try-skill">回路 · 正负端 · 电压表</span>
-            <a class="btn btn--primary" href="../index.html#loop" aria-label="开始试学 1.1 接回回线">开始试学<span aria-hidden="true"> →</span></a>
+            <span class="try-skill">认电阻 · 试限流 · 练接线</span>
+            <a class="btn btn--primary" href="../index.html#loop" aria-label="开始试学 1.1 认识电阻">开始试学<span aria-hidden="true"> →</span></a>
           </div>
         </article>
 
         <article class="try-card" aria-labelledby="try-night-title">
           <div class="try-kicker">
-            <span class="try-flag">接着试学</span>
+            <span class="try-flag">试做小电路</span>
             <span class="status status--open">可试学</span>
           </div>
           <div class="try-title">
@@ -484,7 +459,7 @@
         </article>
       </div>
 
-      <p class="try-note">两节试学可直接打开，离线可用、不保存记录。其余 35 个小节标为规划中，暂不可进入。</p>
+      <p class="try-note">三节试学均可进入仿真工作台，自由搭建、测量和排错。离开前可导出工程。其余 34 个小节仍在规划中。</p>
     </div>
   </section>
 
@@ -516,34 +491,37 @@
         <header class="chapter-head">
           <p class="chapter-ord"><span>第一章</span><span class="sep">/</span><span>7 个小节</span></p>
           <h2 id="ch1-title">拿到一个元器件，怎样认识它？</h2>
-          <p class="chapter-goal">先给一盏已经亮着的虚拟灯。沿电源正端、电阻、LED 和回线找到负端，再用三次现象带出电压、电流、极性、参考地和表笔。</p>
+          <p class="chapter-goal">先看元件长什么样、能帮我们解决什么问题。再换一个条件，观察变化，最后把它接进电路里验证。</p>
           <span class="chapter-num" aria-hidden="true">01</span>
         </header>
         <ol class="lessons">
           <li class="lesson lesson--open" data-lesson="1.1">
             <span class="lesson-no">1.1</span>
             <div class="lesson-body">
-              <h3>电阻 <span class="lesson-preview">试学 · 接回回线</span></h3>
-              <p>用一个已经亮着的回路，认识限流、分压、上拉下拉与采样；试学先练“接回回线”：抽掉回线、换画法、对调表笔。</p>
+              <h3>电阻 <span class="lesson-preview">试学 · 认识与限流</span></h3>
+              <p>电阻能限制电流，保护小灯。认一认色环和引脚，换三颗电阻比较亮度，再接回回线、用表笔测量。</p>
             </div>
             <div class="lesson-side">
               <span class="status status--open">可试学</span>
-              <a class="lesson-link" href="../index.html#loop" aria-label="试学 1.1 电阻：接回回线">去试学<span aria-hidden="true"> →</span></a>
+              <a class="lesson-link" href="../index.html#loop" aria-label="试学 1.1 认识电阻和限流">去试学<span aria-hidden="true"> →</span></a>
             </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.2">
+          <li class="lesson lesson--open" data-lesson="1.2">
             <span class="lesson-no">1.2</span>
             <div class="lesson-body">
-              <h3>电容</h3>
-              <p>看极板积累电荷、电压随时间变化；用在去耦、储能、滤波和耦合。</p>
+              <h3>电容 <span class="lesson-preview">试学 · 充放电</span></h3>
+              <p>电容能暂时储存电能，断电时可以短暂供电。观察充电和放电，换容量比较读数，再为夜灯选电容。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../teaching/capacitor.html" aria-label="试学 1.2 电容充放电">去试学<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
           <li class="lesson lesson--planned" data-lesson="1.3">
             <span class="lesson-no">1.3</span>
             <div class="lesson-body">
               <h3>二极管家族</h3>
-              <p>分开看正向导通、反向截止与受控击穿；认识 LED、普通二极管、肖特基和 TVS 各自的边界。</p>
+              <p>普通二极管让电流主要沿一个方向通过。先认正负极，再看哪些二极管能发光、整流或保护电路。</p>
             </div>
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
@@ -551,7 +529,7 @@
             <span class="lesson-no">1.4</span>
             <div class="lesson-body">
               <h3>三极管</h3>
-              <p>看 NPN 从截止到放大再到饱和；比较引脚排列、驱动能力、饱和压降与功耗。</p>
+              <p>三极管可以用小电流控制较大的电流。认清三根引脚，再试着用微弱的信号控制一盏灯。</p>
             </div>
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
@@ -559,7 +537,7 @@
             <span class="lesson-no">1.5</span>
             <div class="lesson-body">
               <h3>MOS 管</h3>
-              <p>看栅极充放电与沟道形成；按实际驱动电压找导通电阻，辨认体二极管方向。</p>
+              <p>MOS 管可以做电子开关。先看怎样用电压控制灯的亮灭，再比较不同开关在工作时的发热。</p>
             </div>
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
@@ -567,7 +545,7 @@
             <span class="lesson-no">1.6</span>
             <div class="lesson-body">
               <h3>电感和线圈</h3>
-              <p>看开关闭合、断开时磁场能量去哪了；认识储能、滤波、继电器与电机驱动中的饱和电流、温升与直流电阻。</p>
+              <p>线圈能把能量存在磁场里。观察电流怎样逐渐增大，再看开关断开时为什么还要给电流留一条路。</p>
             </div>
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
@@ -575,7 +553,7 @@
             <span class="lesson-no">1.7</span>
             <div class="lesson-body">
               <h3>开关和传感元件</h3>
-              <p>看触点抖动、光照和温度改变阻值；比较工作范围、响应时间与误差，用于按键、明暗判断和温度检测。</p>
+              <p>开关控制通断，传感元件把环境变化变成电路能感知的变化。按下按钮或遮住光敏电阻，看看读数会怎样变。</p>
             </div>
             <div class="lesson-side"><span class="status status--planned">规划中</span></div>
           </li>
@@ -957,7 +935,7 @@
     <div>
       <p class="footer-brand">PulseLab · 新硬件实验室</p>
       <p class="footer-text">六章学习目录原型。所有实验均为教学模型；标为规划中的小节尚未开放。</p>
-      <p class="footer-meta">六章目录依据 #33 确认版 · 试学由北辰 P-START-01 提供 · 织女 VEGA · A-START-01 目录原型</p>
+      <p class="footer-meta">六章目录依据 #33 确认版 · 北辰与天狼提供试学 · 织女 VEGA · A-START-01 目录原型</p>
     </div>
     <a class="footer-top" href="#top">回到顶部 ↑</a>
   </div>

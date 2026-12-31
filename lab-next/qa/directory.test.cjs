@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const DIRECTORY = process.env.LAB_NEXT_DIR || path.join(__dirname, '..', 'directory', 'index.html');
 
-test('六章目录：仅 1.1/2.6 可试学，35 节仍规划中，第六章末单列工程库入口', {
+test('六章目录：1.1、1.2、2.6 可试学，34 节仍规划中，第六章末单列工程库入口', {
   skip: !fs.existsSync(DIRECTORY) && 'lab-next/directory/index.html 尚未提供（A-START-01 目录候选未合入）',
 }, () => {
   const html = fs.readFileSync(DIRECTORY, 'utf8');
@@ -18,29 +18,35 @@ test('六章目录：仅 1.1/2.6 可试学，35 节仍规划中，第六章末�
   assert.equal(/<(button|input|select|textarea|progress|meter)\b/i.test(html), false, '目录原型不应包含按钮、输入控件或进度条');
   assert.equal(/\bsrc\s*=\s*["']https?:/i.test(html), false, '不应引用外部资源');
 
-  // 小节计数与状态：37 节 = 2 可试学 + 35 规划中。
+  // 小节计数与状态：37 节 = 3 可试学 + 34 规划中。
   const lessons = [...html.matchAll(/<li class="lesson ([^"]*)" data-lesson="([^"]+)">/g)]
     .map(m => ({classes: m[1].split(/\s+/), id: m[2]}));
   assert.equal(lessons.length, 37, '六章目录应共 37 节');
   const open = lessons.filter(l => l.classes.includes('lesson--open')).map(l => l.id);
   const planned = lessons.filter(l => l.classes.includes('lesson--planned'));
-  assert.deepEqual(open, ['1.1', '2.6'], '仅 1.1、2.6 可试学');
-  assert.equal(planned.length, 35, '应有 35 节规划中');
+  assert.deepEqual(open, ['1.1', '1.2', '2.6']);
+  assert.equal(planned.length, 34);
   for (const lesson of lessons) {
     assert.equal(lesson.classes.includes('lesson--open') !== lesson.classes.includes('lesson--planned'), true,
       lesson.id + ' 应且只应属于可试学或规划中之一');
   }
 
-  // 所有 <a href>：两条试学路径外，只允许第六章末独立的工程库过渡页。
+  // 除试学路径外，只允许第六章末独立的工程库过渡页。
   const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
   const gateway = '../projects/navigation/index.html';
   assert.equal(hrefs.filter(h => h === gateway).length, 1);
   assert.match(html, /id="ch6"[\s\S]*?data-lesson="6\.3"[\s\S]*?<\/ol>\s*<aside class="project-entry"[\s\S]*?id="go-projects" href="\.\.\/projects\/navigation\/index\.html"/);
   assert.ok(fs.existsSync(path.resolve(path.dirname(DIRECTORY), gateway)), '工程项目过渡页必须存在');
   const external = [...new Set(hrefs.filter(h => !h.startsWith('#') && h !== gateway))].sort();
-  assert.deepEqual(external, ['../index.html#loop', '../index.html#night'], '试学链接应只使用两条相对路径');
+  const capacitor = '../teaching/capacitor.html';
+  assert.deepEqual(external, ['../index.html#loop', '../index.html#night', capacitor]);
+  assert.equal(hrefs.filter(h => h === capacitor).length, 2);
+  assert.match(html, /data-lesson="1\.2"(?:(?!<\/li>)[\s\S])*href="\.\.\/teaching\/capacitor\.html"/);
+  const page = fs.readFileSync(path.resolve(path.dirname(DIRECTORY), capacitor), 'utf8');
+  assert.match(page, /href="\.\.\/directory\/index\.html#ch1"/);
+  assert.match(page, /href="\.\.\/index\.html#night"/);
   assert.equal(/\bhref="(?:https?:|\/\/|javascript:)[^"]*"/i.test(html), false, '不应含外部、协议相对或脚本链接');
-  // 两条相对链接各出现两次：首屏卡片 + 所在小节行。
+  // 保留最初两张卡片与对应的小节行。
   assert.equal(hrefs.filter(h => h === '../index.html#loop').length, 2, '../index.html#loop 应在首屏卡片与 1.1 小节各一处');
   assert.equal(hrefs.filter(h => h === '../index.html#night').length, 2, '../index.html#night 应在首屏卡片与 2.6 小节各一处');
 
@@ -58,6 +64,6 @@ test('六章目录：仅 1.1/2.6 可试学，35 节仍规划中，第六章末�
 
   // 首屏两张试学卡片与“第一次打开”的起点说明。
   assert.ok((html.match(/class="try-card\b/g) || []).length === 2, '首屏应有两张试学卡片');
-  assert.match(html, /id="try"[\s\S]{0,1600}?接回回线[\s\S]{0,1600}?自动夜灯/, '首屏应依次介绍接回回线与自动夜灯');
-  assert.match(html, /第一次打开[\s\S]{0,200}?1\.1[\s\S]{0,60}?接回回线/, '应写明第一次打开从 1.1 接回回线开始');
+  assert.match(html, /id="try"[\s\S]{0,1600}?认识电阻[\s\S]{0,1600}?接回回线[\s\S]{0,1600}?自动夜灯/, '首屏先说明电阻，再介绍接线与自动夜灯');
+  assert.match(html, /第一次打开[\s\S]{0,200}?1\.1[\s\S]{0,60}?认识电阻/, '应写明第一次打开从 1.1 认识电阻开始');
 });

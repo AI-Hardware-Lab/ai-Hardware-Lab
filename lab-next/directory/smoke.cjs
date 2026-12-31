@@ -210,6 +210,7 @@ const STRUCTURE = `(() => {
     plannedLinks: planned.reduce((n, el) => n + el.querySelectorAll('a, button, [role="button"], input, select, textarea').length, 0),
     tryTargetCounts: {
       loop: anchors.filter(h => h === '../index.html#loop').length,
+      capacitor: anchors.filter(h => h === '../teaching/capacitor.html').length,
       night: anchors.filter(h => h === '../index.html#night').length,
     },
     projectEntries: $('#ch6 .project-entry a[href]').map(a => a.getAttribute('href')),
@@ -260,12 +261,12 @@ const STRUCTURE = `(() => {
       assert.equal(info.lang, 'zh-CN');
       assert.deepEqual(info.chapters, ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6']);
       assert.equal(info.lessons, 37);
-      assert.equal(info.plannedCount, 35);
-      assert.deepEqual(info.openIds, ['1.1', '2.6']);
+      assert.equal(info.plannedCount, 34);
+      assert.deepEqual(info.openIds, ['1.1', '1.2', '2.6']);
       assert.equal(info.plannedLinks, 0, 'planned lessons must not expose links or buttons');
-      assert.deepEqual(info.tryTargetCounts, { loop: 2, night: 2 });
+      assert.deepEqual(info.tryTargetCounts, { loop: 2, capacitor: 2, night: 2 });
       assert.deepEqual(info.projectEntries, ['../projects/navigation/index.html']);
-      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night', '../projects/navigation/index.html']);
+      assert.deepEqual(info.nonHashAnchors, ['../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html']);
       assert.equal(info.hasScriptSrc, 0);
       assert.equal(info.hasExternalStyles, 0);
       assert.equal(info.mediaSrcs, 0);
@@ -300,7 +301,7 @@ const STRUCTURE = `(() => {
         }));
         return { cards, vh: window.innerHeight, vw: window.innerWidth };
       })()`);
-      assert.deepEqual(fold.cards.map(card => card.title), ['接回回线', '自动夜灯']);
+      assert.deepEqual(fold.cards.map(card => card.title), ['认识电阻', '自动夜灯']);
       assert.deepEqual(fold.cards.map(card => card.href), ['../index.html#loop', '../index.html#night']);
       assert.equal(fold.cards[0].flag, '建议从这里开始');
       assert.match(fold.cards[0].desc, /练什么.*抽掉回线.*对调表笔/);
@@ -336,7 +337,7 @@ const STRUCTURE = `(() => {
         const landed = await client.evaluate(`({ href: location.href, hash: location.hash, title: document.querySelector('#title')?.textContent || '', h1: document.querySelector('#title')?.textContent || document.title })`);
         assert.ok(landed.href.endsWith('/lab-next/index.html#loop'), `Enter on 1.1 should open ../index.html#loop, got ${landed.href}`);
         assert.equal(landed.hash, '#loop');
-        assert.match(landed.title + landed.h1, /接回一根线|接回回线|点亮/);
+        assert.match(landed.title + landed.h1, /电阻/);
 
         await client.navigate(DIR_URL);
         focused = null;

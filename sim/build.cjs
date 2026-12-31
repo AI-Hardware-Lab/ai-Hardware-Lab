@@ -10,7 +10,9 @@ function bundle({embedded=false}={}){
     .replace(/<!-- standalone -->([\s\S]*?)<!-- \/standalone -->/g,(_,resources)=>embedded?'':resources)
     .replace(/<link rel="stylesheet" href="((?:\.\.\/)?[\w.-]+\.css)">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
     .replace(/<script src="((?:\.\.\/)?[\w.-]+\.js)"><\/script>/g,(_,file)=>{
-      const src=read(file);
+      // As with the HTML resources above, a classroom bundle has its own host.
+      const source=read(file);
+      const src=embedded?source.replace(/^[ \t]*\/\* standalone \*\/[\s\S]*?\/\* \/standalone \*\/\r?\n/gm,''):source;
       new Script(src,{filename:file});
       return '<script>\n/* '+file+' */\n'+src.replace(/<\/script/gi,'<\\/script')+'\n</script>';
     });

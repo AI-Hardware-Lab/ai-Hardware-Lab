@@ -29,6 +29,16 @@ let multi=new Set();
 const picked=id=>multi.size?multi.has(id):selected===id;
 const pickedIds=()=>multi.size?new Set(multi):new Set(selected?[selected]:[]);
 const internalWires=ids=>doc.wires.filter(w=>ids.has(idOf(w.from))&&ids.has(idOf(w.to)));
+/* standalone */
+const practice = globalThis.LabPractice;
+if (!practice && window.parent !== window && new URLSearchParams(location.search).has('practice')) {
+  throw Error('缺少试学电路，请使用完整项目。');
+}
+if (practice) {
+  doc = validate(practice.circuit);
+  selected = practice.focus;
+} else
+/* /standalone */
 try{
   const local=host?JSON.stringify(host.start()):localStorage.getItem(key);
   if(local){doc=validate(JSON.parse(local));selected=initialPart(doc)}
@@ -39,6 +49,12 @@ function notify(text){
 }
 function save(){
   savedDoc=snapshot();
+  /* standalone */
+  if (practice) {
+    $('saved').title = '试学副本仅在本页保留，使用导出保存工程';
+    return;
+  }
+  /* /standalone */
   try{
     const status=host?host.record(savedDoc):localStorage.setItem(key,savedDoc);
     $('saved').title=status==='temporary'?'临时试搭，导出工程或复制到自由搭建后可保留':status==='failed'?'无法写入本机，请导出备份':'更改已保存到本机浏览器';
@@ -48,6 +64,9 @@ function save(){
 }
 const historyKey=key+':recent';
 function recent(){
+  /* standalone */
+  if (practice) return [];
+  /* /standalone */
   try{
     const records=JSON.parse(localStorage.getItem(historyKey)||'[]');
     if(!Array.isArray(records))return [];
@@ -57,6 +76,9 @@ function recent(){
   }catch{return []}
 }
 function archiveCurrent(){
+  /* standalone */
+  if (practice) return;
+  /* /standalone */
   if(!doc.parts.length||!savedDoc)return;
   const prior=recent().filter(r=>JSON.stringify(r.data)!==savedDoc);
   const records=[{date:Date.now(),data:doc},...prior];
@@ -203,6 +225,11 @@ function restart(fill=true){
   partGuide?.schedule();
   samples=[];sim=null;count=0;error='';meterFrom=0;
   ledMeans.clear();
+  /* standalone */
+  if (practice?.initial && snapshot() === JSON.stringify(practice.circuit)) {
+    try { sim = CircuitEngine.create(doc, practice.initial) } catch (e) { error = e.message }
+  } else
+  /* /standalone */
   if(doc.wires.length)try{sim=CircuitEngine.create(doc)}catch(e){error=e.message}
   const pulseSources=doc.parts.filter(p=>(p.type==='square'||p.type==='generator'&&p.wave===1)&&sim?.activeIds.has(p.id));
   pwmLeds=pulseSources.length?
@@ -1534,6 +1561,27 @@ function initialize(){
   }else{
     partGuide=PartGuide.dock($('inspection'),readGuide);
     $('openInfo').title='属性、元件助手与通道设置';
+    /* standalone */
+    if (practice) {
+      practice.connect({
+        open(draft, focus) {
+          if (modal.open) modal.close();
+          loadDoc(validate(draft));
+          if (focus) choose(focus, -1, false);
+        },
+        current: () => doc,
+        ask() {
+          showInfo=true;
+          if (innerWidth<=760) showLib=false;
+          panels();
+          partGuide.open();
+        },
+        pause() { running=false; state() },
+        resume() { if (sim) { running=true; state() } },
+        running: () => running
+      });
+    }
+    /* /standalone */
   }
   requestAnimationFrame(frame);
 }

@@ -4,7 +4,7 @@
 //   NODE_PATH=<playwright 所在 node_modules> node lab-next/qa/directory-ui.cjs
 // 可选：LAB_NEXT_DIR=<directory/index.html 路径> 覆盖目录位置；LAB_NEXT_SAMPLE=<index.html 路径> 覆盖样章位置。
 // 目录未提供时显式 SKIP（exit 0，不计为通过，也不需要 Playwright）；目录存在但缺少约定结构或链接时 FAIL（exit 1）。
-// 约定来自 #36 / #37：仅 1.1、2.6 可试学并使用相对链接 ../index.html#loop / #night，其余 35 节规划中且无交互入口；
+// 1.1、1.2、2.6 可试学，其余 34 节规划中且无交互入口；
 // 3.5 含 RS-485 与 CAN 专题，4.5 标布线练习，5.5 标排故练习；不伪造进度，不读写浏览器存储。
 const fs = require('node:fs');
 const path = require('node:path');
@@ -188,12 +188,12 @@ async function structureScenario(url) {
         {id: 'ch4', lessons: 7}, {id: 'ch5', lessons: 7}, {id: 'ch6', lessons: 3},
       ], '六章小节数应为 7/6/7/7/7/3');
 
-      // 仅 1.1 与 2.6 可试学；其余 35 节规划中，且无任何交互入口。
+      // 保留各规划小节的无交互约束。
       const open = info.lessons.filter(l => l.open);
       const planned = info.lessons.filter(l => l.planned);
       assert.equal(info.lessons.length, 37);
-      assert.deepEqual(open.map(l => l.id), ['1.1', '2.6'], '仅 1.1、2.6 可试学');
-      assert.equal(planned.length, 35, '应有 35 节规划中');
+      assert.deepEqual(open.map(l => l.id), ['1.1', '1.2', '2.6']);
+      assert.equal(planned.length, 34);
       for (const lesson of open) {
         assert.equal(lesson.status, '可试学', lesson.id + ' 应标为可试学');
         assert.ok(lesson.links.length >= 1, lesson.id + ' 应提供试学链接');
@@ -208,8 +208,10 @@ async function structureScenario(url) {
       const gateway = '../projects/navigation/index.html';
       assert.deepEqual(info.projectEntries, [gateway]);
       assert.equal(info.anchors.filter(h => h === gateway).length, 1);
-      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), ['../index.html#loop', '../index.html#night'],
-        '除章末工程入口外只允许两条试学链接');
+      const capacitor = '../teaching/capacitor.html';
+      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), ['../index.html#loop', '../index.html#night', capacitor]);
+      assert.deepEqual(info.lessons.find(l => l.id === '1.2').links, [capacitor]);
+      assert.equal(info.anchors.filter(h => h === capacitor).length, 2);
       const l11 = info.lessons.find(l => l.id === '1.1');
       const l26 = info.lessons.find(l => l.id === '2.6');
       assert.deepEqual(l11.links, ['../index.html#loop'], '1.1 小节链接应为 ../index.html#loop');
@@ -220,7 +222,8 @@ async function structureScenario(url) {
       assert.equal(info.cards.length, 2, '首屏应有两张试学卡片');
       const [first, second] = info.cards;
       assert.equal(first.num, '1.1');
-      assert.equal(first.title, '接回回线');
+      assert.equal(first.title, '认识电阻');
+      assert.match(first.desc, /换一颗电阻.*抽掉回线/);
       assert.match(first.flag, /从这里开始/, '1.1 卡片应标明第一次打开的起点：' + first.flag);
       assert.match(first.desc, /练什么/, '1.1 卡片应说明练什么');
       assert.match(first.desc, /抽掉回线/, '1.1 卡片应说明抽掉回线');
@@ -235,7 +238,7 @@ async function structureScenario(url) {
       assert.match(second.desc, /回差/, '2.6 卡片应包含回差');
       assert.equal(second.status, '可试学');
       assert.equal(second.href, '../index.html#night');
-      assert.match(info.tryIntro, /第一次打开[\s\S]*1\.1[\s\S]*接回回线/, '首屏应写明第一次从 1.1 接回回线开始');
+      assert.match(info.tryIntro, /第一次打开[\s\S]*1\.1[\s\S]*认识电阻/, '首屏应写明第一次从 1.1 认识电阻开始');
       assert.match(info.tryIntro, /2\.6[\s\S]*自动夜灯/, '首屏应写明接着试 2.6 自动夜灯');
       for (const card of info.cards) {
         assert.equal(card.visible, true, `${viewport.label} 首屏应完整显示 ${card.title} 卡片：` + JSON.stringify(card.rect));
@@ -338,9 +341,12 @@ async function keyboardScenario(url, sampleExists) {
 
       await page.keyboard.press('Enter');
       await page.waitForURL(/#loop$/, {timeout: 5000});
-      await page.locator('#loopTools').waitFor({state: 'visible'});
+      await page.locator('#intro').waitFor({state: 'visible'});
       assert.ok(page.url().endsWith('/lab-next/index.html#loop'), '1.1 入口应打开 ../index.html#loop，实际 ' + page.url());
-      assert.match(await page.locator('#title').innerText(), /接回|点亮/, '1.1 落地页标题不符');
+      assert.match(await page.locator('#title').innerText(), /电阻/, '1.1 落地页标题不符');
+      assert.equal(await page.locator('#circuit').isVisible(), false);
+      await page.locator('#beginLoop').press('Enter');
+      await page.locator('#loopTools').waitFor({state: 'visible'});
       assert.equal(await page.locator('#aLoop').getAttribute('aria-current'), 'page');
 
       // 返回目录，Tab 到 2.6 卡片入口并用 Enter 打开样章 #night。
@@ -358,7 +364,7 @@ async function keyboardScenario(url, sampleExists) {
       assert.equal(await page.locator('#aNight').getAttribute('aria-current'), 'page');
 
       // 3) 小节行入口（1.1 / 2.6 的“去试学”）同样可用键盘激活并落到对应小节。
-      for (const [lessonId, target, tools] of [['1.1', '#loop', '#loopTools'], ['2.6', '#night', '#nightTools']]) {
+      for (const [lessonId, target, tools] of [['1.1', '#loop', '#intro'], ['2.6', '#night', '#nightTools']]) {
         await page.goBack();
         await page.locator('#try-title').waitFor({state: 'visible'});
         const rowLink = page.locator(`li[data-lesson="${lessonId}"] a[href$="${target}"]`);
@@ -384,6 +390,72 @@ async function keyboardScenario(url, sampleExists) {
   }
 }
 
+
+async function capacitorScenario(url) {
+  for (const [width, height] of [[1366, 768], [390, 844], [320, 740]]) {
+    const env = await openEnv({width, height});
+    const {page} = env;
+    const enter = selector => page.locator(selector).press('Enter');
+    const read = async (ms, volts, current, charge) => {
+      const values = await page.locator('#timeLabel, #volts, #amps, #charge').allTextContents();
+      assert.deepEqual(values, [volts + ' V', current + ' mA', charge + ' µC', ms + ' ms']);
+    };
+    try {
+      await page.goto(url);
+      await enter('#try a[href="../teaching/capacitor.html"]');
+      await page.waitForURL(new URL('../teaching/capacitor.html', url).href);
+      await read(0, '0.00', '3.30', '0.0');
+      await enter('#back');
+      await page.waitForURL(url + '#ch1');
+      await enter('[data-lesson="1.2"] a');
+      await page.locator('#time').waitFor();
+
+      // 独立用 1 µs 步长累加 I × Δt，再按 Q/C 复算，保留页面显示精度。
+      await enter('[data-guess="high"]');
+      await read(100, '2.09', '1.21', '208.6');
+      assert.match(await page.innerText('#comparison'), /更大|越大/);
+      await enter('[data-cap="220"]');
+      await read(100, '1.21', '2.09', '265.2');
+      await enter('[data-time="300"]');
+      await page.locator('#time').press('ArrowLeft');
+      await read(299, '2.45', '0.85', '539.5');
+      await page.locator('#time').press('ArrowRight');
+      await read(300, '2.46', '0.00', '540.3');
+      await enter('[data-time="500"]');
+      await page.locator('#time').press('ArrowLeft');
+      await read(499, '2.46', '0.00', '540.3');
+      await page.locator('#time').press('ArrowRight');
+      await read(500, '2.46', '-2.46', '540.3');
+      await page.locator('#time').press('End');
+      await read(1000, '0.25', '-0.25', '55.7');
+      await enter('#reset');
+      await read(0, '0.00', '3.30', '0.0');
+      assert.equal(await page.innerText('#comparison'), '');
+      await enter('#play');
+      await page.waitForFunction(() => Number(document.querySelector('#time').value) > 0);
+      await enter('#play');
+      assert.equal(await page.innerText('#play'), '继续慢放');
+      await enter('[data-time="500"]');
+      await read(500, '3.14', '-3.14', '313.6');
+
+      await enter('[data-choice="a"]');
+      assert.equal(await page.getAttribute('#result', 'data-pass'), 'false');
+      await enter('[data-choice="b"]');
+      assert.match(await page.innerText('#result'), /判断正确.*3\.050 V.*3\.175 V.*50 µF/);
+      await enter('[data-gap="2"]');
+      assert.equal(await page.innerText('#result'), '');
+      await enter('[data-choice="neither"]');
+      assert.match(await page.innerText('#result'), /判断正确.*2\.800 V.*3\.050 V.*100 µF/);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width + 'px 横向溢出');
+      assert.equal((await storageState(page)).local, 0);
+      await enter('footer a');
+      await page.locator('#nightTools').waitFor({state: 'visible'});
+      checkClean(env);
+    } finally {
+      await env.context.close();
+    }
+  }
+}
 
 async function projectsScenario(url) {
   const entry = new URL('../projects/navigation/index.html',url).href;
@@ -432,7 +504,7 @@ async function projectsScenario(url) {
 (async () => {
   if (!fs.existsSync(DIRECTORY)) {
     console.log('SKIP lab-next/directory/index.html 尚未提供（等待织女 A-START-01 目录候选）。');
-    console.log('SUMMARY pass=0 fail=0 skip=3 (六章目录结构与两档首屏、键盘与试学跳转)');
+    console.log('SUMMARY pass=0 fail=0 skip=4 (六章目录、试学和工程库入口)');
     return;
   }
   await loadChromium();
@@ -440,8 +512,9 @@ async function projectsScenario(url) {
   try {
     const url = pathToFileURL(DIRECTORY).href;
     const sampleExists = fs.existsSync(SAMPLE);
-    await scenario('目录结构与两档首屏（1366×768、390×844）：37 节/仅 1.1、2.6 可试学/相对链接/RS-485 与 CAN 专题/零外链/零存储', () => structureScenario(url));
+    await scenario('目录结构与两档首屏（1366×768、390×844）：37 节/1.1、1.2、2.6 可试学/相对链接/RS-485 与 CAN 专题/零外链/零存储', () => structureScenario(url));
     await scenario('键盘可达性与试学跳转：skip-link/卡片 Enter/小节行 Enter → ../index.html#loop 与 #night', () => keyboardScenario(url, sampleExists));
+    await scenario('1.2 电容两处入口、断开放电边界、容量对照、选型和键盘往返', () => capacitorScenario(url));
     await scenario('第六章、工程过渡页、四个入口与返回，1366 / 390 / 320 断网键盘操作',()=>projectsScenario(url));
   } finally {
     await browser.close();
