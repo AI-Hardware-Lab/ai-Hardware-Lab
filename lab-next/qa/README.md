@@ -62,7 +62,8 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 
 `directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
 
-- 结构：`#try .try-card` 两张首屏卡片；`li.lesson[data-lesson]` 共 37 节（`lesson--open` 仅 `1.1`/`2.6`，其余 35 节 `lesson--planned`）；非锚点链接只允许 `../index.html#loop`、`../index.html#night`（卡片与所在小节各一处）。
+- 结构：`#try .try-card` 两张首屏卡片；`li.lesson[data-lesson]` 共 37 节（`lesson--open` 仅 `1.1`/`2.6`，其余 35 节 `lesson--planned`）；试学链接只允许 `../index.html#loop`、`../index.html#night`（卡片与所在小节各一处）。
+- 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。目录浏览器验收现为 3 个场景，覆盖 1366、390、320 像素宽度。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
 - 交互：`a.skip-link` 为第一个 Tab 焦点；两张卡片的 `开始试学` 与 1.1/2.6 小节行的 `去试学` 均能用键盘 Enter 跳到样章 `../index.html#loop` / `#night`（落到 `#loopTools` / `#nightTools`）。
 
