@@ -137,7 +137,9 @@ async function launchBrowser() {
       const first = fs.readFileSync(portFile, 'utf8').split(/\r?\n/)[0];
       if (Number(first) > 0) { port = Number(first); break; }
     }
-    if (child.exitCode !== null) throw new Error(`Browser exited early with code ${child.exitCode}`);
+    // Windows 上的 Edge 启动器可能先以 0 退出，实际浏览器稍后才写端口文件。
+    // 保留 15 秒上限，只有实际收到端口并连上目标页面才继续验收。
+    if (child.exitCode !== null && child.exitCode !== 0) throw new Error(`Browser exited early with code ${child.exitCode}`);
     await delay(60);
   }
   if (!port) { child.kill(); throw new Error('Browser did not expose a DevTools port in time'); }
