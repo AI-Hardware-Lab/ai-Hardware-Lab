@@ -1,0 +1,76 @@
+name: PulseLab release
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+      - 'tools/release/**'
+      - 'tests/release.test.cjs'
+      - 'PulseLab.html'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulselab-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || (github.event.created && !github.event.deleted && !github.event.forced)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      manifest: ${{ steps.offline.outputs.manifest }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the version and main ancestry
+        if: github.event_name == 'push'
+        run: node -e "require('./tools/release/bundle.cjs').identity()"
+      - name: Test and rebuild the tracked offline edition
+        run: |
+          node tests/run.cjs
+          node build.cjs
+          cmp preview.html PulseLab.html
+      - name: Install the pinned browser driver for the read-only job
+        run: npm ci --prefix tools/release --ignore-scripts --no-audit --no-fund
+      - name: Extract and open both downloads offline
+        id: offline
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node tools/release/offline.cjs --rehearse
+          else
+            node tools/release/offline.cjs
+          fi
+
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.event.created && !github.event.deleted && !github.event.forced && needs.check.outputs.manifest != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify the manifest, upload to a draft and publish after readback
+        env:
+          VERIFIED_MANIFEST: ${{ needs.check.outputs.manifest }}
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/release/publish.cjs
