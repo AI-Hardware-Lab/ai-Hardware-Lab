@@ -234,6 +234,7 @@
     border:1px solid #9ac7bf;border-radius:10px;background:var(--card);
     color:var(--teal);text-decoration:none;font-size:.83rem;font-weight:700;
   }
+  .chapter-actions{margin:10px 0 2px}
   .lesson-link:hover{background:#e6f1ee;border-color:var(--teal)}
   .lesson-body .lesson-flag{
     margin-top:8px;padding:8px 10px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
@@ -391,8 +392,8 @@
         <p class="lead">先看看电阻怎样保护小灯，再试电容怎样储能，最后让夜灯在暗处亮起。</p>
         <ul class="facts" aria-label="目录概况">
           <li>六章 · 37 个小节</li>
-          <li>3 节可试学</li>
-          <li>离线可用 · 不保存记录</li>
+          <li>8 节可试学</li>
+          <li>离线可用 · 章内存进度</li>
         </ul>
       </div>
       <svg class="hero-art" viewBox="0 0 440 280" aria-hidden="true" focusable="false">
@@ -459,7 +460,7 @@
         </article>
       </div>
 
-      <p class="try-note">三节试学均可进入仿真工作台，自由搭建、测量和排错。离开前可导出工程。其余 34 个小节仍在规划中。</p>
+      <p class="try-note">第一章七节都能动手实验。1.1、1.2 与 2.6 还可进入仿真工作台，离开前可导出工程。其余 29 节仍在规划中。</p>
     </div>
   </section>
 
@@ -491,7 +492,8 @@
         <header class="chapter-head">
           <p class="chapter-ord"><span>第一章</span><span class="sep">/</span><span>7 个小节</span></p>
           <h2 id="ch1-title">拿到一个元器件，怎样认识它？</h2>
-          <p class="chapter-goal">先看元件长什么样、能帮我们解决什么问题。再换一个条件，观察变化，最后把它接进电路里验证。</p>
+          <p class="chapter-goal">先认识外形和符号，再看内部、连电路、读波形。每节记下两组读数，选出符合条件的器件。</p>
+          <p class="chapter-actions"><a class="lesson-link" href="../chapter1/index.html#8">章末验收与选型表 →</a></p>
           <span class="chapter-num" aria-hidden="true">01</span>
         </header>
         <ol class="lessons">
@@ -504,6 +506,7 @@
             <div class="lesson-side">
               <span class="status status--open">可试学</span>
               <a class="lesson-link" href="../index.html#loop" aria-label="试学 1.1 认识电阻和限流">去试学<span aria-hidden="true"> →</span></a>
+              <a class="lesson-link" href="../chapter1/index.html#1" aria-label="1.1 电阻功率对照实验">对照实验<span aria-hidden="true"> →</span></a>
             </div>
           </li>
           <li class="lesson lesson--open" data-lesson="1.2">
@@ -515,47 +518,63 @@
             <div class="lesson-side">
               <span class="status status--open">可试学</span>
               <a class="lesson-link" href="../teaching/capacitor.html" aria-label="试学 1.2 电容充放电">去试学<span aria-hidden="true"> →</span></a>
+              <a class="lesson-link" href="../chapter1/index.html#2" aria-label="1.2 电容储能对照实验">对照实验<span aria-hidden="true"> →</span></a>
             </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.3">
+          <li class="lesson lesson--open" data-lesson="1.3">
             <span class="lesson-no">1.3</span>
             <div class="lesson-body">
               <h3>二极管家族</h3>
               <p>普通二极管让电流主要沿一个方向通过。先认正负极，再看哪些二极管能发光、整流或保护电路。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter1/index.html#3" aria-label="1.3 二极管家族对照实验">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.4">
+          <li class="lesson lesson--open" data-lesson="1.4">
             <span class="lesson-no">1.4</span>
             <div class="lesson-body">
               <h3>三极管</h3>
-              <p>三极管可以用小电流控制较大的电流。认清三根引脚，再试着用微弱的信号控制一盏灯。</p>
+              <p>对照电子和约定电流的方向。增加基极电流，再换负载找出饱和点。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter1/index.html#4" aria-label="1.4 三极管对照实验">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.5">
+          <li class="lesson lesson--open" data-lesson="1.5">
             <span class="lesson-no">1.5</span>
             <div class="lesson-body">
               <h3>MOS 管</h3>
-              <p>MOS 管可以做电子开关。先看怎样用电压控制灯的亮灭，再比较不同开关在工作时的发热。</p>
+              <p>给栅极充放电，观察沟道形成。比较不同驱动电压下的损耗。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter1/index.html#5" aria-label="1.5 MOS 管对照实验">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.6">
+          <li class="lesson lesson--open" data-lesson="1.6">
             <span class="lesson-no">1.6</span>
             <div class="lesson-body">
               <h3>电感和线圈</h3>
               <p>线圈能把能量存在磁场里。观察电流怎样逐渐增大，再看开关断开时为什么还要给电流留一条路。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter1/index.html#6" aria-label="1.6 电感和线圈对照实验">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.7">
+          <li class="lesson lesson--open" data-lesson="1.7">
             <span class="lesson-no">1.7</span>
             <div class="lesson-body">
               <h3>开关和传感元件</h3>
               <p>开关控制通断，传感元件把环境变化变成电路能感知的变化。按下按钮或遮住光敏电阻，看看读数会怎样变。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter1/index.html#7" aria-label="1.7 开关和传感元件对照实验">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
         </ol>
       </section>

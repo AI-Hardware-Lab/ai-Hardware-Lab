@@ -18,7 +18,7 @@ function pack(full=false){
       .replace(/<a id="catalogLink"[^>]*>[^<]*<\/a>/,'');
     extras[1]=fromGit('c847d5ba7fae57ad28945df731672c9e2e00fda4','teaching/capacitor.html')
       .replace(/<a [^>]*href="\.\.\/[^"]+"[^>]*>[^<]*<\/a>/g,'');
-    extras[2]=fromGit('df19369ab21af60a62d5a529163f2fb63e0a1f2f','diode/index.html');
+    extras[2]=read('../diode/index.html');
   }
   // A relative hash inside srcdoc would otherwise navigate to the containing file.
   if(extras[0])extras[0]=extras[0]

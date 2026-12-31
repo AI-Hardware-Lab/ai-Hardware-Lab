@@ -264,7 +264,7 @@ const timeText=(i,s)=>i===2&&s.t<0?'通电':fmt(s.t,i===2?2:1)+' '+unit(i);
 const data=(i,s,q)=>[
  [['回路电流',q.amps*1000,'mA'],['A 对 K 电压',q.vak,'V'],['电阻压降',q.out,'V']],
  [['负载输出',q.out,'V'],['输入电压',q.source,'V'],['负载电流',q.amps*1000,'mA']],
- [['线圈电流',q.amps*1000,'mA'],['开关电压',q.out,'V'],['归零时间',q.end,'ms']],
+ [['线圈电流',q.amps*1000,'mA'],['开关电压',q.out,'V'],['断开后归零用时',q.end,'ms']],
  [['节点电压',q.out,'V'],['浪涌输入',q.source,'V'],['分流电流',q.amps,'A']]
 ][i];
 function art(kind){

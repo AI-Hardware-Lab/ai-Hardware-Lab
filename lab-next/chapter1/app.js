@@ -3,6 +3,20 @@
 const $=id=>document.getElementById(id);
 const main=$('main'), bank=Bench.modes, {fmt}=Bench;
 const extras=window.chapterExtras || {};
+// Only the file tree has sibling pages. Inline packs use their embedded labs instead.
+const directoryMode=!!document.currentScript?.src;
+const practices={
+  0:['../index.html#loop','1.1 限流与接线','先点下一步接线，再进入工作台。'],
+  1:['../teaching/capacitor.html','1.2 充放电','进入工作台，比较两种容量。'],
+  2:['../diode/index.html','1.3 二极管专项','再做整流、续流和 TVS 钳位。'],
+  6:['../index.html#night','2.6 自动夜灯','试试光敏分压如何控制夜灯。']
+};
+function related(i){
+  if(!directoryMode)return '';
+  const target=practices[i];
+  return '<nav class="related" aria-label="关联实验"><a id="catalog" href="../directory/index.html#ch1">← 六章目录</a>'+
+    (target?'<a id="practiceLink" href="'+target[0]+'" target="_blank" rel="noopener">'+target[1]+' ↗</a><span>'+target[2]+' 在新标签页打开。</span>':'')+'</nav>';
+}
 const key='PulseLab.chapter1.v1';
 let page, lesson, state, control, view, frame, stopped=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const inputs=Lessons.map(()=>({m:0}));
@@ -191,7 +205,7 @@ function summary(){
   $('roster').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>nav(i));
 }
 function exam(){
-  main.innerHTML=`<div class="over">CHAPTER 01　/　CHECK</div><h1>把七种器件用到下一张图里</h1>
+  main.innerHTML=related(page)+`<div class="over">CHAPTER 01　/　CHECK</div><h1>把七种器件用到下一张图里</h1>
     <p>回看自己的对照读数，再换一组条件检验判断。所有结果都来自教学模型。</p>
     <section class="pane"><h2>我的选型表</h2><p class="help" id="result" role="status"></p><div id="roster"></div></section>
     ${Lessons.map((l,i)=>'<section class="pane quiz" id="test'+i+'"></section>').join('')}
@@ -219,7 +233,7 @@ window.addEventListener('message',e=>{
 });
 function lab(){
   const l=lesson;
-  main.innerHTML=`<div class="headline row"><div><div class="over">1.${page+1}　/　${l.name}</div><h1>${l.title}</h1><p>${l.intro}</p></div>
+  main.innerHTML=related(page)+`<div class="headline row"><div><div class="over">1.${page+1}　/　${l.name}</div><h1>${l.title}</h1><p>${l.intro}</p></div>
     ${extras[page]?'<button class="lite" id="enter">＋ '+l.extra+'</button>':''}</div>
     <div class="pane" id="bench">
     <div class="lab"><div class="monitor">
@@ -256,6 +270,7 @@ function lab(){
       <button class="primary" id="next">${page===6?'章末验收':'1.'+(page+2)+'　'+Lessons[page+1].name}　→</button></div>
     <p class="small footer">本章为虚拟低压实验。图中外形、场和载流子均为示意，曲线按各自纵轴读数。进度保存在当前浏览器可用的本地存储中，换文件或清除数据前请导出。</p>`;
   if($('enter'))$('enter').onclick=openExtra;
+  if($('practiceLink'))$('practiceLink').addEventListener('click',stop);
   $('prev').hidden=page===0;$('prev').onclick=()=>nav(page-1);$('next').onclick=()=>nav(page+1);
   $('reset').onclick=()=>setMode(control.m);
   $('view').onclick=()=>{control.wires=!control.wires;update()};
