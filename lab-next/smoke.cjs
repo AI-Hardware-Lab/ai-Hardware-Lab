@@ -31,6 +31,19 @@ const path=require('node:path'), {pathToFileURL}=require('node:url');
   await q('light').press('Home');await match('meter',/ON/);await q('light').press('End');await match('meter',/OFF/);
   await click('other');await q('cut').waitFor({state:'visible',timeout:3000});
   await click('cut');await click('reset');await match('lamp',/灯亮/);
+  // 从任一小节回目录，再用键盘进入另一节。验证本地文件路径和可见的实验台。
+  const catalog=pathToFileURL(path.join(__dirname,'directory','index.html')).href;
+  for(const id of ['night','loop']){
+   await fit();
+   await q('catalogLink').press('Enter');
+   await p.waitForURL(catalog,{timeout:3000});
+   await fit();
+   await p.locator('a[href="../index.html#'+id+'"]').first().press('Enter');
+   await q(id+'Tools').waitFor({state:'visible',timeout:3000});
+   assert.equal(new URL(p.url()).hash,'#'+id);
+   assert.match(await p.title(),id==='loop'?/1\.1 接回回线/:/2\.6 自动夜灯/);
+   await fit();
+  }
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);assert.equal(await p.evaluate(()=>localStorage.length),0);
   console.log('PASS',width,'offline, current, wire, probes, memory, edges, keyboard, reset, viewport');await context.close();
  }

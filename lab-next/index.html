@@ -42,9 +42,15 @@ input[type=range]{width:100%;accent-color:var(--pine);height:27px;margin:4px aut
 details{padding:14px 20px;overflow:visible;margin:13px 0}summary{font-weight:600;color:var(--pine);cursor:pointer}details p{font-size:14px}footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:22px 0;flex-wrap:wrap}
 #tracks{padding:0;margin:0;list-style:none;font-size:13px}#tracks li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e4ebe7;gap:6px}
 @media(max-width:800px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:18px}header>div{justify-content:center}main{padding:20px 0;position:relative}#reset{position:absolute;right:0;top:12px}.label{display:block;margin-bottom:10px}.brand{font-size:18px}nav{width:100%}nav a{flex:1;text-align:center;padding:8px 2px;font-size:13px}.top{padding:12px 15px}.meter small{font-size:11px}.meter{padding:10px 2px}.grid{margin-top:14px}.panel h2{font-size:18px}svg text{font-size:21px}footer a{width:100%;text-align:center}}
+nav a{display:grid;place-items:center;min-height:44px}
+@media(max-width:800px){nav a{flex:1 0 auto;white-space:nowrap}}
 </style>
 <header><div><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006b60"/><path d="M6 18H12L16 9L20 25L24 16H28" fill="none" stroke="white" stroke-width="2.5"/></svg>PulseLab <small>硬件实验室 · 试学</small></div>
-<nav aria-label="试学小节"><a id="aLoop" href="#loop">1.1　接回回线</a><a id="aNight" href="#night">2.6　自动夜灯</a></nav></div></header>
+<nav aria-label="试学导航">
+  <a id="catalogLink" href="directory/index.html">六章目录</a>
+  <a id="aLoop" href="#loop">1.1　接回回线</a>
+  <a id="aNight" href="#night">2.6　自动夜灯</a>
+</nav></div></header>
 <main>
 <div class="row"><div><div class="label" id="tag"></div><h1 id="title"></h1></div><button id="reset" class="mini">↺　重做本节</button></div><p id="lead"></p>
 <div class="grid"><section class="board" aria-label="实验台"><div class="top"><span id="boardLabel"></span><strong id="lamp"></strong><button id="rotate">换一种画法</button></div>
@@ -180,6 +186,7 @@ $('middle').onclick=()=>{if(!deviated)history.set(start,lit);updateNight(1600)};
 $('light').oninput=e=>updateNight(Number(e.target.value));
 function init(){
  const night=location.hash==='#night';
+ document.title=(night?'2.6 自动夜灯':'1.1 接回回线')+' · PulseLab 试学';
  for(const id of ['circuit','rotate','loopTools'])show(id,!night);
  for(const id of ['scope','nightTools'])show(id,night);
  $('aLoop').removeAttribute('aria-current');$('aNight').removeAttribute('aria-current');
