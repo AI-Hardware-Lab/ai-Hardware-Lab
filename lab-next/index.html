@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseLab · 点亮第一盏灯</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Microsoft Yahei",system-ui,sans-serif;color:#163338;background:#f5f7f5;line-height:1.65;--pine:#006b60;--sun:#ffc453}
+header{background:#fff;border-bottom:1px solid #d8e3df}
+header>div,main{width:min(1140px,92vw);margin:auto}header>div,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header>div{padding:15px 0}.brand{font-size:21px;font-weight:750;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}
+.brand small{font-weight:500;font-size:14px;border-left:1px solid #bdcdc8;padding-left:12px;letter-spacing:1px}
+nav{background:#eff3f1;padding:4px;border-radius:12px;gap:0}
+a,button,select{font:inherit;font-size:14px;font-weight:600;cursor:pointer;padding:10px 16px;border-radius:9px;color:#26464c;background:white;text-decoration:none;border:1px solid #d3dfda;transition:box-shadow .15s}
+nav a{border:none;background:none;color:#48605e;padding:8px 18px}
+a[aria-current],button[aria-pressed=true]{color:white;background:var(--pine);border-color:var(--pine)}
+button:hover,a:hover{box-shadow:0 0 0 2px #94c7b8}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d59020;outline-offset:3px}
+main{padding:32px 0}h1{font-size:clamp(26px,3vw,37px);letter-spacing:-1px;line-height:1.35;margin:6px 0}h2{font-size:20px;margin:0 0 10px}
+p{margin:7px 0}p,small,summary{color:#536966}small{font-size:13px}.label{font-size:13px;font-weight:700;color:var(--pine);letter-spacing:1px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:20px;margin:21px 0}
+.panel,.board,details{border:1px solid #d9e3de;background:white;border-radius:17px;overflow:hidden}
+.board{background:#112f37;color:white;border:0;display:flex;flex-direction:column;justify-content:space-between}
+.panel{padding:23px;display:flex;flex-direction:column;gap:14px}
+.panel p{font-size:15px;line-height:1.8}.panel .row>*{flex:1}
+.top,.meter{display:flex;align-items:center;justify-content:space-between;padding:16px 23px;gap:10px;font-size:14px}
+.top{color:#c0ded8}.top strong{color:var(--sun)}.top button{color:#cff3ed;background:#24464e;border-color:#3d5f65;font-size:13px;padding:6px 12px}
+.meter{background:#0b252e;justify-content:space-around;padding:17px 6px}
+.meter>div{flex:1;text-align:center}.meter>div+div{border-left:1px solid #37575d}
+.meter small{color:#bfd5d4;display:block}.meter b{font:600 clamp(16px,2vw,21px)/1.6 Consolas,monospace;color:#fff}
+.meter div:last-child b{color:#ffcf71}
+.board>svg{width:100%;height:auto;display:block;background-image:radial-gradient(#345159 .85px,transparent 1px);background-size:17px 17px}
+svg text{fill:#d3e6e6;font:18px "Microsoft Yahei",sans-serif}svg .warm{fill:#ffcf71;font-weight:bold}
+path,line,polyline{stroke-linecap:round;stroke-linejoin:round}
+.wire{stroke:#8dd3c4;stroke-width:4;fill:none}.flow{stroke:#ffcf71;stroke-width:5;stroke-dasharray:2 23;animation:flow 2s linear infinite;fill:none}
+@keyframes flow{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+svg .off{display:none}
+.feedback{padding:13px 14px;border-left:3px solid #128577;border-radius:4px 9px 9px 4px;background:#edf7f3;color:#12574d;min-height:71px;font-size:14px;line-height:1.7}
+button.primary{background:#006b60;color:#fff;border:1px solid #006b60}button:disabled{opacity:.52;cursor:not-allowed}button.primary:hover{background:#00534c}
+fieldset{padding:0;margin:0;border:none;min-width:0}legend{padding:0 0 6px;font-weight:600;font-size:14px}
+[hidden]{display:none!important}.stack{display:grid;gap:9px}
+.mini{font-size:13px;padding:7px 11px}
+input[type=range]{width:100%;accent-color:var(--pine);height:27px;margin:4px auto;cursor:pointer}
+.reading{font-size:14px;display:flex;justify-content:space-between;align-items:center}
+details{padding:14px 20px;overflow:visible;margin:13px 0}summary{font-weight:600;color:var(--pine);cursor:pointer}details p{font-size:14px}footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:22px 0;flex-wrap:wrap}
+#tracks{padding:0;margin:0;list-style:none;font-size:13px}#tracks li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e4ebe7;gap:6px}
+@media(max-width:800px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:18px}header>div{justify-content:center}main{padding:20px 0;position:relative}#reset{position:absolute;right:0;top:12px}.label{display:block;margin-bottom:10px}.brand{font-size:18px}nav{width:100%}nav a{flex:1;text-align:center;padding:8px 2px;font-size:13px}.top{padding:12px 15px}.meter small{font-size:11px}.meter{padding:10px 2px}.grid{margin-top:14px}.panel h2{font-size:18px}svg text{font-size:21px}footer a{width:100%;text-align:center}}
+nav a{display:grid;place-items:center;min-height:44px}
+@media(max-width:800px){nav a{flex:1 0 auto;white-space:nowrap}}
+</style>
+<header><div><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#006b60"/><path d="M6 18H12L16 9L20 25L24 16H28" fill="none" stroke="white" stroke-width="2.5"/></svg>PulseLab <small>硬件实验室 · 试学</small></div>
+<nav aria-label="试学导航">
+  <a id="catalogLink" href="directory/index.html">六章目录</a>
+  <a id="aLoop" href="#loop">1.1　接回回线</a>
+  <a id="aNight" href="#night">2.6　自动夜灯</a>
+</nav></div></header>
+<main>
+<div class="row"><div><div class="label" id="tag"></div><h1 id="title"></h1></div><button id="reset" class="mini">↺　重做本节</button></div><p id="lead"></p>
+<div class="grid"><section class="board" aria-label="实验台"><div class="top"><span id="boardLabel"></span><strong id="lamp"></strong><button id="rotate">换一种画法</button></div>
+<svg viewBox="0 0 600 304" role="img" id="circuit" aria-label="直流电源、限流电阻和发光二极管的串联回路"></svg>
+<svg viewBox="0 0 600 304" role="img" id="scope" aria-label="光敏分压、比较器、灯状态与回差图">
+<defs><radialGradient id="lit"><stop stop-color="#ffd57a" stop-opacity=".63"/><stop offset="1" stop-color="#ffc147" stop-opacity="0"/></radialGradient></defs>
+<path class="wire" d="M72 41V72M72 126V176M72 228V260M54 260H90M61 268H83M67 276H77M72 150H203"/>
+<rect x="57" y="72" width="30" height="54" fill="#164749" stroke="#80d4bf" stroke-width="3"/><path d="M23 68L45 90l-2 -9m2 9l-9 -2M16 92l22 22l-2 -9m2 9l-9 -2" stroke="#ffc453" fill="none" stroke-width="2"/>
+<text x="39" y="30">3.3 V</text><text x="103" y="88">光敏电阻</text><text x="103" y="117" id="ldr" class="warm"></text>
+<rect x="57" y="176" width="30" height="52" fill="#214c51" stroke="#80d4bf" stroke-width="3"/><text x="103" y="209">10 kΩ</text>
+<circle cx="72" cy="150" r="6" fill="#ffcc62"/>
+<rect x="204" y="118" width="111" height="65" rx="10" stroke="#86bec0" stroke-width="2" fill="#1b404b"/>
+<text x="259" y="157" text-anchor="middle">比较器</text>
+<path class="wire" d="M315 150H388L379 141M388 150L379 159"/><text x="260" y="218" class="warm" text-anchor="middle" id="vnode"></text>
+<path d="M209 239H315" stroke="#56797b"/><text x="260" y="267" text-anchor="middle">采样点对地</text>
+<circle cx="450" cy="104" r="103" id="aura" fill="url(#lit)"/>
+<path id="bulb" d="M430 137C430 118 403 114 403 82a47 47 0 1 1 94 0c0 32-27 36-27 55Z" stroke="#fee1a6" stroke-width="3" fill="#ffe590"/>
+<path d="M443 134L432 89l18 13 18-13-11 45M433 147H467M435 156H465M442 165H458" stroke="#b89758" stroke-width="4" fill="none"/>
+<text x="450" y="196" text-anchor="middle">驱动与灯</text>
+<path d="M350 240H560" stroke="#82a6ac" stroke-width="5"/><path d="M420 240H490" stroke="#fbca6e" stroke-width="6"/>
+<path d="M420 232V249M490 232V249" stroke="white" stroke-width="2"/>
+<circle id="needle" cx="455" cy="240" r="8" fill="#fff" stroke="#15615f" stroke-width="3"/>
+<text x="412" y="279" text-anchor="middle">1.40</text><text x="504" y="279" text-anchor="middle">1.80 V</text>
+</svg>
+<div class="meter" aria-live="polite" id="meter"></div></section>
+<section class="panel" id="loopTools">
+<div><div class="label" id="step"></div><h2 id="task"></h2><p id="tip"></p></div>
+<div class="stack" id="wireButtons"><button id="cut" class="primary">抽掉回线</button><button id="wrong" hidden>接 A　回到电源正端</button><button id="correct" hidden>接 B　回到电源负端</button></div>
+<div id="testTools" class="stack" hidden><fieldset><legend>选择电压表的两个测点</legend><div class="row"><button id="flat">一段导线</button><button id="drop">电阻两端</button></div></fieldset><button id="swap">对调红黑表笔</button></div>
+<div id="loopNote" class="feedback" role="status"></div>
+<button id="next" class="primary" hidden>去试自动夜灯　→</button>
+</section>
+<section class="panel" id="nightTools" hidden>
+<div><div class="label">回差实验</div><h2>两次回到 1.60 V</h2><p>从亮处和暗处各出发一次，比较灯的状态。</p></div>
+<fieldset><legend>上电对照 · 1.60 V（清空记录）</legend><div class="row"><button id="offBoot" class="mini">初始灭</button><button id="onBoot" class="mini">初始亮</button></div></fieldset><div class="row"><button id="bright">从亮处出发</button><button id="dark">从暗处出发</button></div>
+<div><label class="reading" for="light">调节环境光 <b id="reading"></b></label><input id="light" type="range" min="1000" max="2200" step="1" value="1600" aria-label="改变光照以调节分压，单位毫伏"><div class="reading"><small>暗 · 光敏阻值大</small><small>亮 · 光敏阻值小</small></div></div>
+<button class="primary" id="middle">调到 1.60 V 并记录</button>
+<ul id="tracks" aria-label="本次观察记录"></ul><div id="nightNote" class="feedback" role="status"></div>
+</section></div>
+<details id="theory"><summary id="summary"></summary><div id="explain"></div></details>
+<footer><small>独立试学 · 虚拟低压电路 · 教学模型，非实板读数 · 关闭后不留记录</small><a id="other" href="#night">试试自动夜灯　→</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const say=(id,x)=>$(id).textContent=x;
+const show=(id,v)=>$(id).toggleAttribute('hidden',!v);
+const setPressed=(id,v)=>$(id).setAttribute('aria-pressed',String(v));
+function meters(items){
+ $('meter').innerHTML=items.map(([key,x])=>'<div><small>'+key+'</small><b>'+x+'</b></div>').join('');
+}
+// Fixed-drop LED. Open circuit readings are deliberately limited to the current probe.
+let connected=true, stage=0, mirror=false, onR=false, reverse=false, observed=new Set(), wrong=false;
+function drawLoop(){
+ const x=a=>mirror?600-a:a;
+ const label=(a,b,str,cl='')=>'<text text-anchor="middle" class="'+cl+'" x="'+x(a)+'" y="'+b+'">'+str+'</text>';
+ const terminal=(a,b,col='#b4ddd5')=>'<circle cx="'+a+'" cy="'+b+'" r="6" fill="'+col+'"/>';
+ const turn=mirror?'translate(600 0) scale(-1 1)':'';
+ const glow=connected?'#ffe684':'#718b8e';
+ const leads=onR?[224,376]:[146,224];
+ const route='M106 132V67H241 M359 67H493V138 M493 181V240H106V170';
+ let s='<defs><radialGradient id="halo"><stop stop-color="#fbc24d" stop-opacity=".6"/><stop offset="1" stop-color="#fbc24d" stop-opacity="0"/></radialGradient></defs>';
+ s+='<g transform="'+turn+'"><path class="wire" d="M106 132V67H241M359 67H493V143M493 181V240H406M192 240H106V170"/>';
+ s+=connected?'<path class="wire" d="M192 240H406"/><path class="flow" d="'+route+'"/>':'<path d="M192 240H406" stroke="#91b3b0" stroke-width="2" stroke-dasharray="6 9"/>';
+ s+='<path d="M75 132H137 M90 170H122" stroke="#f1f8f7" stroke-width="5"/><path d="M57 121h16m-8 -8v16M57 180h16" stroke="#ffc665" stroke-width="3"/>';
+ s+='<rect x="241" y="52" width="118" height="30" fill="#ffddab" stroke="#fff2d3" stroke-width="2" rx="5"/><path d="M259 53V81M279 53V81" stroke="#de731f" stroke-width="9"/><path d="M299 53V81" stroke="#794923" stroke-width="9"/><path d="M339 53V81" stroke="#b69631" stroke-width="7"/>';
+ if(connected)s+='<circle cx="493" cy="157" r="76" fill="url(#halo)"/>';
+ s+='<path d="M470 138H516L493 178Z" fill="'+glow+'"/><path d="M470 179H516" stroke="'+glow+'" stroke-width="5"/><path d="M526 148l23 -23h-10m10 0v10M535 168l23 -23h-10m10 0v10" stroke="'+glow+'" fill="none" stroke-width="3"/>';
+ s+=terminal(192,240)+terminal(406,240);
+ if(wrong)s+='<path d="M406 240V208H122V67" stroke="#ff9b68" stroke-dasharray="7 6" fill="none" stroke-width="3"/>'+terminal(122,67,'#ff9b68');
+ if(stage===2){
+  leads.forEach((a,i)=>{const color=(i===0)!==reverse?'#ff7468':'#031116',u=onR?a:(a-185)*1.85+185;
+   s+='<path d="M'+a+' 67L'+u+' 113" stroke="#c8dadc" stroke-width="9"/><path d="M'+a+' 67L'+u+' 113" stroke="'+color+'" stroke-width="6"/>'+terminal(a,67,color)});
+ }
+ s+='</g>'+label(192,272,'−')+label(406,272,'K')+label(300,34,'R1   330 Ω')+label(166,155,'3.3 V')+label(430,162,'LED')+label(298,277,connected?'回线':wrong?'回线仍然断开':'缺少这段导线','warm');
+ if(stage===0)s+=label(298,198,'光点表示约定电流方向');
+ if(stage===2)s+=label(300,199,'电压表  V  ·  红表笔减黑表笔');
+ $('circuit').innerHTML=s;
+ say('lamp',connected?'● 灯亮':'○ 灯灭');
+ const v=onR?(reverse?'−':'')+'1.30 V':'0.00 V';
+ meters([['电源','3.30 V'],['预置电流探头',connected?'3.94 mA':'0.00 mA'],['电压表',stage===2?v:'—']]);
+ say('step',['01 / 03　观察','02 / 03　接线','03 / 03　测量'][stage]);
+ say('task',['电流能绕一圈吗？','接回哪一端，灯才会亮？','交换表笔，数字怎么变？'][stage]);
+ say('tip',[
+ '从电源正端出发，沿电阻、发光二极管（LED）和回线走回负端。试着拿走一根线。',
+ '回线断了，电流探头回到零。把 LED 的 K 端接回去，看看电流能否恢复。',
+ '先量一段理想导线，再量电阻。每次都对调一次表笔，观察电压表。'
+ ][stage]);
+ show('cut',stage===0);show('wrong',stage===1);show('correct',stage===1);show('wireButtons',stage!==2);show('testTools',stage===2);
+ setPressed('flat',!onR);setPressed('drop',onR);
+ if(stage===2)observed.add((onR?'R':'W')+(reverse?'-':'+'));
+ const done=observed.size===4;show('next',done);
+ say('loopNote',stage===0?'先猜一猜，回线断开后，电源电压和电流会一起变成零吗？':stage===1?(wrong?'K 端接回了正端，电源负端依然没接上。再试另一条线。':'电源仍有 3.30 V，断开的位置却没有通路。'):done?'四次测量完成。理想导线上两点等电位，交换表笔仍是零。电阻有压降，交换表笔后只有正负号改变。':('已观察 '+observed.size+' / 4　'+(onR?'电阻两端电压为 '+v+'。':'同一根理想导线两端读数为零。')+'试试另一种表笔方向或测点。'));
+}
+$('cut').onclick=()=>{stage=1;connected=false;drawLoop()};
+$('wrong').onclick=()=>{wrong=true;drawLoop()};
+$('correct').onclick=()=>{stage=2;connected=true;wrong=false;drawLoop()};
+$('rotate').onclick=()=>{mirror=!mirror;drawLoop()};
+$('flat').onclick=()=>{onR=false;drawLoop()};
+$('drop').onclick=()=>{onR=true;drawLoop()};
+$('swap').onclick=()=>{reverse=!reverse;drawLoop()};
+$('next').onclick=()=>location.hash='night';
+// Voltage in millivolts. The slider controls illumination via the inverse divider.
+let v=1600,lit=false,start=0,bootLit=false,history=new Map(),deviated=false;
+function updateNight(value){
+ v=value;
+ if(v<=1400)lit=true;
+ if(v>=1800)lit=false;
+ if((start===2200&&lit)||(start===1100&&!lit))deviated=true;
+ const ohms=10*(3300/v-1);
+ $('light').value=v;
+ $('light').setAttribute('aria-valuetext',(v/1000).toFixed(3)+' 伏');
+ say('reading',(v/1000).toFixed(3)+' V');
+ say('ldr',ohms.toFixed(3)+' kΩ');
+ say('vnode',(v/1000).toFixed(3)+' V');
+ say('lamp',lit?'● 灯亮':'○ 灯灭');
+ $('needle').setAttribute('cx',350+(v-1000)*.175);
+ $('bulb').setAttribute('fill',lit?'#ffdb73':'#37545c');
+ $('aura').setAttribute('opacity',lit?'1':'0');
+ meters([['上臂光敏电阻',ohms.toFixed(3)+' kΩ'],['采样点对地',(v/1000).toFixed(3)+' V'],['输出状态',lit?'ON':'OFF']]);
+ $('tracks').innerHTML=[2200,1100].map(a=>'<li><span>'+(a===2200?'亮处 2.20':'暗处 1.10')+' → 1.60 V</span><b>'+(history.has(a)?(history.get(a)?'仍亮':'仍灭'):'待记录')+'</b></li>').join('');
+ setPressed('offBoot',!bootLit);setPressed('onBoot',bootLit);$('middle').disabled=deviated||start===0;
+ setPressed('bright',start===2200);setPressed('dark',start===1100);
+ say('nightNote',!start?(v===1600?'现在是 1.60 V。选择“初始灭”或“初始亮”试试，再从亮处和暗处各出发一次。':v<=1400?'到达开灯门限，灯亮。':v>=1800?'到达关灯门限，灯灭。':'门限之间保留上一次状态。选择出发点，开始记录。'):deviated?'你已经越过另一个门限，灯的状态改变了。重新选起点，再直接调到 1.60 V 做对照。':history.size===2?'同样是 1.60 V，从亮处来灯灭，从暗处来灯亮。两个门限之间保留上一次的状态，这叫回差。试着越过门限再回来。':history.has(start)?'已记录。现在换一个出发点，再调到 1.60 V。':v<=1400?'电压已降到 1.40 V 或更低，灯亮。回到 1.60 V 会熄灭吗？':v>=1800?'电压达到 1.80 V 或更高，灯灭。回到 1.60 V 会亮吗？':'这时位于两门限之间，灯保持原来的状态。');
+}
+function boot(value){history.clear();bootLit=lit=value;start=0;deviated=false;updateNight(1600)}
+$('offBoot').onclick=()=>boot(false);
+$('onBoot').onclick=()=>boot(true);
+function depart(val){start=val;deviated=false;updateNight(val)}
+$('bright').onclick=()=>depart(2200);
+$('dark').onclick=()=>depart(1100);
+$('middle').onclick=()=>{if(!deviated)history.set(start,lit);updateNight(1600)};
+$('light').oninput=e=>updateNight(Number(e.target.value));
+function init(){
+ const night=location.hash==='#night';
+ document.title=(night?'2.6 自动夜灯':'1.1 接回回线')+' · PulseLab 试学';
+ for(const id of ['circuit','rotate','loopTools'])show(id,!night);
+ for(const id of ['scope','nightTools'])show(id,night);
+ $('aLoop').removeAttribute('aria-current');$('aNight').removeAttribute('aria-current');
+ $(night?'aNight':'aLoop').setAttribute('aria-current','page');
+ say('tag',night?'02　基础电路　/　2.6':'01　认识元器件　/　1.1');
+ say('title',night?'天暗了，灯为什么不乱闪？':'接回一根线，点亮一盏灯');
+ say('lead',night?'光线变暗，光敏电阻变大。观察采样电压怎样决定灯的开关。':'先看清电流走过的路，再用表笔验证你的判断。');
+ say('boardLabel',night?'光敏分压与回差 · 功能示意':'串联回路 · 理想模型');
+ $('theory').open=false;say('summary',night?'看原理　为什么要有两个门限？':'看原理　这颗电阻为什么串在这里？');
+ $('explain').innerHTML=night?'<p>电源为 3.3 V，光敏电阻在上，10 kΩ 固定电阻在下。采样电压等于 3.3 V × 下臂阻值 ÷ 两臂阻值之和。滑块按采样电压刻度反推光敏阻值，不表示实际照度。示意图省略了比较器供电、反馈与灯驱动细节。</p><p>低至 1.40 V 时开灯，高至 1.80 V 时关灯。两者之间保留上次的状态，可以避免小幅波动引起反复开关。刚上电就处在 1.60 V 呢？要另行约定初始状态并设计实现。本实验默认初始灭，可以切换为初始亮作对照。</p>':'<p>把 LED 的正向压降简化为 2.00 V，电阻分到 3.30 − 2.00 = 1.30 V。由欧姆定律，电流约为 1.30 V ÷ 330 Ω = 3.94 mA。电阻起限流作用。回线断开，串联回路没有电流。图中移动光点只示意约定电流方向。</p><p>电阻加倍一定更热吗？对单个电阻，固定两端电压，功率减半。固定电流，功率反而加倍。比较发热前要先说清条件。</p>';
+ say('other',night?'←　回到接线实验':'试试自动夜灯　→');
+ $('other').href=night?'#loop':'#night';
+ if(night){boot(false)}else{stage=0;onR=mirror=wrong=reverse=false;observed.clear();connected=true;drawLoop()}
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',init);$('reset').onclick=init;init();
+</script></html>
