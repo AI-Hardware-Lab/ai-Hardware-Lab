@@ -11,8 +11,8 @@
 | 2.6 浏览器验收（两种初态/边界/两路回到 1600 mV/反复移动/重置） | **组合实跑通过** | 同上；含 1400/1800 等号、1396/1404 与 1796/1804 邻近值、键盘 Home/End/←/→ 只读核对 |
 | 断网桌面 1440×960 / 窄屏 390×844、切小节重做、键盘、提示与反馈、旧版进度隔离 | **组合实跑通过** | 同上；旧版键 `pulselab:lessons:v2`、`pulselab:workbook:v2`、`pulselab:workspace:1` 用合成值种入并核对原样，外部请求与页面错误均为 0 |
 | 目录规划（`curriculum.md` 的 3.5 通信专题、4.5 布线、5.5 排故） | **规划文本已核** | `start-logic.test.cjs` 对 `curriculum.md` 结构检查；样章合入后实跑通过 |
-| 六章目录静态契约（`directory.test.cjs`） | **组合实跑通过（1 项）** | 对应织女 `assist/a-start-01@f0c9b2c`（#41）：37 节、仅 1.1/2.6 可试学、两条相对链接各两处（卡片 + 小节行）、3 个通信专题、4.5/5.5 练习标记；目录未合入时显式 skip |
-| 六章目录浏览器验收（`directory-ui.cjs`） | **组合实跑通过（2 场景 × 两档视口）** | 1366×768 与 390×844 离线：首屏两卡完整可见、规划无交互入口、键盘 skip-link/卡片 Enter/小节行 Enter 跳到样章 `#loop`/`#night`、零外链/零错误/零存储；目录未合入时显式 SKIP，缺样章时仅跳转部分 SKIP |
+| 六章目录静态契约（`directory.test.cjs`） | **组合实跑通过（1 项）** | 37 节、3 节试学各两处入口、3 个通信专题、工程入口及电容页回链 |
+| 六章目录浏览器验收（`directory-ui.cjs`） | **组合实跑通过（4 场景）** | 目录结构、原两节跳转、电容实验、工程库往返。电容和工程库另测 320 像素宽度 |
 
 ## 独立复算（节选自 `reference-model.cjs`）
 
@@ -58,12 +58,13 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 
 `start-ui.cjs` 的键盘场景在按键后调用 `readNightState`：只读取滑块值、`#reading`、采样点/上臂阻值/输出状态、灯态与 `aria-valuetext`，不写滑块、不派发 `input`。这样方向键或 Home/End 失效时测试不会把目标值自己写进去而假通过。最短反证（隔离副本禁用 ArrowLeft）应停在 1401 mV / 灯灭并 FAIL；修复后为 1400 mV / 灯亮。
 
-## 六章目录接口（按 `assist/a-start-01@f0c9b2c` 实测）
+## 六章目录接口
 
 `directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
 
-- 结构：`#try .try-card` 两张首屏卡片；`li.lesson[data-lesson]` 共 37 节（`lesson--open` 仅 `1.1`/`2.6`，其余 35 节 `lesson--planned`）；试学链接只允许 `../index.html#loop`、`../index.html#night`（卡片与所在小节各一处）。
-- 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。目录浏览器验收现为 3 个场景，覆盖 1366、390、320 像素宽度。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
+- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。其余 34 节为 `lesson--planned`。
+- 电容实验核对 100 ms 两种容量的读数、299/300 ms 断开及 499/500 ms 放电边界、暂停、重置、夜灯有效容量选型与两条返回路径。
+- 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
 - 交互：`a.skip-link` 为第一个 Tab 焦点；两张卡片的 `开始试学` 与 1.1/2.6 小节行的 `去试学` 均能用键盘 Enter 跳到样章 `../index.html#loop` / `#night`（落到 `#loopTools` / `#nightTools`）。
 

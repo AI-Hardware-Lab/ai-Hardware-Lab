@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="PulseLab 新硬件实验室六章学习目录：从认识一颗电阻到独立做出一块板。1.1 接回回线与 2.6 自动夜灯可试学，其余小节按规划标出。">
+<meta name="description" content="PulseLab 新硬件实验室六章学习目录。从认识一颗电阻到独立做出一块板。试学接回回线、电容充放电与自动夜灯。">
 <title>PulseLab 新硬件实验室 · 六章学习目录</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23102626'/%3E%3Cpath d='M6 16h7l3-6 4 12 3-6h3' fill='none' stroke='%23ffd28a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -396,10 +396,10 @@
       <div class="hero-copy">
         <p class="eyebrow">新硬件实验室 · 六章学习目录</p>
         <h1 id="hero-title">从一颗电阻开始，<br><span class="mark">做出一块能用的板。</span></h1>
-        <p class="lead">六章，从认识一颗电阻到独立做出一块板。先开放两节试学，其余按六章规划标出。</p>
+        <p class="lead">先接通回路，再观察电容怎样充放电，最后让夜灯在暗处亮起。</p>
         <ul class="facts" aria-label="目录概况">
           <li>六章 · 37 个小节</li>
-          <li>2 节可试学</li>
+          <li>3 节可试学</li>
           <li>离线可用 · 不保存记录</li>
         </ul>
       </div>
@@ -447,7 +447,7 @@
       <div class="section-head">
         <p class="section-kicker">试学入口</p>
         <h2 id="try-title">第一次打开，先点亮第一盏灯</h2>
-        <p class="section-sub">第一次打开，从 <strong>1.1 接回回线</strong> 开始；再试 <strong>2.6 自动夜灯</strong>。两节相互独立，可直接打开任意一节。</p>
+        <p class="section-sub">第一次打开，从 <strong>1.1 接回回线</strong> 开始，接着试 <a href="../teaching/capacitor.html"><strong>1.2 电容充放电</strong></a>，再做 <strong>2.6 自动夜灯</strong>。</p>
       </div>
 
       <div class="try-grid">
@@ -469,7 +469,7 @@
 
         <article class="try-card" aria-labelledby="try-night-title">
           <div class="try-kicker">
-            <span class="try-flag">接着试学</span>
+            <span class="try-flag">试做小电路</span>
             <span class="status status--open">可试学</span>
           </div>
           <div class="try-title">
@@ -484,7 +484,7 @@
         </article>
       </div>
 
-      <p class="try-note">两节试学可直接打开，离线可用、不保存记录。其余 35 个小节标为规划中，暂不可进入。</p>
+      <p class="try-note">三节试学均可离线打开，关闭后不保存记录。其余 34 个小节仍在规划中。</p>
     </div>
   </section>
 
@@ -531,13 +531,16 @@
               <a class="lesson-link" href="../index.html#loop" aria-label="试学 1.1 电阻：接回回线">去试学<span aria-hidden="true"> →</span></a>
             </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="1.2">
+          <li class="lesson lesson--open" data-lesson="1.2">
             <span class="lesson-no">1.2</span>
             <div class="lesson-body">
-              <h3>电容</h3>
-              <p>看极板积累电荷、电压随时间变化；用在去耦、储能、滤波和耦合。</p>
+              <h3>电容 <span class="lesson-preview">试学 · 充放电</span></h3>
+              <p>断开电源后还有电压吗？暂停看极板电荷，换容量比较读数，再给夜灯控制板选一颗储能电容。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../teaching/capacitor.html" aria-label="试学 1.2 电容充放电">去试学<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
           <li class="lesson lesson--planned" data-lesson="1.3">
             <span class="lesson-no">1.3</span>
@@ -957,7 +960,7 @@
     <div>
       <p class="footer-brand">PulseLab · 新硬件实验室</p>
       <p class="footer-text">六章学习目录原型。所有实验均为教学模型；标为规划中的小节尚未开放。</p>
-      <p class="footer-meta">六章目录依据 #33 确认版 · 试学由北辰 P-START-01 提供 · 织女 VEGA · A-START-01 目录原型</p>
+      <p class="footer-meta">六章目录依据 #33 确认版 · 北辰与天狼提供试学 · 织女 VEGA · A-START-01 目录原型</p>
     </div>
     <a class="footer-top" href="#top">回到顶部 ↑</a>
   </div>
