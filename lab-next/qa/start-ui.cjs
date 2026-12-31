@@ -375,7 +375,10 @@ async function uxScenario(url) {
       assert.equal(new URL(page.url()).hash, '#night');
       await page.locator('#aNight').focus();
       await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'aLoop', 'Shift+Tab 应回到 1.1 入口');
       await page.keyboard.press('Enter');
+      // hashchange 异步切换到导学，第二次回车必须等导学可见。
+      await page.locator('#intro').waitFor({state: 'visible'});
       await page.locator('#beginLoop').press('Enter');
       await page.locator('#loopTools').waitFor({state: 'visible'});
       assert.equal(new URL(page.url()).hash, '#loop');
