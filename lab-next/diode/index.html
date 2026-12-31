@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二极管家族 · PulseLab 1.3</title>
+<style>
+:root{--ink:#102f34;--dark:#0c292f;--sea:#08675f;--paper:#fffefa;--line:#d5ddd5;--mint:#68e4bc;--gold:#ffbe67;--soft:#526869;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5f2e9;font:16px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+button,input{font:inherit;cursor:pointer;accent-color:var(--sea)}
+button,a{touch-action:manipulation}button{color:inherit;background:transparent;border:1px solid #bccbc4;border-radius:10px;min-height:42px;font-weight:650;padding:8px 14px;font-size:14px}
+button:hover{background:#eaf3ed;border-color:var(--sea)}button:disabled{cursor:default;opacity:.5}
+button[aria-pressed=true],.go{background:var(--sea);border-color:var(--sea);color:white}
+.go:hover{background:#024940}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #dc821b;outline-offset:3px}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3{line-height:1.35;text-wrap:balance}
+h2{font-size:21px}h3{font-size:16px}a{color:var(--sea);text-underline-offset:3px}
+[hidden]{display:none!important}svg{display:block;max-width:100%}
+.wrap{width:min(1140px,93%);margin:auto}.row,header nav,.logo,.tools,.switches,.meters,.tabs{display:flex;align-items:center;gap:10px}
+header{background:var(--dark);color:white}header nav,.between{justify-content:space-between}header nav{min-height:58px;font-weight:650;font-size:14px}
+.logo{font:700 20px system-ui;letter-spacing:-.7px}.logo b{font:600 13px system-ui;letter-spacing:1px;color:#a1cec7;border-left:1px solid #467077;padding-left:14px;margin-left:4px}
+header a{color:white;text-decoration:none}header a:hover{text-decoration:underline}
+.headline{display:flex;align-items:center;justify-content:space-between;padding:24px 0 21px;gap:12px}
+.tag{font-size:13px;font-weight:750;letter-spacing:1px;color:var(--sea);margin-bottom:5px}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px}
+.headline p:last-child{font-size:15px;color:var(--soft);margin-top:7px}
+.progress{width:176px;flex:none;font-size:13px;color:var(--sea);font-weight:bold}
+.progress b{font:700 18px var(--mono)}.progress div+div{display:flex;gap:6px;margin-top:7px}.progress i{height:5px;flex:1;background:#d1dbd1;border-radius:5px}.progress i.ok{background:var(--sea)}
+.tabs{gap:4px;padding:4px;background:#e3e7dd;border-radius:13px;margin-bottom:15px}
+.tabs button{flex:1;border-color:transparent;min-height:44px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--paper);color:#065b54;box-shadow:0 2px 4px #16343116}
+.tabs small{font:600 13px var(--mono);opacity:.8}.tabs .passed small{color:#007153}
+.experiment{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(345px,1fr);gap:16px;align-items:start}
+.board,.paper{border-radius:18px;overflow:hidden}
+.board{background:var(--dark);color:#f5fffb;position:relative}
+.boardtop{padding:12px 19px;background:#12353b;font-size:14px}.boardtop span{font-size:13px;color:var(--mint);display:inline-flex;align-items:center;gap:7px}
+.boardtop span:before{content:"";display:block;width:8px;height:8px;background:currentColor;border-radius:100%}
+.boardtop span.dim{color:#c5d0cd}.board button{color:white;border-color:#527176;font:600 13px system-ui;min-height:34px;padding:6px 12px}.board button:hover{background:#27494f}
+.schematic{position:relative;background-image:radial-gradient(#89c5ba26 1px,transparent 1px);background-size:16px 16px}
+#circuit{width:100%;display:block;max-height:282px;margin:auto}
+.wire{fill:none;stroke:#b2cfca;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.flow{stroke:var(--mint);stroke-width:4;stroke-dasharray:3 24;stroke-linecap:round;fill:none;animation:move 1.65s linear infinite}
+@keyframes move{to{stroke-dashoffset:-108}}
+.paused .flow{animation-play-state:paused}
+svg text{font-family:inherit;fill:currentColor;font-size:16px;font-weight:600}
+svg .sub{font-size:14px;fill:#bcd4cf;font-weight:500}svg .code{font:600 16px var(--mono);fill:var(--gold)}
+.legend{padding:6px 18px 13px;display:flex;flex-wrap:wrap;gap:6px 16px;color:#c6dcd8;font-size:12px;align-items:center}
+.legend b{font-weight:600;color:var(--mint)}.legend span{margin-left:auto;color:var(--gold)}
+.meters{align-items:stretch;padding:14px 4px;background:#14393d;gap:0}
+.meters section{padding:0 8px;text-align:center;flex:1;min-width:0}.meters section+section{border-left:1px solid #406064}
+.meters p{font-size:13px;color:#c4dcd5}.meters strong{font:700 clamp(19px,2.3vw,29px)/1.5 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.meters section:first-child strong{color:var(--mint)}.meters small{margin-left:4px;font:600 14px var(--mono)}
+#scope{border-top:1px solid #355555;padding:5px 12px 8px}#wave{width:100%;max-height:142px}
+.scrub{padding:0 8px 6px;display:flex;gap:14px;align-items:center;font-size:13px}
+input[type=range]{min-width:0;flex:1;width:100%;margin:0;min-height:30px}
+.scrub input{accent-color:var(--mint)}.scrub output{font:600 14px var(--mono);min-width:64px;text-align:right}
+.paper{background:var(--paper);border:1px solid var(--line)}
+.controls{padding:19px 22px}.controls h2{font-size:18px}
+.ghost{min-height:32px;font-size:13px;padding:4px 9px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:11px 0}
+.grid button{min-width:0;padding:6px 2px;font-size:14px;position:relative}
+.grid button[aria-pressed=true]{border-color:#0d776b;color:#00564c;background:#e4f5ed;box-shadow:inset 0 0 0 1px #0d776b}
+.grid svg{width:100%;height:53px;margin:auto}.grid small{display:block;font:12px/1.5 var(--mono);color:var(--soft)}
+.grid button:only-child{grid-column:1/-1}
+.caption{font-size:14px;line-height:1.6;color:var(--soft);min-height:42px}.section{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.section strong{font-size:14px}.section output{color:var(--sea);font:700 16px var(--mono)}
+.switches{gap:7px;margin-top:6px}.switches button{flex:1;padding:7px 3px}.hint{color:#185951;background:#e6f2e9;border-radius:10px;padding:11px 13px;margin-top:15px;font-size:14px}
+.tools{margin-top:14px;flex-wrap:wrap}.tools button{flex:1;white-space:nowrap}
+#feedback{margin:6px 0 0;color:var(--sea);font-size:14px}#feedback:empty{margin:0}
+.side{display:grid;gap:12px}.mission{padding:16px 20px;background:#fffcf4;border-color:#dacdb3}
+.mission h3{font-size:14px;color:#8d4d08;margin-bottom:5px}.mission p{font-size:15px}
+.mission .row{margin-top:12px;justify-content:space-between;flex-wrap:wrap}.mission span{font-size:13px}.mission .go{padding-inline:18px}
+.bodygrid{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bodygrid>div{padding:20px}.bodygrid h2{font-size:19px}.bodygrid p{font-size:15px;margin:9px 0;color:#36555a}
+details{font-size:14px;border-top:1px solid var(--line);padding-top:10px;margin-top:13px}
+summary{cursor:pointer;color:var(--sea);font-weight:bold}
+#formula{display:block;margin:8px 0;background:#edf2e9;padding:10px;border-radius:8px;font:14px/1.6 var(--mono);overflow-wrap:anywhere}
+.entries{padding:20px;margin-bottom:14px}.entries p{font-size:14px;color:var(--soft);margin-top:7px}.entries .row{flex-wrap:wrap}
+#rows{list-style:none;padding:0;margin:0}
+#rows li{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px;font-size:14px}
+#rows li:first-child{margin-top:10px}.readings{font:14px/1.6 var(--mono);color:var(--sea)}#rows b{min-width:110px}
+footer{color:var(--soft);font-size:13px;padding:10px 0 36px}footer a{display:inline-block;margin:5px 14px 0 0}
+@media(max-width:900px){.experiment{grid-template-columns:minmax(0,1.25fr) minmax(322px,1fr)}.controls{padding:15px}.tabs button{font-size:14px;padding:6px;gap:6px}.meters p{font-size:12px}.legend{padding-inline:9px;gap:3px}.meters small{font-size:12px}}
+@media(max-width:740px){
+ .wrap{width:calc(100% - 24px)}.experiment,.bodygrid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .headline{padding:18px 0 14px;display:block}.progress{display:none}.headline p:last-child{font-size:14px}
+ .tabs button{font-size:14px;line-height:1.3;flex-direction:column;gap:3px;padding:5px 1px}.tabs{margin-bottom:10px}
+ .logo b{display:none}.logo{font-size:18px}.boardtop{padding:8px 13px}.legend{font-size:11px;padding:5px 12px 10px;gap:5px 10px}
+ .meters{padding:10px 0}.meters section{padding:0 3px}.meters strong{font-size:21px}
+ .grid svg{height:46px}.section{margin-top:10px;padding-top:10px}
+ .bodygrid>div,.entries,.mission{padding:15px}.tools button{padding:7px 6px}
+ .side{display:contents}.board{order:0}.controls{order:1}.mission{order:2}#scope{padding:0 5px}
+ .scrub{gap:6px}.board,.paper{border-radius:13px}
+}
+@media(max-width:380px){.meters strong{font-size:18px}.meters small{font-size:11px;margin-left:2px}.meters p,.grid small{font-size:11px}.tabs button{font-size:13px}.grid button{font-size:13px}.boardtop{font-size:13px}.legend span{margin-left:0}.legend{justify-content:space-between}.scrub{font-size:12px}.grid{gap:5px}.controls{padding:12px}.scrub button{padding:5px 6px}.grid svg{height:40px}}
+@media (prefers-reduced-motion:reduce){.board:not(.opt-in) .flow{animation:none}}
+.pn{padding:18px 22px;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:26px;margin-top:16px}
+.pn h2{font-size:19px}.pn p{color:var(--soft);font-size:14px;margin:8px 0 12px}
+.pn .row{flex-wrap:wrap}.pn svg{width:100%;max-height:178px}
+.pn .carrier{animation:diffuse 2.6s ease-in infinite;transform-box:fill-box}
+.pn .electron{animation-name:drift}.pn .paused .carrier{animation-play-state:paused}
+@keyframes diffuse{0%{opacity:0;transform:translateX(-50px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(72px)}}
+@keyframes drift{0%{opacity:0;transform:translateX(50px)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(-72px)}}
+@media(max-width:740px){.pn{grid-template-columns:1fr;padding:14px;gap:6px}.pn .row{gap:5px}.pn button{padding:6px 10px}.pn svg{max-height:none}}
+@media(min-width:960px) and (max-height:915px){.headline{padding:15px 0}.headline p:last-child{margin-top:3px}.tabs{margin-bottom:12px}.controls{padding:14px 20px}.section{margin-top:9px;padding-top:9px}.grid{margin:8px 0}.grid svg{height:44px}.switches{margin-top:4px}.hint,.tools{margin-top:9px}.boardtop{padding:9px 18px}.mission{padding:13px 18px}.meters{padding:10px 4px}#circuit{max-height:260px}}
+@media(max-width:420px){#circuit text{font-size:18px}#circuit .code{font-size:17px}#circuit .sub{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.pn:not(.opt-in) .carrier{animation:none}}
+#moments{display:flex;gap:7px;padding:1px 8px 8px}#moments button{flex:1;background:#153c41;padding:6px 2px;color:#f5fffb}#moments button:hover,#moments button[aria-pressed=true]{color:#092b28;background:var(--mint);border-color:var(--mint)}
+#finding{font-size:14px;color:#00685d;margin-top:8px}
+@media(max-width:430px){#moments{padding-inline:5px;gap:4px}#moments button{font-size:12px;min-height:38px}#wave text{font-size:16px}}
+</style>
+<body>
+<header><nav class="wrap"><div class="logo"><svg viewBox="0 0 34 34" width="31" height="31" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#73e2c1"/><path d="M5 18h6l4-10 5 18 3-8h6" fill="none" stroke="#0c292f" stroke-width="2.6" stroke-linejoin="round"/></svg>PulseLab<b>硬件实验室</b></div><a href="#records" id="jump">查看测量记录（0） ↓</a></nav></header>
+<main class="wrap">
+<div class="headline">
+ <div><p class="tag">第一章　认识元器件　/　1.3 二极管家族</p><h1 id="title"></h1><p id="lead"></p></div>
+ <div class="progress"><div class="row between">实验任务 <b id="score"></b></div><div id="bars" aria-hidden="true"></div></div>
+</div>
+<nav class="tabs" aria-label="四项实验" id="modes"></nav>
+<div class="experiment">
+ <div class="side">
+  <figure class="board">
+   <div class="boardtop row between"><strong id="boardTitle"></strong><span id="status"></span><button id="motion">暂停流动</button></div>
+   <div class="schematic"><svg viewBox="0 0 464 226" id="circuit" role="img"></svg></div>
+   <figcaption class="legend" id="legend"></figcaption>
+   <div id="meters" class="meters"></div>
+   <div id="scope" hidden>
+    <svg viewBox="0 0 468 124" id="wave" role="img"></svg>
+    <div class="scrub"><button id="play">慢放</button><label for="time" id="tname">时间</label><input id="time" type="range"><output id="clock" for="time"></output></div>
+    <div id="moments" aria-label="跳转到关键时刻" role="group"></div>
+   </div>
+  </figure>
+  <section class="mission paper">
+    <h3 id="goalTitle"></h3><p id="goal"></p><p id="finding" hidden></p>
+    <div class="row"><span id="checkState" role="status"></span><button id="next" class="go">下一项 →</button></div>
+  </section>
+ </div>
+ <section class="controls paper">
+  <div class="row between"><h2 id="pick"></h2><button class="ghost" id="reset">↺ 重置本项</button></div>
+  <div id="choices" class="grid" role="group" aria-labelledby="pick"></div>
+  <p class="caption" id="tip"></p>
+  <div id="orientation" class="section"><strong>安装方向</strong><div class="switches"><button id="direct">正接　A → K</button><button id="reverse">反接　K ← A</button></div></div>
+  <div id="resistance" class="section"><strong id="rlabel"></strong><div class="switches" id="values"></div></div>
+  <div class="section" id="source"><label class="row between" for="voltage"><strong>电源电压</strong><output id="vlabel" for="voltage"></output></label><input id="voltage" type="range" min="0" max="33" step="1" value="33"></div>
+  <p class="hint" id="observation"></p>
+  <div class="tools"><button id="record" class="go">记下读数</button><button id="project">导出仿真工程</button></div>
+  <p role="status" id="feedback"></p>
+ </section>
+</div>
+<section id="pn" class="pn paper">
+  <div><h2>再往里看一层，电荷怎样穿过结区？</h2>
+   <p id="pnNote"></p>
+   <div class="row"><button id="pnFlip">反过来观察</button><button id="pnPause">暂停示意</button></div>
+  </div>
+  <svg viewBox="0 0 420 160" role="img" id="junction"></svg>
+</section>
+<div class="bodygrid">
+ <div class="paper"><h2 id="why"></h2><p id="physics"></p>
+ <details id="theory"><summary>跟着读数算一遍</summary><code id="formula"></code><p id="boundary"></p></details></div>
+ <div class="paper"><h2 id="how"></h2><p id="selection"></p>
+ <details id="try"><summary id="question"></summary><p id="answer"></p></details></div>
+</div>
+<section class="entries paper" id="records" tabindex="-1">
+ <div class="row between"><h2>测量记录</h2><div class="row"><button class="ghost" id="undo" disabled>撤销记录</button><button id="csv" disabled>导出 CSV</button></div></div>
+ <p id="guide">在上方记下读数，换一个条件再测。记录只保留在当前页面，关闭前可导出。</p><ol id="rows" reversed></ol>
+ <details><summary>怎样在原仿真器里复测？</summary><p>前两项可以导出独立工程。打开 PulseLab 的「自由搭建」，先用 Ctrl+S 导出要保留的草稿，再点画布空白处，按 Ctrl+O 打开 JSON。导入会替换当前自由草稿。直流实验看器件电压和电阻电流，半波实验看电源与电阻两端的波形。工程从起点仿真，不保存此处的时间光标。</p></details>
+</section>
+</main>
+<footer class="wrap">本页使用合成参数和分段教学模型，读数来自计算。仅供仿真，未做实板测量。外部参考资料需联网打开。
+ <div><a href="https://toshiba.semicon-storage.com/us/semiconductor/knowledge/e-learning/discrete/chap1/chap1-6.html" target="_blank" rel="noopener noreferrer">东芝 · PN 结</a>
+ <a href="https://www.nexperia.com/products/diodes/schottky-diodes-and-rectifiers/trench-schottky-rectifiers/" target="_blank" rel="noopener noreferrer">Nexperia · 肖特基</a>
+ <a href="https://www.ti.com/lit/eb/slyy168/slyy168.pdf" target="_blank" rel="noopener noreferrer">TI · 感性负载续流</a>
+ <a href="https://www.st.com/resource/en/technical_note/tn1517-faq-tvs-stmicroelectronics.pdf" target="_blank" rel="noopener noreferrer">ST · TVS 选型</a></div>
+</footer>
+<script id="model">
+
+// Piecewise-linear units: V, A, ohms, H. Display time is ms except for TVS (µs).
+const devices={
+ led:{label:'红色 LED',k:1.8,r:3},
+ diode:{label:'普通硅管',k:.7,r:1},
+ schottky:{label:'肖特基',k:.35,r:.2}
+};
+const limits=[0,20,4,20];
+function initial(n){
+ return {type:['led','diode','diode','low'][n],flip:false,R:n===0?330:n===1?1000:n===2?100:5,
+   t:[0,5,0,10][n],v:3.3};
+}
+function point(n,s,t=s.t){
+ if(n===3){
+  const source=5+7*Math.max(0,1-Math.abs(t-10)/8);
+  const knee=s.type==='low'?6:s.type==='high'?9:Infinity;
+  const amps=Math.max(0,(source-knee)/(s.R+.4));
+  return {source,amps,out:source-amps*s.R,power:amps*(source-amps*s.R)};
+ }
+ const {k,r}=devices[s.type];
+ if(n===2){
+  const source=5, L=.1, I0=source/s.R, total=s.R+r;
+  const end=1000*L/total*Math.log1p(I0*total/k);
+  const amps=t<0?I0:t>=end?0:(I0+k/total)*Math.exp(-t*total/(1000*L))-k/total;
+  return {source,amps,end,out:t<0?0:t>=end?source:source+k+amps*r,energy:.5*L*amps**2};
+ }
+ const source=n===0?s.v:3.3*Math.sin(t*Math.PI/10);
+ const dir=s.flip?-1:1;
+ const amps=dir*Math.max(0,(source*dir-k)/(s.R+r));
+ const out=amps*s.R;
+ return {source,amps,out,vak:dir*(source-out)};
+}
+// Same JSON format and orientations as the platform's half-wave example.
+function project(n,s){
+ if(n!==0&&n!==1)throw Error('这里只导出直流及半波实验');
+ const id=s.type==='led'?'LED1':'D1';
+ const d={type:s.type,id,x:0,y:-100,rot:s.flip?180:0};
+ if(s.type==='schottky')Object.assign(d,{vf:.35,rs:.2});
+ const source={type:n===0?'dc':'sine',id:'V1',x:-200,y:0,rot:90,value:n===0?s.v:3.3};
+ if(n===1)Object.assign(source,{freq:50,offset:0});
+ const wire=(from,to)=>({from,to,via:[]});
+ return {name:'1.3 '+(n?'半波整流':'方向与限流')+' · '+devices[s.type].label+(s.flip?' 反接':' 正接'),
+   parts:[source,d,{type:'resistor',id:'R1',x:200,y:0,rot:90,value:s.R},{type:'ground',id:'GND1',x:0,y:100,rot:0}],
+   wires:[wire('V1:0',id+(s.flip?':1':':0')),wire(id+(s.flip?':0':':1'),'R1:0'),wire('V1:1','GND1:0'),wire('R1:1','GND1:0')],
+   channels:[{id:n===0?id:'V1',mode:'v',show:true},{id:'R1',mode:n===0?'i':'v',show:true}],base:n===0 ? .0005 : .005};
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lessons=[
+ {short:'方向与限流',title:'为什么小灯换个方向就不亮了？',lead:'先看两根引脚，再把 LED 反过来。电源没变，电压都落在哪里了？',board:'直流回路',pick:'换一颗二极管',types:['led','diode','schottky'],
+  why:'为什么电流偏爱一个方向？',physics:'普通硅二极管的 P 区和 N 区交界处有一层缺少可移动载流子的区域。A 接高、K 接低时，势垒降低，载流子更容易越过结区。反接时势垒升高，只有很小的漏电。LED 里电子和空穴复合时，部分能量变成了光。',
+  how:'选一盏指示灯，还要选什么？',selection:'先确认颜色、目标亮度与工作电流，再根据电源和正向压降选择限流电阻。看封装图找 A（阳极）和 K（阴极）。常见直插 LED 的短脚常为 K，剪过脚后要查封装或测量。电路符号的横杠在 K 端。',
+  ask:'1.1 算出 3.94 mA，为什么这里约 4.50 mA？',answer:'前一课固定 LED 压降为 2 V。这里跟工作台一样，压降从 1.80 V 起随电流增加，等效串联 3 Ω。相同 3.3 V 和 330 Ω 下，电流为 1.50 V ÷ 333 Ω。不要把这两个教学近似当成所有 LED 的实测值。',
+  goal:'保持红色 LED、3.3 V 和 330 Ω。正接和反接各记一次，比较电流及 A 对 K 的电压。',targets:['正接','反接']},
+ {short:'半波整流',title:'负半周去哪儿了？',lead:'信号源的电压每秒往返 50 次。慢放一个周期，看看电阻两端留下哪半边波形。',board:'半波整流',pick:'比较整流管',types:['diode','schottky'],
+  why:'为什么只剩半边波形？',physics:'正接时，输入超过导通拐点，电流才明显流过负载。负半周二极管反偏，几乎全部输入电压由它承担。换向后，电流通过电阻的方向随之反过来，输出变为负脉冲。',
+  how:'低压整流为什么常选肖特基？',selection:'肖特基用金属与半导体接触形成势垒。在这里，同一输入下它少分走一些电压，留给负载的更多。选实物还要比较反向耐压、工作温度下的漏电、允许电流和散热。',
+  ask:'这已经是平稳的直流电源了吗？',answer:'输出虽然只有一种极性，每个周期仍会回到零。储能电容能在二极管截止后给负载供电，让纹波变小。这里没有滤波电容，也没有稳压器。',
+  goal:'保持正接，拖到 5 ms 的正峰值，分别记下普通硅管与肖特基的输出。哪颗留给负载的电压更多？',targets:['硅管峰值','肖特基峰值']},
+ {short:'断电续流',title:'开关断了，线圈电流往哪儿走？',lead:'先看通电时的回路，再慢放开关断开的瞬间。重点看电流方向和开关上端电压。',board:'线圈与开关',pick:'换一颗续流管',types:['diode','schottky'],
+  why:'开关断了，为什么还有电流？',physics:'电感的电流不能突变。开关断开后，线圈两端电压改变极性，原本反偏的二极管导通，电流经线圈和二极管绕行，储存的磁场能量转化成热。回流不再经过电源或开关。',
+  how:'怎样在开关保护和释放速度之间取舍？',selection:'把二极管并在线圈两端，K 接电源正端，A 接开关节点。相同初始电流下，压降较小的续流管使节点电压更低，电流也衰减得更慢。还要检查反压、初始续流电流和重复脉冲热量。',
+  ask:'拿掉续流管，能算出开关会承受几伏吗？',answer:'只给线圈电感和电流还不够。寄生电容、器件击穿和其他泄放路径都会改变峰值，这里不给出虚构的无保护读数。实际继电器还存在机械释放延时。',
+  goal:'把时间停在 0 ms（刚断开），两种续流管各记录一次。比较开关电压和电流归零所需的时间。',targets:['硅管断电','肖特基断电']},
+ {short:'浪涌钳位',title:'浪涌来了，哪颗 TVS 能守住节点？',lead:'5 V 电源上叠加一个短脉冲。假设后级要求节点不超过 7.50 V，换一颗保护管试试。',board:'单向 TVS',pick:'选择保护方案',types:['none','low','high'],
+  why:'TVS 为什么要反向接入？',physics:'单向 TVS 的 K 接正电源节点，A 接地。正常时反偏，几乎不分流。正浪涌使它进入设计允许的反向击穿区，电流经 TVS 流向地，源阻抗上出现压降，限制了节点电压。',
+  how:'为什么不能只看标称电压？',selection:'先确认持续工作电压允许正常供电，再看击穿区间与指定脉冲电流下的钳位电压。还要核对脉冲波形、能量、温度和布线。这里的 6 V、9 V 是模型拐点，不是器件的持续工作电压。',
+  ask:'拐点是 6 V，节点就会一直停在 6 V 吗？',answer:'导通后还有动态电阻，浪涌越强，钳位电压越高。试着把源阻抗从 5 Ω 降到 2 Ω。TVS 只用于这里的短脉冲，不能替代连续过压保护或稳压器。',
+  goal:'保持源阻抗 5 Ω，把光标放到峰值 10 µs，先记下未保护的读数，再记录能守住 7.50 V 的方案。',targets:['无保护','有效钳位']}
+];
+const descriptions={
+ led:'红色 LED 把电能转为光。图中外射的两支箭头代表发光，亮度用电流大小示意。',
+ diode:'普通硅管常用于整流。示意实物的浅色环靠近 K 端，对应电路符号里的横杠。',
+ schottky:'肖特基在本模型中有更低的正向压降。封装相似不代表型号相同，请根据标记核对规格。',
+ none:'先看没有 TVS 的节点。假设后级输入阻抗极高，源阻抗几乎不分压。',
+ low:'候选 A 的反向拐点为 6 V，动态电阻为 0.4 Ω。观察浪涌峰值时它分走多少电流。',
+ high:'候选 B 的反向拐点为 9 V，动态电阻为 0.4 Ω。导通不一定意味着后级得到了有效保护。'
+};
+const states=lessons.map((_,i)=>initial(i));
+const records=[];
+let n=0,playing=false,request=0,last=0,elapsed=0;
+let motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(x,d=2)=>(Math.abs(x)<.5*10**-d?0:x).toFixed(d).replace('-','−');
+const unit=i=>i===3?'µs':'ms';
+const label=type=>devices[type]?.label||({none:'不安装',low:'候选 A',high:'候选 B'})[type];
+const timeText=(i,s)=>i===2&&s.t<0?'通电':fmt(s.t,i===2?2:1)+' '+unit(i);
+const data=(i,s,q)=>[
+ [['回路电流',q.amps*1000,'mA'],['A 对 K 电压',q.vak,'V'],['电阻压降',q.out,'V']],
+ [['负载输出',q.out,'V'],['输入电压',q.source,'V'],['负载电流',q.amps*1000,'mA']],
+ [['线圈电流',q.amps*1000,'mA'],['开关电压',q.out,'V'],['归零时间',q.end,'ms']],
+ [['节点电压',q.out,'V'],['浪涌输入',q.source,'V'],['分流电流',q.amps,'A']]
+][i];
+function art(kind){
+ const strip='<path d="M4 31H120" stroke="#879a9c" stroke-width="5"/><path d="M4 30H120" stroke="#d1dddd" stroke-width="2"/>';
+ let shape=strip+'<rect x="32" y="17" width="60" height="28" rx="5" fill="#27393b"/><rect x="34" y="19" width="56" height="10" rx="3" fill="#41595c"/><path d="M78 17V45" stroke="#d1dedd" stroke-width="8"/>';
+ if(kind==='led')shape='<path d="M51 37V59M73 37V54" stroke="#899696" stroke-width="5"/><path d="M40 42V25a22 22 0 1 1 44 0v17" fill="#bb332d"/><path d="M44 39V24Q45 6 62 6T80 39" fill="#f2523e"/><path d="M49 27Q48 15 58 12" fill="none" stroke="#ffbb9c" stroke-width="6" stroke-linecap="round"/><rect x="35" y="37" width="54" height="8" rx="3" fill="#a72f25"/>';
+ if(kind==='none')shape='<rect x="18" y="19" width="26" height="23" rx="3" fill="#91a09c"/><rect x="80" y="19" width="26" height="23" rx="3" fill="#91a09c"/><path d="M44 30H80" stroke="#829588" stroke-width="2" stroke-dasharray="4 4"/>';
+ if(['schottky','low','high'].includes(kind))shape='<rect x="15" y="20" width="94" height="23" rx="3" fill="#8b9c9e"/><path d="M16 24H108" stroke="#d7dede" stroke-width="5"/><rect x="29" y="11" width="66" height="40" rx="5" fill="#1c3034"/><rect x="31" y="13" width="62" height="32" rx="3" fill="#384b4c"/><rect x="78" y="13" width="8" height="32" fill="#d6dfd8"/><text x="54" y="35" text-anchor="middle" style="fill:#f7f4e9;font:600 14px monospace">'+(kind==='schottky'?'S':kind==='low'?'A':'B')+'</text>';
+ return '<svg aria-hidden="true" viewBox="0 0 124 62">'+shape+'</svg>';
+}
+const wire=d=>'<path d="'+d+'" class="wire"/>';
+const dot=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#ffbe67"/>';
+const tx=(x,y,t,c='',anchor='middle')=>'<text class="'+c+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+const ground=(x,y)=>wire('M'+x+' '+y+'v9m-14 0h28m-23 5h18m-13 5h8');
+const flow=d=>'<path d="'+d+'" class="flow"/>';
+function symbol(x,y,rotation,type,bright=0){
+ const bar=type==='schottky'?'M17 -19h-6v38H5':(type==='high'||type==='low')?'M18 -24l-7 5v38l-7 5':'M11 -19v38';
+ return '<g transform="translate('+x+' '+y+') rotate('+rotation+')">'+
+ (bright?'<circle r="53" fill="url(#glow)" opacity="'+Math.min(.98,.3+bright*100)+'"/>':'')+
+ wire('M-36 0H-14M11 0H36')+'<path d="M-14 -18L11 0l-25 18Z" fill="'+(bright?'#ff815e':'#e0f6ed')+'"/>'+wire(bar)+
+ (type==='led'?'<path d="M-5 -17l11 -13m-6 1 6 -1v6M6 -12l11 -13m-6 1 6 -1v6" stroke="'+(bright?'#ffb376':'#cadfda')+'" stroke-width="2" fill="none"/>':'')+'</g>';
+}
+function power(x,y,ac=false){
+ return '<circle cx="'+x+'" cy="'+y+'" r="23" class="wire"/>'+
+ (ac?wire('M'+(x-15)+' '+y+'q7 -22 15 0t15 0'):tx(x,y-4,'+')+tx(x,y+15,'−'));
+}
+const rect=(x,y,rot=0)=>'<rect x="-27" y="-8" width="54" height="16" class="wire" transform="translate('+x+' '+y+') rotate('+rot+')"/>';
+function draw(s,q){
+ const on=Math.abs(q.amps)>1e-9;
+ let g='<defs><radialGradient id="glow"><stop stop-color="#fc6546"/><stop offset="1" stop-color="#ff6222" stop-opacity="0"/></radialGradient></defs>';
+ let desc='',legend='',status='';
+ if(n<=1){
+  const flip=s.flip, type=s.type;
+  const sign=q.amps<0;
+  g+=wire('M78 93V54H184M256 54H370V89M370 143V182H78V139')+power(78,116,n===1)+rect(370,116,90)+ground(220,182)
+    +symbol(220,54,flip?180:0,type,type==='led'?q.amps:0)
+    +tx(166,42,flip?'K':'A','code')+tx(275,42,flip?'A':'K','code')
+    +tx(220,flip&&type==='led'?106:96,label(type))+tx(220,flip&&type==='led'?126:117,type==='led'?'LED1':'D1','sub')
+    +tx(44,112,n===0?'直流':'交流','sub','end')+tx(44,133,n===0?fmt(s.v,1)+'V':'50Hz','code','end')
+    +tx(392,111,'R1','sub','start')+tx(392,133,s.R===1000?'1 kΩ':s.R+' Ω','code','start')
+    +dot(370,68)+dot(370,164)+tx(347,73,'+','code')+tx(347,169,'−','code')
+    +tx(220,168,n===1?'电阻两端测输出':'常规电流方向','sub');
+  if(on)g+=flow(sign?'M78 139V182H370V54H256M184 54H78V93':'M78 93V54H184M256 54H370V182H78V139')+
+    '<path d="'+(sign?'M129 47l-14 7 14 7Z':'M115 47l14 7-14 7Z')+'" fill="#68e4bc"/>';
+  status=on?'正向导通':q.vak<-.0001?'反向截止':'未导通';
+  desc=label(type)+(flip?'的 K 端接电源上端':'的 A 端接电源上端')+'，右侧电阻上正下负为测量参考方向。';
+  legend='黄点为电阻测点';
+ }else if(n===2){
+  const closed=s.t<0;
+  g+=wire('M71 87V29H368V56M368 128V151H214M214 29V41M214 95V100q-30 6 0 12q-30 6 0 12q-30 6 0 12V158M214 193V201H71V133')
+    +power(71,110)+ground(140,201)+rect(214,68,90)+symbol(368,92,-90,s.type)
+    +tx(40,115,'5V','code','end')+tx(184,72,'100 Ω','code','end')+tx(172,122,'100 mH','code','end')
+    +tx(392,61,'K','code')+tx(392,130,'A','code')+tx(314,98,'D1')+tx(278,177,'开关节点','sub','start')
+    +tx(175,182,'S1','sub')+dot(214,29)+dot(214,151)+dot(214,158)+dot(214,193)
+    +wire(closed?'M214 158V193':'M214 193l22 -27');
+  if(closed)g+=flow('M71 87V29H214V99M214 136V201H71V133');
+  else if(on)g+=flow('M214 29V99M214 136V151H368V128M368 56V29H214');
+  if(on)g+='<path fill="#68e4bc" d="M230 108h10l-5 13Z"/>';
+  status=closed?'通电稳定':on?'关断续流':'已释放';
+  desc='线圈串联绕组电阻，D1 的 K 接 5 V，A 接开关节点。'+(closed?'S1 闭合，电流流向地。':on?'S1 已断开，电流经 D1 向上续流。':'线圈电流已归零。');
+  legend='黄点为节点与触点';
+ }else{
+  g+=wire('M82 91V47H178M232 47H388M82 137V181H388')+rect(205,47)+power(82,114)+ground(205,181)
+   +tx(205,28,'源阻抗 '+s.R+' Ω','code')+tx(46,105,'浪涌','sub','end')+tx(58,128,fmt(q.source,1)+'V','code','end')
+   +dot(388,47)+dot(388,181)+tx(390,79,'+','code')+tx(390,159,'−','code')+tx(391,110,'后级','sub')+tx(391,131,'测点','sub');
+  if(s.type!=='none'){
+   g+=symbol(292,114,-90,s.type)+wire('M292 47V78M292 150V181')+dot(292,47)+dot(292,181)
+     +tx(319,83,'K','code')+tx(319,156,'A','code')+tx(216,110,'TVS')+tx(216,133,s.type==='low'?'拐点 6 V':'拐点 9 V','sub');
+   if(on)g+=flow('M82 91V47H292V78M292 150V181H82V137')+'<path d="M271 92h10l-5 12Z" fill="#68e4bc"/>';
+  }else g+=tx(223,121,'未接保护管','sub');
+  status=q.out>7.5?'超过上限':on?'反向钳位':'未超上限';
+  desc='电源通过源阻抗连接后级。'+(s.type==='none'?'无保护。':'单向 TVS 的 K 接节点，A 接地。');
+  legend='黄点为输入测点';
+ }
+ $('circuit').innerHTML=g;
+ if(playing)for(const mark of $('circuit').querySelectorAll('.flow'))mark.style.animationDelay='-'+(elapsed%1650)+'ms';
+ $('circuit').setAttribute('aria-label',desc+status);
+ $('legend').innerHTML='<b>'+(on?'●　常规电流':'○　无明显电流')+'</b> 流动仅示方向<span>'+legend+'</span>';
+ $('status').textContent=status;$('status').classList.toggle('dim',!on);
+}
+function plot(s,q){
+ const lo=n===2?-1:0, hi=limits[n], max=[0,4,55,13][n],min=n===1?-4:0;
+ const x=t=>47+(t-lo)*406/(hi-lo),y=v=>97-(v-min)*67/(max-min);
+ const main=p=>n===2?p.amps*1000:p.out;
+ const label1=n===2?'线圈电流 / mA':(n===1?'负载':'节点')+' / V';
+ const label2=n===2?'':'输入 / V';
+ const trace=f=>Array.from({length:241},(_,i)=>{
+   const t=lo+(hi-lo)*i/240;
+   return (i===0?'M':'L')+x(t).toFixed(2)+' '+y(f(point(n,s,t))).toFixed(2)
+ }).join(' ');
+ const path=(d,color,extra='')=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.3" '+extra+'/>';
+ let g=tx(47,18,label1,'','start')+tx(200,18,label2,'code','start');
+ for(const t of n===2?[-1,0,1,2,3,4]:[0,5,10,15,20]){
+   g+=path('M'+x(t)+' 30V98','#23454a')+tx(x(t),117,String(t),'sub')
+ }
+ for(const v of [min,0,max].filter((v,i,a)=>a.indexOf(v)===i)){
+   g+=path('M47 '+y(v)+'H453','#3b595e')+tx(39,y(v)+5,v,'sub','end');
+ }
+ if(n===3)g+=path('M47 '+y(7.5)+'H453','#ff9977','stroke-dasharray="3 4"')+tx(55,y(7.5)-4,'上限 7.5 V','sub','start');
+ if(n!==2)g+=path(trace(p=>p.source),'#ffbe67','stroke-dasharray="6 4"');
+ g+=path(trace(main),'#68e4bc')+path('M'+x(s.t)+' 26V99','#f9f5e9','stroke-dasharray="2 3"')+
+  '<circle r="5.4" cx="'+x(s.t)+'" cy="'+y(main(q))+'" fill="#68e4bc" stroke="#08232a" stroke-width="2"/>';
+ $('wave').innerHTML=g;
+ $('wave').setAttribute('aria-label',label1+' 随时间变化，当前 '+timeText(n,s)+' 为 '+fmt(main(q)));
+ $('clock').textContent=timeText(n,s);$('time').value=s.t;
+ $('time').setAttribute('aria-valuetext',timeText(n,s));
+}
+function explanation(s,q){
+ const dev=devices[s.type];
+ if(n<2){
+  $('formula').textContent='I = max(0, (正向施加电压 − '+dev.k+' V) ÷ ('+s.R+' Ω + '+dev.r+' Ω))。当前通过管子的电流大小为 '+fmt(Math.abs(q.amps)*1000)+' mA。';
+  $('boundary').textContent='反接时把电源电压取反，再代入上式。理想化忽略漏电与普通管反向击穿。实物需核对反向极限，不用反向加压试探损坏点。';
+  if(!n){
+   if(s.v===0)return '现在电源为零。拉高电压，再比较同一电压下的两个方向。';
+   if(s.flip)return 'K 端电位更高。电流几乎为零，电阻上几乎没有压降，A 对 K 的电压为负。';
+   if(!q.amps)return '方向正确，但电压没有越过模型拐点。试着提高电源电压。';
+   return '电源 '+fmt(s.v)+' V = 管压降 '+fmt(q.vak)+' V + 电阻压降 '+fmt(q.out)+' V。'+(s.type==='led'?'增大电阻，灯会变暗。':'这颗管子导电，但不发光。');
+  }
+  return (Math.abs(q.amps)<1e-9?'此刻没有明显电流，输出约为零。':q.amps>0?'电流从上向下经过电阻，输出为正。':'电流从下向上经过电阻，输出为负。')+'电阻上端相对下端为输出，输入峰值 3.3 V，频率 50 Hz。';
+ }
+ if(n===2){
+  $('formula').textContent='通电稳定时 I₀ = 5 V ÷ 100 Ω = 50 mA。取 L = 0.1 H，R = '+(s.R+dev.r)+' Ω，Vf = '+dev.k+' V。断开后 I = (I₀ + Vf/R) × exp(−Rt/L) − Vf/R，t 用秒。降至 0 后停止。';
+  $('boundary').textContent='电阻为绕组电阻与二极管斜率电阻之和。开关电压为上端对地电压。当前磁场储能 ½LI² 约为 '+fmt(q.energy*1e6,1)+' µJ。忽略寄生参数。';
+  return s.t<0?'开关闭合，线圈电流已稳定。此时 K 电位高于 A，二极管截止。':q.amps>0?'关断后电流方向不变，二极管由下向上导通。开关上端比电源正端高 '+fmt(q.out-5)+' V。':'电流已归零。开关仍然断开，上端回到 5 V。';
+ }
+ $('formula').textContent=s.type==='none'?'后级输入近似开路，未装 TVS 时，节点电压等于输入电压。':'分流电流 = max(0, (输入 − '+(s.type==='low'?6:9)+' V) ÷ ('+s.R+' Ω + 0.4 Ω))。节点电压 = 输入 − 分流电流 × 源阻抗。';
+ $('boundary').textContent='忽略漏电、结电容和热效应。此刻管上功率为 '+fmt(q.power)+' W，只是瞬时值。脉冲波形为本课假设，不能据此判定实物的耐受能力。';
+ return (q.out>7.5?'已超过后级上限。':q.amps>0?'正在分流，节点此刻在限值内。':'此刻没有分流。')+'整个脉冲最高达到 '+fmt(point(3,s,10).out)+' V。'+(point(3,s,10).out<=7.5?'本题电压检查通过。':'本题电压检查未通过。');
+}
+function junction(s,q){
+ const hide=n!==0||s.type==='schottky';
+ $('pn').hidden=hide;if(hide)return;
+ const reverse=s.flip&&s.v>0,on=q.amps>0;
+ const w=reverse?108:s.v===0?60:on?26:44;
+ const info=reverse?'反向偏置，耗尽层变宽':on?'正向导通，耗尽层变窄':s.v?'正向偏置，电流仍很小':'没有外加电压';
+ $('pnNote').textContent=info+'。'+(on?'电子从 N 区向 P 区注入，空穴从 P 区向 N 区注入。两种运动产生的常规电流都从 A 到 K。':'耗尽层里可以移动的载流子很少。这里忽略微小漏电。')+' 为了比较，固定把 A 画在左边。图示不按比例。';
+ $('pnFlip').textContent=s.flip?'恢复正接':'换成反接';
+ const sign=reverse?'−':s.v?'+':'0',other=reverse?'+':s.v?'−':'0';
+ let diagram='<rect x="0" y="24" width="420" height="104" rx="12" fill="#d9f0e7"/><path fill="#f9e3c3" d="M210 24H408a12 12 0 0 1 12 12V116a12 12 0 0 1-12 12H210Z"/>'+
+  '<rect x="'+(210-w/2)+'" y="24" width="'+w+'" height="104" fill="#afbec0"/>'+
+  tx(50,16,'A（'+sign+'）')+tx(210,16,'耗尽层')+tx(373,16,'K（'+other+'）')+
+  tx(66,53,'P 区')+tx(354,53,'N 区')+tx(80,151,'＋ 空穴')+tx(340,151,'− 电子');
+ for(const left of [true,false])for(let i=0;i<5;i++){
+   const moving=on&&i>=3;
+   const pos=moving?[150,66+36*(i-3)]:[[36,84],[90,100],[112,62],[143,82],[40,113]][i];
+   const x=left?pos[0]:420-pos[0],y=pos[1];
+   diagram+='<g class="'+(moving?'carrier '+(left?'hole':'electron'):'')+'" style="animation-delay:-'+(i===3?1.3:0)+'s">'+
+    '<circle cx="'+x+'" cy="'+y+'" r="10" fill="'+(left?'#03695d':'#80430d')+'"/>'+
+    '<path stroke="white" stroke-width="2" d="M'+(x-5)+' '+y+'h10'+(left?'m-5 -5v10':'')+'"/></g>';
+ }
+ $('junction').innerHTML=diagram;
+ $('junction').setAttribute('aria-label',info+'，P 区接 A、N 区接 K');
+}
+function target(i,s){
+ if(i===0)return s.type==='led'&&s.R===330&&s.v===3.3?Number(s.flip):-1;
+ if(i===1)return s.t===5&&!s.flip?Number(s.type==='schottky'):-1;
+ if(i===2)return s.t===0?Number(s.type==='schottky'):-1;
+ return s.t===10&&s.R===5?(s.type==='none'?0:point(3,s).out<=7.5?1:-1):-1;
+}
+const landmarks=[[],[[5,'正峰 5 ms'],[10,'过零 10 ms'],[15,'负峰 15 ms']],
+ [[-1,'通电'],[0,'刚断开'],[1,'1 ms 后'],[4,'4 ms 后']],
+ [[0,'正常供电'],[10,'脉冲峰值'],[20,'脉冲结束']]];
+const findings=[
+ '反接后，电流约为零，3.30 V 几乎全落在 LED 两端。比较读数时记得看电压的正负号。',
+ '相同输入峰值下，肖特基留给负载约 2.95 V，普通硅管约 2.60 V，差约 0.35 V。',
+ '本题中肖特基让开关峰值电压更低，但耗散同样的初始储能用时更长。压降低并不总是更好。',
+ '不装保护时峰值 12 V，候选 A 将其限制在约 6.44 V。候选 B 也导通，峰值却超过后级上限。'
+];
+function progress(){
+ let total=0;
+ lessons.forEach((l,i)=>{
+  const flags=l.targets.map((_,k)=>records.some(r=>r.n===i&&target(i,r.s)===k));
+  const pass=flags.every(Boolean);
+  if(pass)total++;
+  const mode=$('modes').children[i];
+  mode.classList.toggle('passed',pass);
+  mode.firstElementChild.textContent=pass?'✓':'0'+(i+1);
+  $('bars').children[i].classList.toggle('ok',pass);
+  if(n!==i)return;
+  $('finding').hidden=!pass;
+  $('finding').textContent=pass?findings[i]:'';
+  $('goalTitle').textContent='任务 0'+(n+1)+'　'+(pass?'对比完成':'留下两组证据');
+  $('checkState').textContent=l.targets.map((name,k)=>(flags[k]?'✓ ':'○ ')+name).join('　');
+ });
+ $('score').textContent=total+' / 4';
+ $('jump').textContent='查看测量记录（'+records.length+'） ↓';
+ $('guide').textContent=(total===4?'四项对比均已完成。':'换一个条件再测，观察哪些读数跟着变。')+'记录只保留在本页，关闭前请导出。';
+ $('undo').disabled=$('csv').disabled=!records.length;
+ $('rows').replaceChildren();
+ for(const r of records.slice().reverse()){
+   const li=document.createElement('li');
+   for(const [tag,v] of [['b',lessons[r.n].short],['span',r.setting],['span',r.reading]]){
+    const el=document.createElement(tag);el.textContent=v;li.append(el);
+   }
+   li.lastChild.className='readings';$('rows').append(li);
+ }
+}
+function drawPanel(){
+ const s=states[n],q=point(n,s);
+ $('vlabel').textContent=fmt(s.v,1)+' V';
+ $('voltage').value=Math.round(s.v*10);
+ $('voltage').setAttribute('aria-valuetext',$('vlabel').textContent);
+ $('direct').setAttribute('aria-pressed',String(!s.flip));
+ $('reverse').setAttribute('aria-pressed',String(s.flip));
+ for(const b of $('values').children)b.setAttribute('aria-pressed',String(+b.dataset.r===s.R));
+ for(const b of $('choices').children)b.setAttribute('aria-pressed',String(b.dataset.type===s.type));
+ for(const b of $('moments').children)b.setAttribute('aria-pressed',String(+b.dataset.t===s.t));
+ $('tip').textContent=descriptions[s.type];
+ $('meters').innerHTML=data(n,s,q).map(([key,v,u])=>'<section><p>'+key+'</p><strong>'+fmt(v)+'</strong><small>'+u+'</small></section>').join('');
+ $('observation').textContent=explanation(s,q);
+ draw(s,q);junction(s,q);
+ if(n>0)plot(s,q);
+}
+function load(i){
+ stop();n=i;
+ const l=lessons[i];
+ for(const [id,key] of Object.entries({title:'title',lead:'lead',boardTitle:'board',pick:'pick',why:'why',physics:'physics',how:'how',selection:'selection',question:'ask',answer:'answer',goal:'goal'})){
+   $(id).textContent=l[key];
+ }
+ $('feedback').textContent='';
+ for(const [j,b] of [...$('modes').children].entries())b.setAttribute('aria-pressed',String(i===j));
+ $('choices').style.gridTemplateColumns='repeat('+l.types.length+',minmax(0,1fr))';
+ $('choices').innerHTML=l.types.map(type=>{
+   const hint=devices[type]?'拐点 '+devices[type].k.toFixed(2)+' V':type==='none'?'开路':'拐点 '+(type==='low'?'6':'9')+' V';
+   return '<button data-type="'+type+'">'+art(type)+label(type)+'<small>'+hint+'</small></button>';
+ }).join('');
+ $('source').hidden=n!==0;$('orientation').hidden=n>1;$('resistance').hidden=n===1||n===2;
+ $('rlabel').textContent=n===3?'脉冲源阻抗':'限流电阻 R1';
+ $('values').innerHTML=(n===3?[2,5,10]:[220,330,1000]).map(v=>'<button data-r="'+v+'">'+(v===1000?'1 kΩ':v+' Ω')+'</button>').join('');
+ $('project').hidden=n>1;$('scope').hidden=n===0;
+ $('moments').innerHTML=landmarks[n].map(([t,label])=>'<button data-t="'+t+'">'+label+'</button>').join('');
+ $('time').min=n===2?-1:0;$('time').max=limits[n];$('time').step=n===2 ? .05 : .1;
+ $('tname').textContent='时间 / '+unit(n);
+ $('next').textContent=n===3?'看记录 ↓':'下一项 →';
+ $('theory').open=$('try').open=false;
+ progress();drawPanel();
+}
+function record(){
+ stop();
+ const s={...states[n]}, q=point(n,s);
+ const setting=label(s.type)+' · '+(n<2?(s.flip?'反接':'正接')+' · ':'')+(n===0?fmt(s.v,1)+' V':timeText(n,s))+' · '+s.R+' Ω';
+ const values=data(n,s,q);
+ const reading=values.map(([key,v,u])=>key+' '+fmt(v)+' '+u).join('  /  ');
+ const duplicate=records.some(r=>r.setting===setting&&r.n===n);
+ if(!duplicate){
+  records.push({n,s,setting,reading,values});progress();
+ }
+ $('feedback').textContent=(duplicate?'这组已记录。':'已记录。')+(target(n,s)<0?'本次是自由测量，任务条件见实验图下方。':'对照实验图下的任务，查看已测条件。');
+}
+function download(body,mime,file){
+ const url=URL.createObjectURL(new Blob([body],{type:mime}));
+ const link=document.createElement('a');link.href=url;link.download=file;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function stop(){
+ cancelAnimationFrame(request);playing=false;$('play').textContent='慢放';
+}
+function step(stamp){
+ if(!playing)return;
+ if(last!==null)elapsed+=Math.min(stamp-last,100);
+ last=stamp;
+ const s=states[n],lo=n===2?-1:0,factor=n===2?20:10;
+ const t=Math.min(limits[n],lo+elapsed*(limits[n]-lo)/9000);
+ const sample=Math.round(t*factor)/factor;
+ if(s.t!==sample){s.t=sample;drawPanel()}
+ if(t>=limits[n])stop();else request=requestAnimationFrame(step);
+}
+function change(fields){
+ stop();Object.assign(states[n],fields);$('feedback').textContent='';drawPanel();
+}
+function flowControl(){
+ $('motion').textContent=motion?'暂停流动':'显示流动';
+ $('circuit').classList.toggle('paused',!motion);
+ $('junction').classList.toggle('paused',!motion);
+ $('pnPause').textContent=motion?'暂停示意':'播放示意';
+ $('pn').classList.toggle('opt-in',motion);
+ document.querySelector('.board').classList.toggle('opt-in',motion);
+}
+$('modes').innerHTML=lessons.map(l=>'<button><small></small>'+l.short+'</button>').join('');
+$('bars').innerHTML=lessons.map(()=>'<i></i>').join('');
+[...$('modes').children].forEach((b,i)=>b.onclick=()=>load(i));
+$('choices').onclick=e=>{
+ const b=e.target.closest('button');if(b)change({type:b.dataset.type});
+};
+$('values').onclick=e=>{
+ const b=e.target.closest('button');if(b)change({R:Number(b.dataset.r)});
+};
+$('direct').onclick=()=>change({flip:false});
+$('reverse').onclick=()=>change({flip:true});
+$('voltage').oninput=e=>change({v:Number(e.target.value)/10});
+$('time').oninput=e=>change({t:Number(e.target.value)});
+$('moments').onclick=e=>{
+ if(e.target.dataset.t!==undefined)change({t:Number(e.target.dataset.t)});
+};
+$('record').onclick=record;
+$('reset').onclick=()=>{states[n]=initial(n);load(n);$('feedback').textContent='本项已重置，之前的测量记录仍保留。'};
+$('undo').onclick=()=>{records.pop();progress();$('feedback').textContent='';};
+$('csv').onclick=()=>{
+ const rows=[['实验','条件','测量一','测量二','测量三','来源'],...records.map(r=>[lessons[r.n].short,r.setting,
+ ...r.values.map(([key,v,u])=>key+' '+fmt(v,4)+' '+u),'PulseLab 1.3 教学仿真'])];
+ download('\uFEFF'+rows.map(line=>line.join(',')).join('\r\n'),'text/csv;charset=utf-8','PulseLab-1.3-测量记录.csv');
+};
+$('project').onclick=()=>{
+ stop();
+ download(JSON.stringify(project(n,states[n]),null,2),'application/json','PulseLab-1.3-'+lessons[n].short+'.json');
+ $('feedback').textContent='已生成工程。导入会替换自由草稿，先导出原稿，再按 Ctrl+O 打开。';
+};
+$('next').onclick=()=>{
+ if(n<3){load(n+1);$('modes').children[n].focus({preventScroll:true});window.scrollTo(0,0)}
+ else {$('records').focus();$('records').scrollIntoView()}
+};
+$('motion').onclick=()=>{motion=!motion;flowControl()};
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ const lo=n===2?-1:0,s=states[n];
+ if(s.t>=limits[n])s.t=lo;
+ elapsed=(s.t-lo)*9000/(limits[n]-lo);last=null;playing=true;$('play').textContent='暂停';
+ $('feedback').textContent='';request=requestAnimationFrame(step);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('pnFlip').onclick=()=>change({flip:!states[0].flip});
+$('pnPause').onclick=()=>$('motion').click();
+flowControl();load(0);
+</script></body></html>
