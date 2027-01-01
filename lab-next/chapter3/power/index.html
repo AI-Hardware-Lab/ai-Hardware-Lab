@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLab · 3.2 供电和稳压</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f39;--green:#006e5b;--mute:#526968;--edge:#d4e2dc;--mint:#e2f5eb;--gold:#ffc374}
+body{margin:0;color:var(--ink);background:#f2f5f1;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1{font-size:clamp(25px,3vw,32px);line-height:1.3}
+h2{scroll-margin-top:18px;font-size:21px;line-height:1.45}
+h3,legend{font-size:16px;font-weight:700;padding:0}
+button{min-height:44px;border-radius:10px;color:inherit;font:inherit;font-size:14px;font-weight:650;background:white;border:1px solid #afc6c1;cursor:pointer;padding:9px 13px;line-height:1.45}
+button:hover:enabled{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{cursor:default;color:#647674;background:#f4f7f5}
+:focus-visible{outline:3px solid #db851c;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1150px,100% - 44px);margin:auto}
+header{background:white;border-bottom:1px solid var(--edge)}
+header .wrap,.bar,.row,.foot,nav{display:flex;align-items:center;gap:10px}
+header .wrap,.bar,.foot{justify-content:space-between}
+header .wrap{min-height:65px}
+.brand{display:flex;align-items:center;gap:9px;font:bold 21px system-ui;letter-spacing:-.6px}
+.brand svg{width:32px}
+.tag{font-size:13px;color:var(--green);border-left:1px solid var(--edge);padding-left:12px;font-weight:650}
+#reset{border:0;color:var(--green);padding:8px}
+.bar{margin:25px 0 19px;flex-wrap:wrap}
+.bar p{margin-top:6px;color:var(--mute)}
+#progress{font-size:14px;font-weight:700;color:var(--green)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+nav button{display:flex;align-items:center;gap:10px;padding:11px 14px;border-color:var(--edge);text-align:left}
+nav button[aria-current]{background:#123d40;color:white;border-color:#123d40}
+nav span{display:grid;place-items:center;color:var(--green);width:25px;height:25px;background:var(--mint);border-radius:50%;font:700 13px system-ui}
+nav [aria-current] span{background:var(--gold);color:#173a39}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:18px}
+section,details{background:white;border:1px solid var(--edge);border-radius:17px;min-width:0}
+aside{min-width:0;display:grid;gap:15px}
+figure{border-radius:17px;color:#fff;background:#102f39;overflow:hidden}
+figcaption{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:650}
+#mode{border-radius:6px;color:#a6f6db;background:#204852;padding:4px 8px;font-size:13px}
+#circuit{background:radial-gradient(#28515a .8px,transparent 1px) center/16px 16px}
+#circuit svg{display:block;width:100%;max-width:615px;margin:auto}
+#circuit text{fill:#edfbfb;font:600 16px "Microsoft YaHei UI",sans-serif}
+#circuit .sub{font-size:14px;fill:#bad6dc}
+#circuit .hot{fill:#ffd19a}
+#circuit .cool{fill:#8bf0d1}
+#circuit .point{fill:#ffdb93;font:700 14px ui-monospace,monospace}
+#circuit .part{fill:#183f49;stroke:#699499;stroke-width:1.5}
+#circuit .wire{stroke:#89e4c6;fill:none;stroke-width:2.5;stroke-linejoin:round}
+#circuit .power{stroke:var(--gold)}
+#circuit .pin{stroke:#ffc374;stroke-width:2.5;fill:#102f39}
+#circuit .active{fill:#ffc374;stroke:white;stroke-width:3}
+#caption{border-top:1px solid #31505a;color:#cce4e6;padding:14px 20px;font-size:14px}
+#work,.guide{padding:22px}
+#work>p,.guide p{margin-top:7px;color:var(--mute)}
+#work>div{margin-top:16px}
+.row{flex-wrap:wrap;gap:7px}
+fieldset{min-width:0;padding:0;border:0;margin-top:15px}
+legend{margin-bottom:7px}
+.row button{flex:auto}
+.stack{display:grid;gap:7px}
+.stack button{text-align:left}
+small{display:block;font-weight:400;font-size:13px;line-height:1.55;margin-top:4px}
+small,td:first-child{color:var(--mute)}
+button[aria-pressed=true] small{color:#dcfff2}
+.box{border:1px solid var(--edge);padding:13px 15px;border-radius:12px;background:#f5f8f6;font-size:14px}
+#note{padding:12px 14px;font-size:14px;background:#eaf1f7;border-radius:10px;color:#284d6a}
+#note.good{background:#def5e8;color:#085445}
+#note.warn{background:#fff0d8;color:#894207}
+#next{margin-top:13px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 5px;border-bottom:1px solid var(--edge)}
+td:not(:first-child),th:not(:first-child){text-align:right}
+#meter{background:#153640;padding:13px 17px;color:#b8eadb;border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+#reading{color:#fff;font:700 25px/1.4 ui-monospace,monospace}
+#probes button{font-family:ui-monospace,monospace}
+#book{margin-top:10px}
+#book .now{background:var(--mint)}
+.guide{font-size:14px}
+summary{cursor:pointer;color:var(--green);font-weight:650;line-height:1.6}
+details{padding:13px 18px;margin-top:16px;font-size:14px}
+details p{margin:10px 0}
+.foot{margin:17px 0 28px;color:var(--mute);font-size:13px}
+@media(max-width:970px){
+ .wrap{width:calc(100% - 28px)}
+ main{gap:12px}
+ #work,.guide{padding:16px}
+}
+@media(max-width:800px){
+ .wrap{max-width:625px}
+ main{grid-template-columns:1fr}
+ aside{display:contents}
+ .guide{grid-row:3}
+ nav button{justify-content:center;padding:9px 5px;gap:6px}
+ .bar{margin:16px 0}
+ figcaption,#caption{padding:10px 14px}
+}
+@media(max-width:570px){
+ .wrap{width:calc(100% - 24px)}
+ .tag{display:none}
+ nav{grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+ header .wrap{min-height:53px}
+ .bar p{font-size:14px}
+ #progress{font-size:13px}
+ #work,.guide{padding:14px}
+ td,th{padding:8px 2px;font-size:13px}
+ .row button{padding-inline:8px}
+ .foot{flex-wrap:wrap}
+ #circuit svg{max-width:400px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="row"><div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#006e5b"/><path d="M5 19H12L16 8 21 28 25 17H31" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round"/></svg>PulseLab</div><span class="tag">第三章 · 画出完整原理图</span></div>
+  <button id="reset">重做实验</button>
+</div></header>
+<div class="wrap">
+  <div class="bar"><div><h1>3.2　供电和稳压</h1><p>延时调光夜灯 · 同一个 5 V 接口，为什么要分两路供电？</p></div><b id="progress"></b></div>
+  <nav id="steps" aria-label="实验步骤"></nav>
+  <main>
+    <aside>
+      <figure>
+        <figcaption>夜灯供电路径 <span id="mode"></span></figcaption>
+        <div id="circuit"></div>
+        <p id="caption"></p>
+      </figure>
+      <section class="guide"><h3 id="hintTitle"></h3><p id="hint"></p></section>
+    </aside>
+    <section id="work" aria-labelledby="heading">
+      <h2 id="heading" tabindex="-1"></h2>
+      <p id="intro"></p>
+      <div id="controls"></div>
+      <div id="note" role="status" aria-live="polite" aria-atomic="true"></div>
+      <button id="next" class="primary" hidden></button>
+    </section>
+  </main>
+  <details><summary>打开课堂参数与公式</summary>
+    <p>转亮后保持原亮度 5 秒再关闭灯组。这里只算延时内的稳定 PWM 周期。导通时灯组直接从 5 V 取电，关断瞬间灯电流按 0 算。控制域常开。忽略线损、启动浪涌、PWM 边沿和栅极驱动电流。5 V 输入和保护器件均按理想模型。</p>
+    <p>LDO 支路输入电流 = 输出电流 + 1 mA。Buck 在 5 V 转 3.3 V、20 mA 下，假定总效率 88%，已含自耗。输入电流 = 输出功率 ÷ 效率 ÷ 输入电压。损耗 = 输入功率 − 输出功率，损耗相同时温升还受封装和散热影响。</p>
+    <p>表中纹波为给定的峰峰值。两方案都已按各自手册假设配齐局部输入、输出电容，Buck 模块含电感和反馈网络。选择电容和排故时统一回到 LDO 基准板。EN 允许 5 V，内部下拉忽略，R1 为 100 kΩ。正常拉高使能，接地时假设输出已放完电，无反向供电。</p>
+    <p>入口电容独自供给 100 μs 的灯组电流阶跃。估计跌落 ΔV = ΔI × Δt ÷ C有效 + ΔI × ESR，忽略电感和更快的边沿。题设给出的有效容量已计入容差、直流偏压与温度的影响。实际选型还需查耐压、纹波电流、稳定区、热条件和布局并实测。</p>
+  </details>
+  <footer class="foot">教学仿真 · 读数来自虚拟器件和题设，未经实板验证。刷新后记录清空。</footer>
+</div>
+<script id="model">
+'use strict';
+function budget(lamp,duty,kind){
+  const output=2+18;
+  const pout=3.3*output; // V × mA = mW
+  const input=kind==='LDO' ? output+1 : pout/0.88/5;
+  const peak=lamp+input,avg=lamp*duty/100+input;
+  const min=peak*1.2;
+  return {output,input,peak,avg,min,rating:[100,150,200].find(v=>v>=min),
+    loss:5*input-pout,efficiency:pout/(5*input)*100};
+}
+function sag(lamp,uf,esr){
+  return (lamp/1000)*(100/uf+esr);
+}
+function measure(phase,point){
+  // EN 对地短接只在故障板上存在。输出读数取充分放电后的稳态。
+  if(point==='IN')return 5;
+  if(phase===1)return 0;
+  return point==='EN'?5:3.3;
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const names=['输入预算','稳压选型','三处电容','测量排故'];
+const points=['IN','EN','OUT'];
+const phases=['正常板','故障板','修复后'];
+const plans=['LDO','Buck'];
+let step,lamp,duty,answers,choice,caps,phase,log,probe,fixed,done;
+const fmt=n=>Number(n.toFixed(2)).toString();
+function clear(){
+  lamp=80;duty=50;
+  invalidate();
+}
+function invalidate(){
+  answers={};choice=[];caps=[];phase=0;log=[{},{},{}];probe=null;fixed=false;
+  done=names.map(()=>false);
+}
+function message(content,style=''){
+  $('note').textContent=content;$('note').className=style;
+}
+function next(text){
+  $('next').hidden=!text;$('next').textContent=text||'';
+}
+function mark(){
+  $('progress').textContent='已完成 '+done.filter(Boolean).length+' / 4';
+  [...$('steps').children].forEach((b,i)=>{
+    b.disabled=i>0&&!done[i-1];
+    if(i===step)b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+    b.querySelector('span').textContent=done[i]?'✓':String(i+1);
+  });
+  if(done.every(Boolean))document.documentElement.dataset.complete='true';
+  else delete document.documentElement.dataset.complete;
+}
+function renderGuide(title,intro,idea,hint){
+  $('heading').textContent=title;$('intro').textContent=intro;
+  $('hintTitle').textContent=idea;$('hint').textContent=hint;
+}
+function options(title,key,values,vertical=false){
+  return '<fieldset><legend>'+title+'</legend><div class="'+(vertical?'stack':'row')+'">'+
+    values.map(([v,label,desc])=>'<button data-'+key+'="'+v+'" aria-pressed="false">'+label+
+      (desc?'<small>'+desc+'</small>':'')+'</button>').join('')+'</div></fieldset>';
+}
+function wire(key,current,fn){
+  const buttons=$('controls').querySelectorAll('[data-'+key+']');
+  buttons.forEach(b=>{
+    b.setAttribute('aria-pressed',String(String(current)===b.dataset[key]));
+    b.onclick=()=>{
+      buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
+      fn(b.dataset[key]);
+    };
+  });
+}
+
+// 功能框图。窄屏改走竖向线路，文字不随桌面版等比缩小。
+function draw(){
+  const narrow=$('circuit').clientWidth<470||matchMedia('(max-width:570px)').matches;
+  const model=step===1?'LDO / Buck':'LDO';
+  const test=step===3;
+  $('mode').textContent=test?phases[phase]:'5 V 输入 · '+duty+'% PWM';
+  const line=(d,c='')=>'<path class="wire '+c+'" d="'+d+'"/>';
+  const text=(x,y,s,c='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="'+c+'">'+s+'</text>';
+  const box=(x,y,w,h,a,b)=>'<rect class="part" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="9"/>'+
+    text(x+w/2,y+h/2-3,a)+text(x+w/2,y+h/2+17,b,'sub');
+  const pin=(x,y,k,tx,ty)=>'<circle class="pin '+(test&&probe===k?'active':'')+'" cx="'+x+'" cy="'+y+'" r="6"/>'+text(tx,ty,'TP_'+k,'point');
+  const split=(x,y)=>'<circle r="4" fill="#ffc374" cx="'+x+'" cy="'+y+'"/>';
+  const cap=(x,y,c='')=>'<g transform="translate('+x+' '+y+')">'+
+    '<circle r="3.5" fill="'+(c?'#ffc374':'#89e4c6')+'"/>'+
+    line('M0 0V17 M-7 17H7 M-7 23H7 M0 23V38 M-7 38H7 M-5 42H5 M-2 46H2',c)+'</g>';
+  let art;
+  if(narrow){
+    art=line('M77 39H99 M215 39H262V83 M234 39V75H40V317H92 M40 165H74V189','power')+
+      split(234,39)+split(40,165)+line('M168 317H220')+
+      box(8,10,69,58,'J1','5 V')+box(99,10,116,58,'F1 + Q1','过流 / 防反接')+
+      box(157,83,145,58,'5 V 灯组',lamp+' mA · 低端开关')+
+      box(48,189,52,52,'R1','上拉')+box(92,282,76,64,'U1',step===1?'两方案':model)+
+      line('M74 241V263H155V282')+
+      box(220,282,92,64,'控制域','2 + 18 mA')+
+      pin(40,282,'IN',64,303)+pin(120,263,'EN',119,251)+pin(194,317,'OUT',194,275)+
+      cap(98,75,'power')+cap(178,317)+cap(210,317)+
+      text(98,145,'C1 · 入口','hot')+text(116,385,'C2 · U1 输出','cool')+text(251,385,'C3 · MCU 引脚','cool');
+  }else{
+    art=line('M89 53H127 M263 53H374 M319 53V132H35V256H96 M201 132V153','power')+
+      split(319,53)+split(201,132)+
+      box(15,21,74,64,'J1','5 V')+box(127,21,136,64,'F1 + Q1','过流 / 防反接')+
+      box(374,21,140,64,'5 V 灯组',lamp+' mA · 低端开关')+
+      box(165,153,72,48,'R1','上拉')+line('M201 201V227')+
+      box(96,227,150,65,'U1 · '+model,'稳压器')+
+      line('M246 256H375')+box(375,232,141,70,'控制域','2 mA + 18 mA')+
+      pin(64,256,'IN',62,236)+pin(201,214,'EN',155,218)+pin(310,256,'OUT',310,286)+
+      cap(130,132,'power')+cap(270,256)+cap(355,256)+
+      text(177,114,'C1 · 长线入口','hot')+text(308,218,'C2 · U1 输出','cool')+text(443,201,'C3 · MCU 引脚','cool');
+  }
+  const desc='J1 经保险丝 F1、防反接管 Q1 后，分接 5 V 灯组、稳压器输入和 EN 上拉电阻 R1。U1 输出接传感器和单片机。';
+  $('circuit').innerHTML='<svg role="img" aria-label="'+desc+'" viewBox="0 0 '+(narrow?'316 398':'530 318')+'">'+art+'</svg>';
+  $('caption').textContent=test?'按设计连接绘图，故障点未标出。黑表笔固定在共用 GND，红表笔依次测三个测试点。':
+    'J1 经保险丝 F1 和防反接管 Q1 后分路。灯组由低端开关调光，U1 给感光模块 2 mA 和单片机 18 mA 供电。各支路共地。';
+}
+
+function setLoad(l,d,key){
+  if(l===lamp&&d===duty)return;
+  lamp=l;duty=d;invalidate();enter(0,false);
+  document.querySelector('[data-'+key+'="'+(key==='lamp'?lamp:duty)+'"]').focus({preventScroll:true});
+  message('工况已改变，旧的预算与后续实验记录已清空。请从稳压器输出电流重新判断。');
+}
+function inputBudget(){
+  renderGuide('先看电流从哪里来','沿用 3.1 的延时夜灯。灯还亮着，控制域一直工作。U1 是线性稳压器（LDO），自身消耗 1 mA。',
+    '先看分支，再算总和','灯组绕过 U1。算 J1 峰值要加上整个灯组的导通电流，算周期平均值只给灯组乘 PWM 占空比。延时结束后灯组关闭，控制域仍取电。');
+  const s=budget(lamp,duty,'LDO');
+  $('controls').innerHTML='<div class="box">J1 输入 5 V · 控制域目标 3.3 V<br>改动灯组或占空比会清空本次记录。</div>'+
+    options('灯组导通电流','lamp',[[80,'标准 80 mA'],[120,'高亮 120 mA']])+
+    options('PWM 占空比','duty',[25,50,75,100].map(v=>[v,v+'%']))+
+    options('① U1 的输出电流是多少？','out',[[21,'21 mA'],[20,'20 mA'],[s.peak,fmt(s.peak)+' mA']])+
+    options('② J1 峰值 / 周期平均值（mA）','pair',[
+      ['omit',fmt(s.peak-1)+' / '+fmt(s.avg-1)],['lamp',lamp+' / '+lamp*duty/100],['both',fmt(s.peak)+' / '+fmt(s.avg)]])+
+    options('③ 峰值上加 20% 后，最低选哪档？','supply',[100,150,200].map(v=>[v,v+' mA']));
+  wire('lamp',lamp,v=>setLoad(+v,duty,'lamp'));
+  wire('duty',duty,v=>setLoad(lamp,+v,'duty'));
+  function check(){
+    const error=answers.out!=='20'?(answers.out?'1 mA 自耗应算在输入侧。输出端只带感光模块和单片机。':'先把两个 3.3 V 负载相加。'):
+      answers.pair!=='both'?(answers.pair==='omit'?'还少了 U1 的 1 mA 自耗。':answers.pair?'灯组是其中一路，别漏掉常开的控制支路。':'U1 输入共 21 mA。加上灯组，比较导通瞬间与整个周期。'):
+      Number(answers.supply)!==s.rating?(answers.supply?'用峰值 '+s.peak+' mA 乘 1.2，挑不低于结果的最小档。':'选电源要覆盖导通瞬间。请为峰值预留 20%。'):'';
+    if(error){
+      done[0]=false;
+      const wrong=answers.out&&answers.out!=='20'||answers.pair&&answers.pair!=='both'||answers.supply&&+answers.supply!==s.rating;
+      message(error,wrong?'warn':'');next('');
+    }else{
+      done[0]=true;
+      message('正确。U1 输出 20 mA，输入 21 mA。J1 峰值 '+s.peak+' mA，平均 '+s.avg+' mA。最低 '+fmt(s.min)+' mA，选 '+s.rating+' mA。','good');
+      next('比较两种稳压器');
+    }
+    mark();
+  }
+  for(const key of ['out','pair','supply'])wire(key,answers[key],v=>{
+    if(done[0]&&answers[key]!==v){
+      const keep=answers;invalidate();answers=keep;
+    }
+    answers[key]=v;check();
+  });
+  check();
+}
+
+function compare(){
+  renderGuide('同样输出 3.3 V、20 mA','对比 5 V 输入下的两套电源。Buck 是开关降压器，题设效率已包含自耗。纹波是输出电压在短时间内的起伏。',
+    '压差和发热分开看','两种方案输入与输出都相差 1.70 V。LDO 至少需要 0.25 V 压差，还余 1.45 V。Buck 用题设模块最低输入 4.00 V 核算，余 1.00 V。不能直接套用 LDO 的压差。');
+  const values=plans.map(k=>budget(lamp,duty,k));
+  const rows=[
+    ['最低输入',['3.55 V','4.00 V']],
+    ['支路输入',values.map(x=>fmt(x.input)+' mA')],
+    ['损耗',values.map(x=>fmt(x.loss)+' mW')],
+    ['效率',values.map(x=>x.efficiency.toFixed(1)+'%')],
+    ['纹波峰峰值',['4 mV','26 mV']],
+    ['J1 峰值',values.map(x=>fmt(x.peak)+' mA')],
+    ['J1 平均',values.map(x=>fmt(x.avg)+' mA')]
+  ];
+  $('controls').innerHTML='<table aria-label="两种稳压器的课堂参数与计算"><thead><tr><th>本工况</th><th>LDO</th><th>Buck</th></tr></thead><tbody>'+
+    rows.map(([label,pair])=>'<tr><td>'+label+'</td><td>'+pair[0]+'</td><td>'+pair[1]+'</td></tr>').join('')+
+    '</tbody></table><small>输出功率 66 mW。表中效率只算稳压支路。两组纹波和 Buck 效率是本负载点的题设，不能推广到其他器件。</small>'+
+    options('条件 A · 纹波不超过 10 mV，选哪种？','quiet',plans.map(v=>[v,v]))+
+    options('条件 B · 允许 30 mV，要求效率 ≥ 80%','efficient',plans.map(v=>[v,v]));
+  function check(){
+    done[1]=choice[0]==='LDO'&&choice[1]==='Buck';
+    if(done[1]){
+      message('两种条件都满足了。LDO 损耗为 5 × 21 − 66 = 39 mW，Buck 为 66 ÷ 0.88 − 66 = 9 mW。接下来用条件 A 的 LDO 板。','good');
+      next('为 LDO 板选电容');
+    }else{
+      const error=choice[0]==='Buck'?'条件 A 要求不超过 10 mV，本题 Buck 为 26 mV。':
+        choice[1]==='LDO'?'条件 B 还要求效率至少 80%，LDO 只有约 63%。':'';
+      message(error||'分别为两种使用条件选方案。损耗小有助于减少发热，纹波还要单独看。',error?'warn':'');next('');
+    }
+    mark();
+  }
+  ['quiet','efficient'].forEach((key,i)=>wire(key,choice[i],v=>{
+    if(done[1]&&choice[i]!==v){caps=[];clearMeter();done[2]=false}
+    choice[i]=v;check();
+  }));
+  check();
+}
+
+function capacitors(){
+  renderGuide('三处电容，各解决一个问题','以下为条件 A 的 LDO 板。各候选耐压都满足题设，成本用点数表示。C1、C2、C3 都跨接到附近的 GND。',
+    '材料和安装方式分开读','铝电解、陶瓷是器件类型。贴片、直插是安装方式。贴片铝电解也要认正负极。陶瓷电容在直流偏压下可能比标称值小很多，需查具体料号的有效容量。');
+  const drop=(uf,r)=>sag(lamp,uf,r).toFixed(3)+' V';
+  const tasks=[
+    ['C1 · 长线入口','灯组突增 '+lamp+' mA，电容支撑 100 μs。允许跌落 ≤ 0.30 V，预算 ≤ 2 点。',
+      [['small','22 μF 贴片陶瓷','有效 11 μF · ESR 0.01 Ω · 1 点'],
+       ['bulk','100 μF 贴片铝电解','有效 80 μF · ESR 0.20 Ω · 2 点'],
+       ['bank','两颗 47 μF 贴片陶瓷并联','共有效 48 μF · 合计 ESR 0.01 Ω · 4 点']],
+      'bulk',{small:'按有效容量算，跌落约 '+drop(11,.01)+'，超过上限。',bulk:'跌落约 '+drop(80,.2)+'，容量和预算都够。正端接保护后的 5 V，负端接 GND。',bank:'跌落约 '+drop(48,.01)+'，电气指标合格，但超过了这次的预算。'}],
+    ['C2 · 稳压器输出','虚拟 U1 要求有效容量 4.7～22 μF，等效串联电阻 ESR ≤ 0.10 Ω。所有选项都靠近 OUT。',
+      [['bias','10 μF 陶瓷 · 小封装','3.3 V 下有效 3 μF · ESR 0.02 Ω'],
+       ['loss','10 μF 铝电解','有效 8 μF · ESR 0.40 Ω'],
+       ['stable','10 μF 陶瓷 · 较大封装','3.3 V 下有效 6 μF · ESR 0.02 Ω']],
+      'stable',{bias:'标称同为 10 μF，这颗在工作偏压下只有 3 μF，低于稳定区。',loss:'容量合格，但 ESR 超过 0.10 Ω，无法保证此 LDO 稳定。',stable:'有效 6 μF，ESR 也符合要求。换用别的稳压器时，需重新查输出电容和 ESR 范围。'}],
+    ['C3 · 单片机供电脚','按本题 MCU 要求，用 100 nF 陶瓷电容为快速电流变化提供就近回路。',
+      [['near','100 nF 贴片陶瓷 · 紧邻引脚','VDD 到电容再到 GND 的回路短'],
+       ['far','100 nF 贴片陶瓷 · 放在电源入口','通过长走线连回 MCU'],
+       ['large','100 μF 直插铝电解 · 紧邻引脚','只保留大容量电容']],
+      'near',{near:'短回路能减小寄生电感对高频去耦的影响。C3 不能代替 U1 输出端的 C2。',far:'容量相同，长走线会增加回路电感。把电容移到 VDD 和 GND 引脚旁。',large:'大容量有助于储能，不能单凭容量替代本题要求的高频去耦。'}]
+  ];
+  $('controls').innerHTML=tasks.map(([title,condition,list],i)=>options(title+' · '+condition,'cap'+i,list,true)+
+    '<small id="explain'+i+'"></small>').join('');
+  function check(i){
+    const t=tasks[i];
+    tasks.forEach((item,j)=>$('explain'+j).textContent=item[4][caps[j]]||'');
+    done[2]=tasks.every((item,j)=>item[3]===caps[j]);
+    if(!done[2])clearMeter();
+    mark();
+    next(done[2]?'开始测量':'');
+    if(done[2])message('三处都合格。电源入口应付较慢的电流阶跃，输出端保障稳压器稳定，引脚旁提供高频回路。','good');
+    else if(t)message(t[4][caps[i]],caps[i]===t[3]?'good':'warn');
+    else message('每个位置选一项。入口跌落的算法在下方「课堂参数与公式」中。');
+  }
+  tasks.forEach((item,i)=>wire('cap'+i,caps[i],v=>{caps[i]=v;check(i)}));
+  check();
+}
+
+function clearMeter(){
+  phase=0;log=[{},{},{}];probe=null;fixed=false;done[3]=false;
+}
+function metered(){return points.every(k=>Object.hasOwn(log[phase],k))}
+function bench(){
+  renderGuide(['为正常板留下基准','灯不亮，哪条路径出了问题？','移除短接后，重新测三点'][phase],
+    ['固定直流电压档，黑表笔接 GND。分别移动红表笔，记下三个测试点的电压。',
+     '换上有一处故障的同款板。重新测量并对照基准，再选修复方式。',
+     '已在断电状态下修复，现已重新上电。不能沿用之前的读数。'][phase],
+    '按供电顺序定位','TP_IN 在入口保护之后。TP_EN 在上拉电阻 R1 与使能脚之间，高电平启动 U1。TP_OUT 接控制域供电脚。三点只用于本题给定的单故障判断。');
+  $('controls').innerHTML='<div id="meter"><span id="meterName"></span><output id="reading" aria-label="直流电压"></output></div>'+
+    '<div id="probes">'+options('红表笔测点','probe',points.map(k=>[k,'TP_'+k]))+'</div>'+
+    '<table id="book" aria-label="分轮测量记录，单位伏"><thead><tr><th>记录 / V</th><th>IN</th><th>EN</th><th>OUT</th></tr></thead><tbody></tbody></table>'+
+    '<div id="repair" hidden>'+options('根据证据，断电后应如何修复？','repair',[
+      ['fuse','更换断路的保险丝 F1'],['bridge','清除 EN 与 GND 间的焊锡桥'],['led','更换开路的 5 V 灯组']],true)+'</div>';
+  function update(){
+    draw();
+    $('meterName').textContent=probe?'TP_'+probe+' 对 GND':'直流电压';
+    $('reading').textContent=(probe?log[phase][probe].toFixed(2):'—')+' V';
+    $('book').tBodies[0].innerHTML=phases.map((s,i)=>'<tr class="'+(i===phase?'now':'')+'"><td>'+s+'</td>'+
+      points.map(k=>'<td>'+(Object.hasOwn(log[i],k)?log[i][k].toFixed(2):'—')+'</td>').join('')+'</tr>').join('');
+    const ready=metered();
+    $('repair').hidden=phase!==1||!ready;
+    done[3]=phase===2&&ready&&fixed;
+    next(ready&&phase===0?'换上故障板':'');
+    if(!ready)message('还需测量 '+points.filter(k=>!Object.hasOwn(log[phase],k)).map(k=>'TP_'+k).join('、')+'。');
+    else if(phase===0)message('基准已记录。输入和 EN 都是 5.00 V，稳压输出 3.30 V。','good');
+    else if(phase===1)message('输入正常，EN 和输出都为 0 V。哪处故障能解释这三个读数？');
+    else message('3.2 已完成。修复后 EN 从 0 回到 5.00 V，输出从 0 回到 3.30 V，与正常板一致。下一节可用这路电源检查单片机最小系统。','good');
+    mark();
+  }
+  wire('probe',probe,key=>{probe=key;log[phase][key]=measure(phase,key);update()});
+  wire('repair',null,key=>{
+    if(!metered()||phase!==1)return;
+    if(key!=='bridge'){
+      message(key==='fuse'?'若 F1 断路，保护后的 TP_IN 不应仍有 5.00 V。':'灯组开路不能把独立的 EN 引脚拉到 0 V。','warn');
+      return;
+    }
+    fixed=true;phase=2;probe=null;enter(3);
+  });
+  update();
+}
+function enter(n,focus=true){
+  if(n>0&&!done[n-1])return;
+  step=n;
+  next('');
+  [inputBudget,compare,capacitors,bench][step]();
+  draw();mark();
+  if(focus){
+    $('heading').focus({preventScroll:true});
+    $('heading').scrollIntoView({block:'start'});
+  }
+}
+$('steps').innerHTML=names.map(label=>'<button><span></span>'+label+'</button>').join('');
+[...$('steps').children].forEach((b,i)=>b.onclick=()=>enter(i));
+$('next').onclick=()=>{
+  if(step===3&&phase===0&&metered()){phase=1;probe=null;enter(3)}
+  else if(step<3&&done[step])enter(step+1);
+};
+$('reset').onclick=()=>{clear();enter(0)};
+clear();enter(0,false);
+new ResizeObserver(draw).observe($('circuit'));
+</script>
+</body>
+</html>
