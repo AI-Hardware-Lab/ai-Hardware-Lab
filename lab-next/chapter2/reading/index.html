@@ -20,7 +20,7 @@ h1{font-size:clamp(24px,3vw,35px);line-height:1.35;margin:6px 0}
 h2{font-size:20px;line-height:1.5}h3{font-size:16px}
 .eyebrow{font-size:13px;font-weight:750;letter-spacing:.1em;color:var(--green)}
 .title{padding:23px 0 18px}.title p{color:#456668}
-button,select{color:inherit;font:inherit;font-weight:600;cursor:pointer;min-height:42px;background:#fff;border:1px solid #adc7bd;border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.45}
+button,select{color:inherit;font:inherit;font-weight:600;cursor:pointer;min-height:42px;background:#fff;border:1px solid #adc7bd;border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.45;scroll-margin-block:10px}
 button:hover,select:hover{background:#eff8f3;border-color:#418d77}
 button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e79d36;outline-offset:3px}
 button:disabled{color:#748582;background:#f1f4f1;cursor:default}
@@ -38,6 +38,10 @@ nav button b{font:700 13px system-ui;margin-right:8px}
 #canvas{position:relative;width:100%;background:radial-gradient(#38575c .85px,transparent 1px);background-size:16px 16px;margin:7px 0}
 svg{display:block;width:100%}
 #pins button{position:absolute;transform:translate(-50%,-50%);border:2px solid #ccebe4;border-radius:50%;background:#163c41;color:#f0fffd;padding:0;min-height:0;width:clamp(30px,7.5%,41px);aspect-ratio:1;font:650 15px system-ui;touch-action:manipulation}
+/* Keep the small diagram markers; leave space between adjacent touch targets. */
+@media(min-width:320px) and (any-pointer:coarse){
+ #pins button::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;transform:translate(-50%,-50%)}
+}
 #pins button:hover,#pins button.chosen{color:#0c3537;background:#ffcc81;border-color:#ffc474}
 #pins button.connected{border-color:#75e5be;color:#a1f4d7}
 #pins button.probeR{border-color:#ff896a;background:#8d312d;color:#fff}
@@ -79,7 +83,7 @@ button,select{padding:8px 10px;font-size:13px}.options{gap:6px}
 <header><div class="wrap row"><b><span class="logo">∿</span> PulseLab</b><small>第二章　·　从器件到电路</small></div></header>
 <main class="wrap">
  <section class="title"><div class="eyebrow">2.1　/　认图和画图</div>
- <h1>同一盏灯，换张图还认识吗？</h1>
+ <h1>换张图，还认得这盏灯吗？</h1>
  <p>先沿着导线找出同一个节点，再自己接四根线，用表笔验证电压落在了哪里。</p></section>
  <nav aria-label="实验步骤">
  <button data-step="0"><b>01</b>对照认图</button>
@@ -102,8 +106,8 @@ button,select{padding:8px 10px;font-size:13px}.options{gap:6px}
     <div><h3>哪处交叉表示相连？</h3><div class="options"><button data-q="0">甲</button><button data-q="1">乙</button></div></div>
    </div>
   </section>
-  <section id="draw" hidden>
-   <p class="hint">依次点两个圆形引脚接一根线。可以从任意一端开始。画错了就撤销，接好四根后再检查。</p>
+   <section id="draw" hidden>
+    <p class="hint">依次点两个圆形引脚接线，从哪端开始都可以。也可用 Tab 移到引脚，按 Enter 或空格选择。接错可撤销；接好四根后再检查。</p>
    <div id="wires" class="steps"></div>
    <div class="options" style="margin-top:12px"><button id="undo">撤销</button><button id="clear">清空接线</button><button id="clue">给我提示</button></div>
   </section>
@@ -230,9 +234,10 @@ function board(){
  if(step===2)g+=label(220,148,guess===null?'先估算电流':'选择测点', '#e0efeb',19)+label(220,174,'TP0 = GND','#bcd7d3',15);
  $('board').innerHTML=g;
  for(const [p,b] of all('#pins button').entries()){
-  b.className=step===0&&net(p)===active||step===1&&p===pending?'chosen':
-    step===1&&lines.some(line=>line.includes(p))?'connected':step===2&&guess!==null?(p===red&&p===black?'both':p===red?'probeR':p===black?'probeB':''):'';
-  b.setAttribute('aria-label',pins[p]+(step===2?' '+points[net(p)]:'')+(b.className==='chosen'?' 已选':''));
+   b.className=step===0&&net(p)===active||step===1&&p===pending?'chosen':
+     step===1&&lines.some(line=>line.includes(p))?'connected':step===2&&guess!==null?(p===red&&p===black?'both':p===red?'probeR':p===black?'probeB':''):'';
+   const state={chosen:' 已选',connected:' 已接线',probeR:' 红表笔',probeB:' 黑表笔',both:' 红黑表笔'}[b.className]||'';
+   b.setAttribute('aria-label',pins[p]+(step===2?' '+points[net(p)]:'')+state);
  }
  $('live').textContent=step===0?'参考回路':on?'已接通':'断电接线';
  $('boardHint').textContent=step===0?(mode===2?'同名网络在这张图里相连，即使没有画出整条线。':'移动白点表示约定电流。换一种画法，同一段导线两端的脚号保持不变。'):
@@ -246,8 +251,9 @@ function feedback(msg='',warn=false){
 function resetReadings(){
  guess=null;red=3;black=4;probe='red';records=[];
 }
-function wiringEdited(){
+function wiringEdited(control){
  validated=false;resetReadings();pending=null;render();
+ if(control?.disabled)focusControl($('pins').firstElementChild);
 }
 function clickPin(p){
  if(step===0){active=net(p);render();return}
@@ -261,12 +267,16 @@ function clickPin(p){
  if(pending===null){pending=p;render();return}
  lines.push([pending,p]);wiringEdited();
 }
+function focusControl(control){
+ control.scrollIntoView({block:'nearest',inline:'nearest'});
+ control.focus({preventScroll:true});
+}
 function go(i){
  if(i===step)return;
  if(i===2&&!validated){feedback('请先完成四根线，再点「检查接线」。',true);return}
  if(i===1&&answer!==1){feedback('先选出交叉点相连的画法，再动手接线。',true);return}
  step=i;mode=i===0?0:1;pending=null;render();
- document.querySelector('nav').scrollIntoView({block:'start'});
+ focusControl(i===0?document.querySelector('[data-mode="0"]'):i===1?$('pins').firstElementChild:$('res'));
 }
 function pairId(a,b){return net(a)+'-'+net(b)}
 function render(){
@@ -313,9 +323,9 @@ all('[data-net]').forEach((b,i)=>b.onclick=()=>{active=i;render()});
 all('[data-step]').forEach((b,i)=>b.onclick=()=>go(i));
 all('[data-mode]').forEach((b,i)=>b.onclick=()=>{mode=i;render()});
 all('[data-q]').forEach((b,i)=>b.onclick=()=>{answer=i;render()});
-all('[data-i]').forEach((b,i)=>b.onclick=()=>{guess=i;render();$('red').focus({preventScroll:true})});
-$('undo').onclick=()=>{if(pending===null)lines.pop();wiringEdited()};
-$('clear').onclick=()=>{lines=[];wiringEdited()};
+all('[data-i]').forEach((b,i)=>b.onclick=()=>{guess=i;render();focusControl($('red'))});
+$('undo').onclick=e=>{if(pending===null)lines.pop();wiringEdited(e.currentTarget)};
+$('clear').onclick=e=>{lines=[];wiringEdited(e.currentTarget)};
 $('clue').onclick=()=>{
  const issue=check(lines);
  if(lines.some(([a,b])=>net(a)!==net(b))){feedback(issue,true);return}
@@ -324,8 +334,12 @@ $('clue').onclick=()=>{
 };
 $('res').onchange=()=>{r=Number($('res').value);resetReadings();render()};
 $('swap').onclick=()=>{[red,black]=[black,red];render()};
-$('red').onclick=()=>{probe='red';render()};
-$('black').onclick=()=>{probe='black';render()};
+function selectProbe(color){
+ probe=color;render();
+ focusControl($('pins').children[color==='red'?red:black]);
+}
+$('red').onclick=()=>selectProbe('red');
+$('black').onclick=()=>selectProbe('black');
 $('take').onclick=()=>{
  if(!validated||guess===null)return;
  if(!records.some(s=>s.red===red&&s.black===black))records.push({red,black,v:solve(lines,r,red,black).v});
@@ -336,8 +350,9 @@ $('next').onclick=()=>{
  if(step===2){go(0);return}
  if(validated){go(2);return}
  const error=check(lines);
- if(error){feedback(error,true);return}
- validated=true;render();
+ if(error)feedback(error,true);
+ else{validated=true;render()}
+ focusControl($('next'));
 };
 render();
 </script>

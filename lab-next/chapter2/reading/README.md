@@ -1,10 +1,12 @@
 # 2.1 认图和画图
 
-[第二章任务 #59](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/59) · P-CH2-01 · 北辰。下载 [index.html](index.html) 即可独立离线练习。这里使用第一章 1.1 的小灯模型。目录与工作台接入在组合验收后单独处理。
+[第二章任务 #59](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/59) · P-CH2-01 · 北辰。下载 [index.html](index.html) 即可独立离线练习。这里使用第一章 1.1 的小灯模型。保留完整仓库时，从[第二章入口](../index.html#reading)可切换 2.2、联练与 330 Ω 参考工作台。
 
 1. 选择 V1 正端，对照实物示意、原理图与网络标号。再找 LED1 的阴极 K。图中实心圆点表示交叉处相连。比较黑表笔的参考点和网络名 GND。
 2. 在给定的四个符号间重画四条导线。先故意绕过电阻，按「检查接线」看反馈。撤销后从任意方向接出原图。只有按题图逐脚接对，才可进入电压测量。
 3. 估算电流，依次记下 R1 压降、LED 压降和表笔反接后的 LED 电压。切换阻值会清空本轮估算和读数。撤销接线后需要重新检查。
+
+可用 Tab / Shift+Tab 在控件之间移动，按 Enter 或空格选引脚。进入接线时焦点到第一个引脚，进入测量时到阻值选择，选定红笔或黑笔后回到该表笔当前的引脚。320 像素及以上的触控视口保留小圆形标记，引脚实际可点区域为 44 × 44 CSS 像素。
 
 | 网络 | 图上的两个端点 | 测点 | 闭合时对地电位 |
 | --- | --- | --- | --- |
@@ -20,7 +22,10 @@
 ```sh
 node --test tests/chapter2-reading.test.cjs
 node lab-next/chapter2/reading/browser-check.cjs
+node lab-next/chapter2/reading/input-check.cjs
 node tests/run.cjs
 ```
 
 测试枚举 105 种两两配对和 192 种阻值与表笔组合，另查断线、重复引脚、极性、撤销、键盘和断网三种视口。页面不访问网络和浏览器存储。
+
+输入专项用真实的 Tab、Shift+Tab、Enter 和空格检查焦点顺序及可见性；在 390、320 像素的触控视口验证八个引脚的中心外命中，实点接错、撤销、连线和表笔。可传入另一个离线 HTML 路径运行同一检查。

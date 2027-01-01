@@ -42,11 +42,16 @@
 
 ## 本地复核
 
-在仓库根目录使用 Node.js 24 运行。第二条命令需要本地可用的 Playwright 和 Edge。
+键盘可用 Tab / Shift+Tab 移动，按 Enter 或空格选择。答错时焦点留在原选项；测齐两点后，焦点转到当前电阻/负载、下一步或排错题。表笔换点不改变黑笔接地的设定。
+
+在仓库根目录使用 Node.js 24 运行。浏览器测试需要 Playwright 和 Edge。
 
 ```sh
 node --test lab-next/chapter2/divider/divider.test.cjs
 node lab-next/chapter2/divider/browser-check.cjs
+node lab-next/chapter2/divider/input-check.cjs
 ```
 
-第一条用原工作台求解器校验红灯，用等效电源法校验分压和节点电流。第二条在独立档案中断网操作单页，覆盖键盘、模拟触屏、错误选项、重复测量、换件复测、跨步骤记录和重做。也可在第二条命令末尾传入另存的 HTML 路径。
+第一条用原工作台求解器校验红灯，用等效电源法校验分压和节点电流。浏览器测试使用隔离断网档案。输入专项在 1366、390、320 像素用自然键序验证选项、反馈和可见焦点，并实点两个窄屏表笔的边缘。两条浏览器命令都接受另存的 HTML 路径。
+
+从[第二章入口](../index.html#divider)可切换 2.1 与联练。上方 330 Ω 工作台复用 1.1 参考电路，参数与单页实验分开。

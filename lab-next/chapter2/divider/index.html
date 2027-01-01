@@ -13,7 +13,8 @@ h1{font-size:clamp(24px,3vw,32px);line-height:1.35;letter-spacing:.01em}
 h2{font-size:20px;line-height:1.45}
 button{font:inherit;color:inherit;background:white;border:1px solid #b6cdc4;border-radius:9px;cursor:pointer;min-height:44px;font-size:14px;font-weight:600;line-height:1.45;padding:8px 14px}
 button:hover:enabled{border-color:var(--teal);background:#eff9f3}
-button:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #db8b22;outline-offset:3px}
+button:focus-visible,summary:focus-visible,h2:focus-visible,#note:focus-visible{outline:3px solid #db8b22;outline-offset:3px}
+button,#task,#note{scroll-margin-block:8px}
 button:disabled{cursor:default;opacity:.62}
 button[aria-pressed=true],button[aria-pressed=true]:hover:enabled,.primary,.primary:hover:enabled{background:var(--teal);color:white;border-color:var(--teal)}
 button.primary:hover:enabled{background:#025848}
@@ -138,7 +139,7 @@ footer{padding:18px 0 32px}
     <h2 id="task" tabindex="-1"></h2>
     <p id="intro"></p>
     <div id="actions"></div>
-    <div id="note" role="status" class="notice"></div>
+    <div id="note" role="status" tabindex="-1" class="notice"></div>
     <button id="next" class="primary" hidden></button>
   </section>
 </div>
@@ -247,9 +248,18 @@ function notice(text, kind='') {
   $('note').className = 'notice ' + kind;
   $('note').textContent = text;
 }
+function showFocus(target) {
+  target.scrollIntoView({block:'nearest',inline:'nearest'});
+  target.focus({preventScroll:true});
+}
+function showFeedback(target) {
+  $('note').scrollIntoView({block:'nearest'});
+  if (target) showFocus(target);
+}
 function correction(text) {
   notice(text,'warn');
-  $('note').scrollIntoView({block:'nearest'});
+  const active = document.activeElement;
+  showFeedback(active.matches('#actions button:focus-visible') ? active : null);
 }
 function group(id, prompt, labels, chosen, long=false) {
   return '<div class="block"><h3 id="'+id+'">'+prompt+'</h3><div role="group" aria-labelledby="'+id+
@@ -380,12 +390,17 @@ function changeSetting(s,idx) {
   s.seen.clear();
 }
 function readyToProbe() {
-  const button = $('supply');
-  button.focus({preventScroll:true});
-  button.closest('.measure').scrollIntoView({block:'nearest'});
+  $('supply').closest('.measure').scrollIntoView({block:'nearest'});
+  showFocus($('supply'));
 }
-function measure(i) {
+function enterStep(n) {
+  select(n);
+  if (n===2 && !measured(state[n])) readyToProbe();
+  else showFocus($('task'));
+}
+function measure(i, keyboard) {
   const {s,pins,value} = selection();
+  const complete = measured(s);
   s.probe = pins[i];
   s.seen.add(i);
   if (measured(s)) {
@@ -394,7 +409,14 @@ function measure(i) {
     if (step===1 && s.records.size===3) s.done = true;
   }
   render();
-  if (measured(s)) $('note').scrollIntoView({block:'nearest'});
+  if (!measured(s)) return;
+  if (!keyboard) return showFeedback();
+  // Only move keyboard focus when a new pair of measurements is completed.
+  if (complete) return;
+  const next = $('next');
+  const target = !next.hidden ? next : step===2 ? document.querySelector('#actions button') :
+    document.querySelector('[data-action="'+(step===0 ? 'resistance' : 'load')+'"][aria-pressed="true"]');
+  showFeedback(target || $('note'));
 }
 $('actions').addEventListener('click', event=>{
   const {action,i} = event.target.dataset;
@@ -405,7 +427,7 @@ $('actions').addEventListener('click', event=>{
     if (idx!==1) return correction(idx===0 ? '正端对地为 3.30 V，直接引出就绕过了上臂。' : '地线与黑笔等电位，只会读到 0 V。');
     s.wired = true;
     render();
-    document.querySelector('[data-action="load"]').focus();
+    showFocus(document.querySelector('[data-action="load"]'));
   } else if (action==='resistance' || action==='load') {
     if (idx!==s.setting) changeSetting(s,idx);
     render();
@@ -430,20 +452,20 @@ $('actions').addEventListener('click', event=>{
     if (!idx) return correction('对照更换前后的测量记录。即使电源不变，芯片取电增加也会让输出下降。');
     s.done = true;
     render();
-    $('task').focus({preventScroll:true});
-    $('note').scrollIntoView({block:'nearest'});
+    showFeedback($('note'));
   }
 });
-$('supply').onclick = ()=>measure(0);
-$('point').onclick = ()=>measure(1);
-stages.forEach((button,i)=>button.onclick = ()=>select(i));
+$('supply').onclick = e=>measure(0,e.detail===0);
+$('point').onclick = e=>measure(1,e.detail===0);
+stages.forEach((button,i)=>button.onclick = ()=>enterStep(i));
 $('next').onclick = ()=>{
   const n = step===2 ? state.findIndex(other=>!other.done) : step+1;
-  select(n);
-  stages[n].focus();
-  document.querySelector('.title').scrollIntoView({block:'start'});
+  enterStep(n);
 };
-$('reset').onclick = restart;
+$('reset').onclick = ()=>{
+  restart();
+  showFocus($('task'));
+};
 restart();
 </script>
 </body>

@@ -64,7 +64,7 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 
 `directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
 
-- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。其余 29 节为 `lesson--planned`。
+- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。第二章 2.1、2.2 和 2.6 已开放，2.1 与 2.2 另有联练。其余 27 节为 `lesson--planned`。
 - 电容实验核对 100 ms 两种容量的读数、299/300 ms 断开及 499/500 ms 放电边界、暂停、重置、夜灯有效容量选型与两条返回路径。
 - 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
