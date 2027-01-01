@@ -112,11 +112,12 @@ test('chapter 1 · directory maps all seven experiments and the exam without cha
   const read=file=>fs.readFileSync(path.join(__dirname,'../lab-next',file),'utf8');
   const html=read('directory/index.html');
   const rows=[...html.matchAll(/<li class="lesson lesson--open" data-lesson="([^"]+)">([\s\S]*?)<\/li>/g)];
-  assert.deepEqual(rows.map(m=>m[1]),['1.1','1.2','1.3','1.4','1.5','1.6','1.7','2.6']);
-  for(let n=1;n<=7;n++)assert.ok(rows[n-1][2].includes('href="../chapter1/index.html#'+n+'"'));
+  const byId=new Map(rows.map(m=>[m[1],m[2]]));
+  assert.deepEqual(rows.map(m=>m[1]).filter(id=>id.startsWith('1.')),['1.1','1.2','1.3','1.4','1.5','1.6','1.7']);
+  for(let n=1;n<=7;n++)assert.ok(byId.get('1.'+n).includes('href="../chapter1/index.html#'+n+'"'));
   assert.ok(html.includes('href="../chapter1/index.html#8"'));
-  for(const [n,target] of [[0,'index.html#loop'],[1,'teaching/capacitor.html'],[7,'index.html#night']]){
-    assert.ok(rows[n][2].includes('href="../'+target+'"'));
+  for(const [id,target] of [['1.1','index.html#loop'],['1.2','teaching/capacitor.html'],['2.6','index.html#night']]){
+    assert.ok(byId.get(id).includes('href="../'+target+'"'));
   }
   assert.ok(read('diode/index.html').includes('断开后归零用时'));
   assert.ok(lessons[5].task[6].includes('13.97 mA')&&lessons[5].task[6].includes('13.80 mA'));

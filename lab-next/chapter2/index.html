@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第二章 · 从元件到电路 | PulseLab</title>
+<link rel="stylesheet" href="../workbench.css">
+<style>
+ *{box-sizing:border-box}
+ body{margin:0;color:#153d3d;background:#edf4ef;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh}
+ [hidden]{display:none!important}
+ .rail{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vw,30px);padding:6px 10px;background:#fafffc;border-bottom:1px solid #c6d9d3}
+ .rail a,.rail button{line-height:1.4;font-family:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:42px;color:#215755;border:0;padding:6px 11px;border-radius:9px;background:transparent}
+ .rail a:hover,.rail button:hover{background:#e7f3ee}
+ .rail [aria-current]{background:#d8f1e6;color:#075448;box-shadow:inset 0 -3px #0e7564}
+ .rail button{border:1px solid #a3c7be;gap:.45em}
+ :focus-visible{outline:3px solid #bf6508;outline-offset:2px}
+ .lesson{width:100%;flex:1;min-height:0;border:0;background:white}
+ #check{overflow:auto;flex:1;min-height:0}
+ .sheet{width:min(100% - 32px,880px);margin:clamp(18px,4vw,46px) auto}
+ .eyebrow{font:700 13px/1.4 system-ui;color:#0c7469;letter-spacing:.08em}
+ h1{font-size:clamp(23px,3.6vw,34px);line-height:1.3;margin:6px 0 12px;letter-spacing:-.03em}
+ p{margin:7px 0}
+ .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:20px 0}
+ article{background:white;border:1px solid #cfdfd9;border-radius:16px;padding:clamp(14px,2.3vw,25px)}
+ h2{font-size:19px;line-height:1.4;margin:0 0 10px}
+ h2 span{color:#0b7264;font:700 16px monospace;padding-right:9px}
+ .diagram{background:#eff7f4;border-radius:12px;margin-bottom:14px}
+ svg{display:block;width:100%;max-height:136px}
+ text{font:600 14px system-ui;fill:#194544}
+ label{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;min-height:50px;font-weight:600;font-size:15px}
+ input{font:600 17px/1.4 monospace;width:6em;color:#103e38;background:#fbfdfb;border:1px solid #8aada7;border-radius:7px;padding:8px}
+ input[aria-invalid=true]{border:2px solid #ad4f24}
+ .action{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ .action button{font:inherit;font-weight:650;border-radius:10px;padding:9px 18px;cursor:pointer;background:#086457;color:white;border:1px solid #086457}
+ .action [type=reset]{background:white;color:#125650}
+ .note{font-size:14px;color:#4b6962}
+ #feedback:not(:empty){background:#fff4d9;padding:12px 16px;border-radius:10px;margin-top:14px}
+ #feedback.pass{background:#d3efe2;color:#0d5847}
+ @media(min-width:731px) and (max-height:720px){
+   .sheet{margin:16px auto}.cards{margin:12px 0}article{padding:16px}.diagram{margin-bottom:9px}
+   svg{max-height:108px}h1{font-size:28px}label{min-height:48px}
+ }
+ @media(max-width:730px){
+   .rail{gap:3px;padding:4px}.rail a,.rail button{flex:1;white-space:nowrap;padding:5px 3px;font-size:13px}
+   .rail .extra{display:none}.rail button{flex:1.45}.cards{grid-template-columns:1fr}
+ }
+ @media(max-width:370px){.rail a,.rail button{font-size:12px}.sheet{width:calc(100% - 22px)}}
+</style>
+<body>
+<nav class="rail" aria-label="第二章实验">
+ <a id="back" href="../directory/index.html#ch2">← 目录</a>
+ <a href="#reading" aria-label="2.1 认图和画图">2.1&nbsp;认图<span class="extra">与接线</span></a>
+ <a href="#divider" aria-label="2.2 限流和带载分压">2.2&nbsp;限流<span class="extra">与分压</span></a>
+ <a href="#check" aria-label="2.1 和 2.2 联练">联练</a>
+ <button id="bench" aria-label="打开 1.1 的 330 Ω 小灯仿真工作台">330 Ω<span class="extra">小灯</span>工作台</button>
+</nav>
+<iframe hidden class="lesson" title="2.1 认图和画图" id="reading" data-page="reading/index.html"></iframe>
+<iframe hidden class="lesson" title="2.2 限流和带载分压" id="divider" data-page="divider/index.html"></iframe>
+<main id="check" hidden tabindex="-1">
+ <form class="sheet" id="quiz" autocomplete="off" novalidate>
+  <div class="eyebrow">第二章　/　2.1 + 2.2 联练</div>
+  <h1>读懂小灯电流，找出错装电阻</h1>
+  <p>先在 2.1 和 2.2 取数，再分别核对两张电路图。切换实验时会保留本页记录。</p>
+  <div class="cards">
+   <article>
+    <h2><span>01</span>同一盏灯，两种算法</h2>
+    <div class="diagram">
+     <svg viewBox="0 0 310 120" role="img" aria-label="闭合开关后，TP2 经 330 欧姆电阻到 TP3，再经正向红灯回到地。">
+      <path d="M25 68H79M151 68H270V89M257 89H283M262 95H278M267 101H273" stroke="#196f63" stroke-width="2.6" fill="none"/>
+      <rect x="79" y="58" width="72" height="20" stroke="#196f63" stroke-width="2.6" fill="#fff"/>
+      <path d="M209 51L238 68L209 85Z M238 50V86" stroke="#ae4426" stroke-width="2.5" fill="#ff9475"/>
+      <path d="M222 45l11 -12h-7m7 0v7m4 8l11 -12h-7m7 0v7" fill="none" stroke="#ae4426" stroke-width="2"/>
+      <circle cx="25" cy="68" r="5" fill="#156858"/><circle cx="181" cy="68" r="5" fill="#156858"/>
+      <text x="12" y="45">TP2</text><text x="11" y="95">3.30 V</text><text x="94" y="45">330 Ω</text><text x="168" y="45">TP3</text><text x="201" y="106">LED</text>
+     </svg>
+    </div>
+    <p>开关闭合。先按红灯压降 2.00 V 估算。再打开上方 330 Ω 工作台，查看参考电路的 LED 电流。</p>
+    <label>2.1 估算值 <span><input id="estimate" inputmode="decimal" maxlength="10"> mA</span></label>
+    <label>工作台仿真值 <span><input id="actual" inputmode="decimal" maxlength="10"> mA</span></label>
+    <p class="note">保留两位小数。工作台复用 1.1 的小灯，若改过参数，请先点「参考电路」。</p>
+   </article>
+   <article>
+    <h2><span>02</span>从中点读数找错件</h2>
+    <div class="diagram">
+     <svg viewBox="0 0 310 120" role="img" aria-label="3.30 伏经两个 10 千欧姆电阻分压，负载与下臂并联。">
+      <path d="M12 40H282V60M171 40V60M171 83V100H282V83M226 100V107M214 107H238M218 112H234M222 117H230" fill="none" stroke="#196f63" stroke-width="2.5"/>
+      <g fill="#fff" stroke="#196f63" stroke-width="2.5"><rect x="69" y="30" width="63" height="20"/><rect x="162" y="55" width="18" height="33"/><rect x="273" y="55" width="18" height="33" fill="#ffdb98"/></g>
+      <circle cx="171" cy="40" r="5" fill="#156858"/><text x="10" y="28">3.30 V</text><text x="77" y="22">10 kΩ</text><text x="151" y="24">中点</text><text x="111" y="77">10 kΩ</text><text x="216" y="76">负载</text>
+     </svg>
+    </div>
+    <p>上下臂各 10 kΩ。测得中点对地只有 0.275 V。查出错装的负载，再换回 10 kΩ，预测复测读数。</p>
+    <label>错装负载 <span><input id="load" inputmode="decimal" maxlength="10"> kΩ</span></label>
+    <label>修复后中点 <span><input id="voltage" inputmode="decimal" maxlength="10"> V</span></label>
+    <p class="note">电压保留三位小数。先算上、下臂的电流，差值流过负载。</p>
+   </article>
+  </div>
+  <div class="action"><button type="submit">核对读数</button><button type="reset">清空联练</button></div>
+  <p id="feedback" role="status" tabindex="-1"></p>
+  <p class="note">本次联练仅验收 2.1 和 2.2，全部数据为教学仿真。刷新或关闭页面后清空。</p>
+ </form>
+</main>
+<script src="../workbench.js"></script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+function showLesson(){
+  const ids = ['reading','divider','check'];
+  const hash = location.hash.slice(1);
+  const selected = ids.includes(hash) ? hash : 'reading';
+  for (const id of ids) {
+    const panel = byId(id);
+    panel.hidden = id !== selected;
+    const link = document.querySelector('.rail a[href="#' + id + '"]');
+    if (panel.hidden) link.removeAttribute('aria-current');
+    else {
+      link.setAttribute('aria-current','page');
+      if (panel.dataset.page && !panel.hasAttribute('src') && !panel.hasAttribute('srcdoc')) {
+        panel.src = panel.dataset.page;
+      }
+    }
+  }
+}
+window.addEventListener('hashchange',showLesson);
+showLesson();
+byId('bench').onclick = () => window.openLessonBench('loop',{closed:1});
+const quiz = byId('quiz');
+const feedback = byId('feedback');
+// Answers use mA, kΩ and V at the precision shown on the two lesson pages.
+const readings = [
+  ['estimate',3.94,'先从 3.30 V 减去 2.00 V，再除以 330 Ω。把安培换成毫安。'],
+  ['actual',4.50,'检查 S1 是否闭合。工作台采用 1.80 V 拐点和 3 Ω 斜率电阻，读通道二。'],
+  ['load',1,'用 (3.30 − 0.275) V ÷ 10 kΩ 减去 0.275 V ÷ 10 kΩ，再用中点电压除以电流差。'],
+  ['voltage',1.10,'两只 10 kΩ 并联后，下臂等效为 5 kΩ。按 5 ÷ (10 + 5) 重新分压。']
+];
+function clearResult(){
+  feedback.className = '';
+  feedback.textContent = '';
+  for (const [id] of readings) {
+    byId(id).removeAttribute('aria-invalid');
+    byId(id).removeAttribute('aria-describedby');
+  }
+  quiz.querySelector('.action').after(feedback);
+}
+quiz.addEventListener('input',clearResult);
+quiz.addEventListener('reset',clearResult);
+quiz.onsubmit = event => {
+  event.preventDefault();
+  clearResult();
+  for (const [id,expected,hint] of readings) {
+    const field = byId(id);
+    const raw = field.value.trim();
+    if (!/^\d+(?:\.\d+)?$/.test(raw) || Number(raw) !== expected) {
+      field.setAttribute('aria-invalid','true');
+      field.labels[0].after(feedback);
+      field.setAttribute('aria-describedby','feedback');
+      feedback.textContent = field.labels[0].firstChild.textContent.trim() + '　' + (raw ? hint : '请先填入读数。');
+      field.focus();
+      field.scrollIntoView({block:'center'});
+      return;
+    }
+  }
+  feedback.className = 'pass';
+  feedback.textContent = '四项核对通过。工作台的红灯压降较低，留给电阻的电压更大，电流随之增大。分压器接入负载后，下臂等效电阻变小，中点电压下降。';
+  feedback.focus();
+};
+</script>
+</body>
+</html>

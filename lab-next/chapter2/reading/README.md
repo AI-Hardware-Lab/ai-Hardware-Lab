@@ -1,6 +1,6 @@
 # 2.1 认图和画图
 
-[第二章任务 #59](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/59) · P-CH2-01 · 北辰。下载 [index.html](index.html) 即可独立离线练习。这里使用第一章 1.1 的小灯模型。目录与工作台接入在组合验收后单独处理。
+[第二章任务 #59](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/59) · P-CH2-01 · 北辰。下载 [index.html](index.html) 即可独立离线练习。这里使用第一章 1.1 的小灯模型。保留完整仓库时，从[第二章入口](../index.html#reading)可切换 2.2、联练与 330 Ω 参考工作台。
 
 1. 选择 V1 正端，对照实物示意、原理图与网络标号。再找 LED1 的阴极 K。图中实心圆点表示交叉处相连。比较黑表笔的参考点和网络名 GND。
 2. 在给定的四个符号间重画四条导线。先故意绕过电阻，按「检查接线」看反馈。撤销后从任意方向接出原图。只有按题图逐脚接对，才可进入电压测量。
