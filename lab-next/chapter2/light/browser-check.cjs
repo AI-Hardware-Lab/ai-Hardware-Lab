@@ -64,6 +64,15 @@ async function completeLight(frame,touch=false) {
   for(const [k,x] of [[1,'亮'],[0,'灭']]){
     await pick('start',k);assert.equal(await text('#lamp'),'灯'+x);
   }
+  for(const [initial,edge,state,arrow] of [[0,1400,'亮','ArrowRight'],[1,1800,'灭','ArrowLeft']]){
+    await pick('start',initial);assert.match(await text('#history'),/沿用上电约定/);
+    await pick('mv',edge);
+    await loc('#mv').press(arrow);
+    assert.ok((await text('#history')).includes('回差区，保持灯'+state));
+    await pick('mv',1600);
+    assert.equal(await text('#lamp'),'灯'+state);
+    assert.ok((await text('#history')).includes('回差区，保持灯'+state));
+  }
   for(const [v,x] of [[1400,'亮'],[1800,'灭'],[2200,'灭'],[1600,'灭'],[1100,'亮'],[1600,'亮']]){
     await pick('mv',v);
     assert.equal(await text('#lamp'),'灯'+x);

@@ -220,6 +220,7 @@ function mark(){
   if(stage===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
  });
  if(done.every(Boolean))document.documentElement.dataset.complete='true';
+ else delete document.documentElement.dataset.complete;
 }
 function part(kind,x,y,turn){
  let shape;
@@ -409,7 +410,10 @@ function pickSource(s){
 }
 function config(){
  latest={r:$('r').value,c:$('c').value};
+ // The fixed 10 kΩ / 100 nF repair has its own independent record.
+ done[0]=done[1]=false;
  record[0]={};record[1]={};refresh();
+ note('参数已变，重新测两种输入和四组波形。查错线使用独立的固定参数。');
 }
 $('r').onchange=config;
 $('c').onchange=config;
@@ -496,7 +500,6 @@ $('next').onclick=()=>{
  focus('positive');
 };
 function reset(){
- delete document.documentElement.dataset.complete;
  real=false;repair=false;record=[{},{},{}];done=[false,false,false];
  latest={r:'10',c:'100'};
  document.querySelector('details').open=false;enter(0);
