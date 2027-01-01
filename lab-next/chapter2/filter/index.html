@@ -464,16 +464,18 @@ function feedback(){
  mark();records();controlsState();
  show('next',next);text('next',stepLabel());
 }
-function probe(point){
+function probe(point,event){
  focusPoint=point;seen[point]=true;
  circuit();snap();controlsState();
  if(seen.A&&seen.B){
   feedback();
-  if(matchMedia('(max-width:760px)').matches)$('note').scrollIntoView({block:'nearest'});
+  // Keep keyboard focus at the live readings; direct pointer users still see the result.
+  if(event.detail===0) $('probe'+point).scrollIntoView({block:'nearest'});
+  else if(matchMedia('(max-width:760px)').matches)$('note').scrollIntoView({block:'nearest'});
  }else note('已测 '+point+'，再测 '+(point==='A'?'B':'A')+'。');
 }
-$('probeA').onclick=()=>probe('A');
-$('probeB').onclick=()=>probe('B');
+$('probeA').onclick=event=>probe('A',event);
+$('probeB').onclick=event=>probe('B',event);
 controls('cause',k=>{
  pressed('cause',k);
  if(k==='off')return note('A 是 3.300 V，输入已升高。再看 B 的变化方向。','warn');

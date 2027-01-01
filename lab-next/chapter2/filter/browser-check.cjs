@@ -4,8 +4,7 @@ const {chromium}=require('playwright');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const url=pathToFileURL(path.resolve(process.argv[2]||path.join(__dirname,'index.html'))).href;
-async function exercise(browser,width,height){
- const mobile=width<=500;
+async function exercise(browser,width,height,mobile=false){
  const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,offline:true});
  try{
    const page=await context.newPage(),errors=[];
@@ -32,17 +31,43 @@ async function exercise(browser,width,height){
      });
      assert.deepEqual(broken,[],'overflow at '+width+' '+broken);
    };
+   const inView=async selector=>{
+     const box=await el(selector).boundingBox();
+     assert.ok(box && box.y>=-1 && box.y+box.height<=height+1,
+       width+' '+selector+' outside viewport '+JSON.stringify(box));
+   };
+   const keyboardPair=async()=>{
+     assert.ok(await el('#probeA:focus').count());
+     await page.keyboard.press('Enter');
+     await page.keyboard.press('Tab');
+     assert.ok(await el('#probeB:focus').count());
+     await page.keyboard.press('Space');
+     assert.ok(await el('#probeB:focus').count());
+     await inView('#probeB');
+   };
    const pair=async(guess,b,a='3.300')=>{
      assert.ok(await el('#probeA').isDisabled());
      await pick('guess',guess);
-     await hit('#probeB');await hit('#probeB');
-     assert.ok(await el('#cursor').isDisabled());
-     await hit('#probeA');
+     if(!mobile&&width<=500){
+       await keyboardPair();
+     }else{
+       await hit('#probeB');await hit('#probeB');
+       assert.ok(await el('#cursor').isDisabled());
+       await hit('#probeA');
+       if(mobile)await inView('#note');
+       else await inView('#probeA');
+     }
      assert.equal(await contents('#va'),a+' V');
      assert.equal(await contents('#vb'),b+' V');
      await fit();
    };
    await fit();
+   if(!mobile&&width<=500){
+     await pick('guess','high');await keyboardPair();
+     assert.equal(await contents('#vb'),'0.314 V');
+     await result(/和预测不同/);
+     await hit('#reset');
+   }
    await hit('#toggle');
    await el('#c').selectOption('10');
    await pair('low','2.086');await result(/增大/);
@@ -111,6 +136,6 @@ async function exercise(browser,width,height){
 }
 (async()=>{
  const browser=await chromium.launch({channel:'msedge',headless:true});
- try{for(const size of [[1366,768],[390,844],[320,740]])await exercise(browser,...size)}
+ try{for(const size of [[390,844],[320,740],[1366,768],[390,844,true],[320,740,true]])await exercise(browser,...size)}
  finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});
