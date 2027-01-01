@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLab · 2.3 上拉、下拉和悬空</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f34;--teal:#066b59;--light:#e1f5ec;--line:#d7e3de;--muted:#506968}
+body{margin:0;background:#f3f6f2;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.35;letter-spacing:.01em}
+h2{font-size:20px;line-height:1.45}
+button{font:inherit;color:inherit;background:white;border:1px solid #b6cdc4;border-radius:9px;cursor:pointer;min-height:44px;font-size:14px;font-weight:600;line-height:1.45;padding:8px 14px}
+button:hover:enabled{border-color:var(--teal);background:#eff9f3}
+button:focus-visible,summary:focus-visible,h2:focus-visible,#note:focus-visible{outline:3px solid #db8b22;outline-offset:3px}
+button:disabled{cursor:default;opacity:.62}
+button[aria-pressed=true],button[aria-pressed=true]:hover:enabled,.primary,.primary:hover:enabled{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover:enabled{background:#025848}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,header .wrap,nav,.choices,.title{display:flex;align-items:center;gap:10px}
+header .wrap{min-height:68px}
+header b{font:700 21px system-ui;letter-spacing:-.6px}
+header span{font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;color:var(--muted)}
+#reset{margin-left:auto;border:0;background:transparent;color:var(--teal);padding:6px}
+.title{justify-content:space-between;margin:28px 0 20px;flex-wrap:wrap}
+.eyebrow{font-weight:700;color:var(--teal);font-size:13px;letter-spacing:.07em;margin-bottom:5px}
+nav{padding:4px;background:#e0e9e4;border-radius:12px;gap:2px}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 13px}
+nav button[aria-current=step]{background:white;box-shadow:0 1px 4px #0a3f3218;color:var(--teal)}
+nav span{margin-right:7px;font:600 13px Consolas,monospace}
+.grid{display:grid;grid-template-columns:1.07fr 1fr;gap:20px;align-items:start}
+.grid>*{min-width:0}
+figure{background:#102e35;color:white;overflow:hidden;border-radius:18px}
+figcaption{padding:16px 21px 0;justify-content:space-between;font-size:14px;font-weight:600}
+figcaption span{font-size:12px;color:#aad6d3;font-weight:400}
+#drawing{display:block;width:100%;font:600 15px "Microsoft YaHei",system-ui,sans-serif;fill:#e7f6f4}
+#drawing .label{fill:#88e7c6}
+#drawing .value{font-family:Consolas,monospace;font-size:16px;fill:#ffdb96}
+#drawing .trace{stroke:#b9e8e2;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#drawing .res{stroke:#8ed9c9;stroke-width:2;fill:#1c4950}
+#drawing text{paint-order:stroke;stroke:#102e35;stroke-width:3;stroke-linejoin:round}
+#drawing .tag{font-size:14px;fill:#ffda90}
+#drawing .board{fill:#154951;stroke:#35707a}
+#drawing .metal{fill:#a9c9ce;stroke:#d7eff2}
+#drawing .pad{fill:#152f34;stroke:#d2b978;stroke-width:3}
+#drawing .highlight{stroke:#ff9075;fill:none;stroke-width:3}
+#drawing .wire{stroke-width:4;fill:none;stroke-linecap:round}
+figcaption button{background:#19444c;border-color:#507179;color:#d2f2ec;padding:4px 10px;font-size:13px}
+figcaption button:hover:enabled{background:#27545b;border-color:#91ddcf}
+#keypad{margin:0 0 14px}
+#press{flex:0 0 auto;min-width:42%;border-color:#98dccd;color:#b6fbe9}
+#press:hover:enabled,#press[aria-pressed=true]{background:#b6fbe9;color:#143a3a}
+#position{font-size:14px;line-height:1.5;color:#d1e7e3}
+#position b{color:#ffdb96}
+#meterHint{margin-top:8px;color:#bcf0dd;font-size:13px;line-height:1.5}
+#controls{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+#controls button{min-width:0;flex:1;padding:6px 4px}
+#controls button[aria-pressed=true]{background:#baf5de;color:#143a3a}
+#guide .row{justify-content:space-between;gap:8px}
+#rewire{flex:none;font-size:13px;color:var(--teal);border:0;padding:4px 6px}
+#summary{margin-top:16px;font-weight:600;color:var(--teal)}
+#compare{background:#edf5f1;border-radius:10px;padding:12px;margin-top:14px;font-size:14px}
+#comparison{margin-top:8px}
+#compare .choices{margin-top:8px}
+@media(max-width:410px){
+ #drawing,#drawing .value,#drawing .tag{font-size:17px}
+ #position{font-size:13px}
+ #guide h2{font-size:18px}
+ #guide .choices button{font-size:13px}
+ #guide{padding:14px}
+ #guide .row{flex-wrap:wrap}
+ #records th,#records td{font-size:12px}
+ #drawing text{stroke-width:3.5}
+}
+.measure{background:#163a42;padding:16px 20px;border-top:1px solid #31545b}
+.meter{justify-content:space-between;flex-wrap:wrap;gap:4px;color:#bcdad8;font-size:13px}
+.meter b{display:block;color:#fff;font-size:14px}
+output{font:600 clamp(23px,3vw,30px)/1.4 Consolas,monospace;color:#95f5ca;white-space:nowrap}
+
+.measure button{background:#234951;color:white;border-color:#51777d;flex:1;font-size:14px;padding:8px 4px}
+.measure button:hover:enabled{background:#baf5de;color:#0c4239}
+#guide{padding:20px;background:white;border:1px solid var(--line);border-radius:18px}
+#intro{color:var(--muted);margin-top:6px}
+.block{margin-top:12px}
+.block h3{font-size:14px;margin:0 0 8px}
+.choices{gap:8px;flex-wrap:wrap}
+.choices button{flex:1 0 auto;padding:8px 10px}
+.notice{background:#eef5f3;border-radius:10px;margin-top:16px;padding:12px 14px;font-size:14px}
+.notice.good{color:#075844;background:var(--light)}
+.notice.warn{color:#81450f;background:#fff1d9}
+.primary{margin-top:14px;width:100%}
+#records{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:white;padding:18px 22px}
+#records .row{justify-content:space-between}
+#records h2{font-size:17px}
+#records span,footer{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+td:last-child{font-weight:700;color:var(--teal)}
+tr.current{background:#eff9f4}
+details{margin:15px 0 0;font-size:14px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;width:fit-content;padding:6px 2px}
+details p{margin:6px 0}
+footer{padding:18px 0 32px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .wrap{padding:0 16px}
+ .title{margin:20px 0 16px}
+ .grid{gap:12px}
+ #guide{padding:18px}
+}
+@media(max-width:760px){
+ .wrap{max-width:560px;padding:0 12px}
+ header .wrap{min-height:54px}
+ header span{display:none}
+ .title{margin:14px 0 12px}
+ .eyebrow{font-size:12px}
+ nav{width:100%}
+ nav button{flex:1;min-height:44px;padding:6px 1px;font-size:13px}
+ nav span{margin-right:3px;font-size:11px}
+ .grid{display:block}
+ #guide{margin-top:12px}
+ figcaption{padding:12px 14px 0}
+ .measure{padding:10px 12px 12px}
+ #controls{margin-top:8px;gap:6px}
+ .measure button{font-size:13px}
+ #records,#guide{padding:14px}
+ th,td{font-size:13px;padding:7px 2px}
+ .choices{gap:6px}
+ .choices button{font-size:13px;padding:8px 6px}
+ #records .row{flex-wrap:wrap;gap:2px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#10695f"/><path d="M5 19H11L15 9L21 27L25 16H31" stroke="#cefbe5" stroke-width="2.7" fill="none" stroke-linejoin="round"/></svg>
+<b>PulseLab</b><span>硬件实验室</span><button id="reset">↺　重做本节</button>
+</div></header>
+<main class="wrap">
+<div class="title">
+  <div><p class="eyebrow">第二章　搭出小电路</p><h1>2.3　上拉、下拉和悬空</h1></div>
+  <nav aria-label="实验步骤">
+    <button data-step="0"><span>01</span>上拉</button>
+    <button data-step="1"><span>02</span>下拉</button>
+    <button data-step="2"><span>03</span>查悬空</button>
+  </nav>
+</div>
+<div class="grid">
+  <figure>
+    <figcaption class="row"><b id="caption">按键接线图</b><button id="view">查看电路符号</button></figcaption>
+    <svg id="drawing" role="img" viewBox="0 -8 452 278"></svg>
+    <div class="measure">
+      <div class="row" id="keypad">
+        <button id="press" aria-pressed="false">按下 S1</button>
+        <span id="position"></span>
+      </div>
+      <div class="row meter">
+        <div><b id="probe">直流电压表</b>黑笔固定在 TP0 地</div>
+        <output id="volts" aria-label="电压表读数">— V</output>
+      </div>
+      <div id="controls">
+        <button id="supply">红笔测 TP1</button><button id="input">红笔测 TP2</button>
+      </div>
+      <p id="meterHint" role="status" hidden></p>
+    </div>
+  </figure>
+  <section id="guide" aria-labelledby="task">
+    <div class="row"><h2 id="task" tabindex="-1"></h2><button id="rewire">本步重做</button></div>
+    <p id="intro"></p>
+    <div id="wiring">
+      <div class="block">
+        <h3 id="resistor">选择 R1 阻值</h3>
+        <div class="choices" role="group" aria-labelledby="resistor">
+          <button data-ohms="4700">4.7 kΩ</button><button data-ohms="10000">10 kΩ</button>
+        </div>
+      </div>
+      <div class="block">
+        <h3 id="resistorPin">R1 另一端接到哪里？</h3>
+        <div class="choices" role="group" aria-labelledby="resistorPin">
+          <button data-r="1">3.30 V</button><button data-r="0">地 GND</button>
+        </div>
+      </div>
+      <div class="block">
+        <h3 id="switchPin">S1 另一端接到哪里？</h3>
+        <div class="choices" role="group" aria-labelledby="switchPin">
+          <button data-key="1">3.30 V</button><button data-key="0">地 GND</button>
+        </div>
+      </div>
+    </div>
+    <div id="prediction" class="block" hidden>
+      <h3 id="predict">预测 TP2 的电平　松开 → 按下</h3>
+      <div class="choices" role="group" aria-labelledby="predict">
+        <button data-pair="0">高 → 低</button><button data-pair="1">低 → 高</button><button data-pair="2">不定 → 低</button>
+      </div>
+    </div>
+    <div id="note" role="status" tabindex="-1" class="notice"></div>
+    <div id="fix" class="block" hidden>
+      <h3 id="repair">松开要保持高电平，该怎样修？</h3>
+      <div class="choices" role="group" aria-labelledby="repair">
+        <button data-repair="0">R1 接地</button><button data-repair="1">R1 接 3.30 V</button>
+        <button data-repair="2">只换按键</button>
+      </div>
+    </div>
+    <section id="compare" hidden>
+      <strong>松开时，输入容易受干扰吗？</strong>
+      <p>在另一组对照电路中，用 1 MΩ 电阻把输入轻轻拉向一端。试着切换方向，比较有无上拉的结果。</p>
+      <div class="choices" role="group" aria-label="对照电路的 1 MΩ 电阻">
+        <button data-weak="0">拉向地</button><button data-weak="1">拉向 3.30 V</button>
+      </div>
+      <p id="comparison" role="status"></p>
+    </section>
+    <p id="summary" hidden></p>
+    <button id="next" class="primary" hidden></button>
+  </section>
+</div>
+<section id="records" aria-labelledby="recordTitle">
+  <div class="row"><h2 id="recordTitle">测量记录</h2><span id="count"></span></div>
+  <table><thead><tr><th>状态</th><th>TP1</th><th>TP2</th><th>R1 电流</th></tr></thead><tbody id="readings"></tbody></table>
+  <details>
+    <summary>为什么松开也能读到电压？</summary>
+    <p>上拉电阻把输入接到电源，下拉电阻把输入接到地。松开按键时，高阻输入几乎不取电，电阻两端的压降接近零，因此输入电压接近电阻另一端的电压。</p>
+    <p>按下后，理想开关把输入直接接到另一条电源线。10 kΩ 电阻两端有 3.30 V，电流是 3.30 V ÷ 10 kΩ = 0.330 mA。换成 4.7 kΩ 则约为 0.702 mA。电阻越小，按下时电流越大。</p>
+    <p>悬空时没有确定直流电位。真实读数还受漏电、残留电荷、干扰和仪表本身影响。本课把 0 V、3.30 V 分别作为低、高电平的示例，实际器件的判断门限请查对应数据表。</p>
+  </details>
+</section>
+<footer>虚拟低压实验 · 理想电源、开关和高阻输入，忽略按键抖动和内部上下拉。表笔按理想开路处理。仅教学仿真，未做实板测量。刷新会清空记录。</footer>
+</main>
+<script id="model">
+'use strict';
+// rail = 1 接 3.30 V，0 接地，null 表示没有接线。仅模拟直流稳态。
+const VCC = 3.3;
+function solve({r, key, ohms, closed, weak = null}) {
+  const strong = closed && key !== null;
+  let input = null;
+  if (strong) {
+    input = key * VCC;
+  } else if (r !== null && weak !== null) {
+    input = VCC * (r * 1e6 + weak * ohms) / (1e6 + ohms);
+  } else if (r !== null || weak !== null) {
+    input = (r ?? weak) * VCC;
+  }
+  const current = r === null ? 0 : Math.abs(r * VCC - input) / ohms;
+  return {supply:VCC, input, current};
+}
+</script><script>
+'use strict';
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const v = value => value===null ? '不确定' : value.toFixed(3)+' V';
+const mA = value => (value*1000).toFixed(3)+' mA';
+const terminal = rail => rail===null ? '未接' : rail ? '3.30 V' : '地';
+const level = input => input===null ? '悬空' : input===0 ? '低' : '高';
+const steps = all('[data-step]');
+const prompts = [
+  ['给按键接上拉电阻','R1 和按键 S1 各有一端接到输入 TP2。让电阻把输入拉向电源，再让按键接向另一端。'],
+  ['换成下拉接法','这次要把输入拉向地。先找出松开时仍然连接 TP2 的元件，再决定 S1 按下后应接到哪条线。'],
+  ['松开后，读数去哪了？','S1 按下接地，松开时 TP2 没有接到电源或地。先预测电平，再用两个测点排除电源故障、找回稳定的默认状态。']
+];
+let step, labs, symbols;
+function blank(n) {
+  return {r:null,key:n===2 ? 0 : null,ohms:10000,closed:false,ready:false,probe:null,
+    seen:[new Set(),new Set()],before:null,disturbance:0};
+}
+function complete(s) {
+  return s.seen.every(points=>points.size===2);
+}
+function done(s,n) {
+  return complete(s) && (n!==2 || s.before!==null);
+}
+function connections(s) {
+  return step===2 || (s.r===1-step && s.key===step);
+}
+function reset() {
+  labs = prompts.map((_,n)=>blank(n));
+  step = 0;
+  symbols = false;
+  render();
+}
+
+// 两种画法共享同一套节点。切换画法时不更改接线、开关或表笔。
+function probe(x,y,name,selected) {
+  return (selected ? '<circle class="highlight" cx="'+x+'" cy="'+y+'" r="11"/>' : '')+
+    '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffdb96" stroke="#102e35" stroke-width="1.5"/>'+
+    '<text x="'+(x-20)+'" y="'+(y-15)+'" class="label">'+name+'</text>';
+}
+function wire(x,rail,preferred) {
+  const up = (rail ?? preferred)===1;
+  const end = up ? 32 : 234;
+  const center = up ? 82 : 184;
+  const near = center + (up ? 22 : -22);
+  const far = center + (up ? -22 : 22);
+  const color = symbols ? '#b9e8e2' : rail ? '#ff9984' : '#85c6ff';
+  return '<path class="trace" d="M'+x+' 133V'+near+'"/>'+
+    (rail===null ? '<circle class="pad" cx="'+x+'" cy="'+far+'" r="4"/>' :
+      '<path class="'+(symbols ? 'trace' : 'wire')+'" stroke="'+color+'" d="M'+x+' '+far+'V'+end+'"/>'+
+      '<circle cx="'+x+'" cy="'+end+'" r="4" fill="'+color+'"/>');
+}
+function resistor(s) {
+  const y = (s.r ?? 1) ? 82 : 184;
+  const bands = s.ohms===10000 ? ['#743f25','#20292d','#fc8527'] : ['#ffcf2e','#84519f','#d63f32'];
+  const body = symbols ? '<rect class="res" x="-10" y="-22" width="20" height="44"/>' :
+    '<rect x="-10" y="-22" width="20" height="44" rx="6" fill="#f0d29e" stroke="#ffe7bd"/>'+
+    [...bands,'#ab8232'].map((c,i)=>'<rect x="-10" y="'+[-15,-8,-1,12][i]+'" width="20" height="4" fill="'+c+'"/>').join('')+
+    '<rect x="-7" y="-19" width="3" height="38" rx="2" fill="#fff" opacity=".3"/>';
+  return wire(144,s.r,1)+'<g transform="translate(144 '+y+')">'+
+    '<text x="-23" y="-3" text-anchor="end">R1</text><text class="value" x="-23" y="17" text-anchor="end">'+
+    (s.ohms/1000)+' kΩ</text>'+body+(s.r===null ? '<text x="21" y="5" class="tag">未接</text>' : '')+'</g>';
+}
+function button(s) {
+  const y = (s.key ?? 0) ? 82 : 184;
+  const body = symbols ?
+    '<path class="trace" d="M0 -22V-15 M0 22V15L'+(s.closed ? '0' : '-20')+' -15"/>'+
+    '<circle class="pad" cx="0" cy="-15" r="3.5"/><circle class="pad" cx="0" cy="15" r="3.5"/>' :
+    '<rect class="metal" x="-8" y="-22" width="16" height="44" rx="3"/>'+
+    '<rect x="-23" y="-18" width="46" height="36" rx="5" fill="#6b8389" stroke="#dce8e7" stroke-width="2"/>'+
+    '<rect x="-19" y="-14" width="38" height="28" rx="4" fill="#a4b8b7"/>'+
+    '<circle cy="2" r="13" fill="#13262a"/><circle cy="'+(s.closed ? '2' : '-3')+'" r="11" fill="'+
+    (s.closed ? '#46e5b4' : '#31444b')+'" stroke="#192e31"/>';
+  return wire(311,s.key,0)+'<g transform="translate(311 '+y+')">'+body+
+    '<text x="34" y="-2">S1</text><text class="tag" x="34" y="17">'+
+    (s.key===null ? '未接' : s.closed ? '按下' : '松开')+'</text></g>';
+}
+function draw(s) {
+  $('caption').textContent = symbols ? '电路符号' : '按键接线图';
+  $('view').textContent = symbols ? '查看接线图' : '查看电路符号';
+  $('drawing').setAttribute('aria-label','TP1 电源正端，TP0 地。输入 TP2 连到 R1 和 S1。R1 另一端'+
+    terminal(s.r)+'，S1 另一端'+terminal(s.key)+'，按键'+(s.closed?'按下':'松开')+'。');
+  const board = symbols ? '' : '<rect class="board" x="13" y="21" width="426" height="225" rx="12"/>'+
+    '<rect x="18" y="49" width="416" height="168" rx="8" fill="url(#dots)"/>'+
+    [32,234].map(y=>[96,190,239,371,407].map(x=>'<circle cx="'+x+'" cy="'+y+'" r="5" fill="#182b32" stroke="#8c9e98"/>').join('')).join('');
+  $('drawing').innerHTML =
+    '<defs><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.3" fill="#336069"/></pattern></defs>'+board+
+    '<path class="wire" stroke="#ff9077" d="M42 32H415"/><path class="wire" stroke="#80c6ff" d="M42 234H415"/>'+
+    '<text x="351" y="21" class="value">+3.30 V</text><text x="357" y="257">GND</text>'+
+    '<path class="trace" d="M51 234V246m-13 0h26m-22 6h18m-13 6h8"/>'+
+    '<path class="trace" d="M144 133H366"/><path d="M360 128l8 5-8 5" class="trace"/>'+
+    '<text x="378" y="139" class="label">输入</text>'+
+    '<circle cx="144" cy="133" r="4" fill="#b9e8e2"/><circle cx="311" cy="133" r="4" fill="#b9e8e2"/>'+
+    probe(51,32,'TP1',s.probe==='supply')+probe(51,234,'TP0',false)+probe(229,133,'TP2',s.probe==='input')+
+    resistor(s)+button(s);
+}
+function records(s) {
+  const groups = s.before ? [s.before,s] : [s];
+  $('readings').innerHTML = groups.map(group=>group.seen.map((seen,i)=>{
+    const result = solve({...group,closed:i===1});
+    const label = (step===2 ? (group.r===null ? '断线' : '修复')+' · ' : '')+(i ? '按下' : '松开');
+    const active = group===s && i===Number(s.closed);
+    return '<tr'+(active?' class="current"':'')+'><th scope="row">'+label+'</th>'+
+      '<td>'+(seen.has('supply') ? v(result.supply) : '—')+'</td>'+
+      '<td>'+(seen.has('input') ? v(result.input) : '—')+'</td>'+
+      '<td>'+(seen.size===2 ? (group.r===null?'未接':mA(result.current)) : '—')+'</td></tr>';
+  }).join('')).join('');
+  const n = s.seen.filter(seen=>seen.size===2).length;
+  $('count').textContent = (s.before ? '复测 ' : '')+n+' / 2 组已测';
+}
+function message(text,style='') {
+  $('note').textContent = text;
+  $('note').className = 'notice '+style;
+}
+function explain(s) {
+  if (step!==2 && (s.r===null || s.key===null)) {
+    return message('从 TP2 出发，给电阻和按键各选一个去向。可以切换画法核对接线。');
+  }
+  if (!connections(s)) {
+    if (s.r===s.key) return message('两条支路都接到了'+terminal(s.r)+'。按下和松开都为'+
+      (s.r?'高':'低')+'电平，无法分辨按键状态。请改一条线。','warn');
+    return message('按键松开时，R1 把输入拉向'+terminal(s.r)+'，正好与本步目标相反。请交换两个去向。','warn');
+  }
+  if (!s.ready) return message('先预测。松开时只看 R1 的去向，按下时看 S1 直接接到哪一端。');
+  const points = s.seen[Number(s.closed)];
+  if (complete(s)) {
+    if (step===2 && !s.before) return message('TP1 在两种状态下均为 3.300 V。按下能读到 0 V，松开却没有确定电位。开关能接通，松开时还缺一条通路。','warn');
+    if (step===2) return message('复测通过。接回 10 kΩ 上拉后，松开稳定在 3.300 V，按下仍是 0 V。试试下方的弱干扰对照。','good');
+    const pressed = solve({...s,closed:true});
+    return message('接线正确。松开为'+(s.r ? '高' : '低')+'，按下为'+level(pressed.input)+
+      '。按下时流过 R1 的电流为 3.30 V ÷ '+s.ohms/1000+' kΩ ≈ '+mA(pressed.current)+
+      '。换阻值或改接线后，请重新预测和测量。','good');
+  }
+  if (points.size===2) return message('这一组已测齐。请'+(s.closed ? '松开' : '按下')+' S1，保持黑笔接地，再测两个点。');
+  if (points.size===1) return message(points.has('supply') ?
+    '电源正常。保持按键状态，红笔再测 TP2。' : '已测输入。保持按键状态，红笔再测 TP1，核对电源。');
+  message((s.before ? '已接回 10 kΩ 上拉。' : '')+'当前按键'+(s.closed?'按下':'松开')+'。用红笔分别测 TP1 和 TP2，再换另一种按键状态。');
+}
+function setChoice(name,choice) {
+  for (const b of all('[data-'+name+']')) b.setAttribute('aria-pressed',String(Number(b.dataset[name])===choice));
+}
+function compare(s) {
+  setChoice('weak',s.disturbance);
+  const example = {key:0,closed:false,ohms:10000,weak:s.disturbance};
+  const free = solve({...example,r:null});
+  const fixed = solve({...example,r:1});
+  $('comparison').textContent = '缺少上拉时为 '+v(free.input)+'，有 10 kΩ 上拉时为 '+v(fixed.input)+
+    '。'+(s.disturbance ? '两条支路都接正端。再向地拉一次，看看差别。' : '分压为 3.30 V × 1 MΩ ÷ (1 MΩ + 10 kΩ)。');
+}
+function render() {
+  const s = labs[step];
+  steps.forEach((b,n)=>{
+    if (n===step) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+    b.querySelector('span').textContent = done(labs[n],n) ? '✓' : '0'+(n+1);
+  });
+  $('task').textContent = s.before ? '接回上拉，再测两组' : prompts[step][0];
+  $('intro').textContent = s.before ? '保留下方修复前的记录。使用相同的黑笔参考点，验证松开为高、按下为低。' : prompts[step][1];
+  $('wiring').hidden = step===2;
+  for (const name of ['r','key','ohms']) setChoice(name,s[name]);
+  $('prediction').hidden = !connections(s) || s.before!==null;
+  setChoice('pair',s.ready ? step : null);
+  for (const b of all('[data-pair]')) b.disabled = s.ready && Number(b.dataset.pair)!==step;
+  $('fix').hidden = step!==2 || s.before!==null || !complete(s);
+  $('compare').hidden = step!==2 || !complete(s);
+  if (!$('compare').hidden) compare(s);
+  $('press').disabled = !s.ready;
+  $('press').textContent = s.closed ? '松开 S1' : '按下 S1';
+  $('press').setAttribute('aria-pressed', String(s.closed));
+  $('position').innerHTML = '当前 <b>'+(s.closed?'按下':'松开')+'</b> · S1 '+(s.closed?'闭合':'断开');
+  const seen = s.seen[Number(s.closed)];
+  for (const id of ['supply','input']) {
+    const b = $(id);
+    b.disabled = !s.ready;
+    b.textContent = (seen.has(id) ? '✓ ' : '')+'红笔测 '+(id==='supply'?'TP1':'TP2');
+    b.setAttribute('aria-pressed',String(s.probe===id));
+  }
+  $('probe').textContent = !s.probe ? '直流电压表' : '红笔 · '+(s.probe==='supply'?'TP1':'TP2');
+  $('volts').textContent = s.probe ? v(solve(s)[s.probe]) : '— V';
+  $('meterHint').hidden = !s.ready;
+  $('meterHint').textContent = complete(s) ? '两组读数已记录，请查看实验结果。' :
+    seen.size===2 ? '本组已测齐，请'+(s.closed ? '松开' : '按下')+' S1 再测。' :
+    seen.size===1 ? '保持按键状态，再测 '+(seen.has('input')?'TP1':'TP2')+'。' : '请测 TP1 和 TP2，顺序不限。';
+  draw(s);
+  records(s);
+  explain(s);
+  const allDone = labs.every(done);
+  $('summary').hidden = !allDone;
+  $('summary').textContent = allDone ? '三步均已完成。请对照两种接线，说出按下时哪一种读低，哪一种读高。' : '';
+  $('next').hidden = !done(s,step) || allDone;
+  $('next').textContent = step===0 ? '换成下拉 →' : step===1 ? '去查悬空 →' : '补做未完成的实验 →';
+}
+function reveal(id) {
+  $(id).scrollIntoView({block:'nearest'});
+}
+function measure(name,keyboard) {
+  const s = labs[step];
+  s.probe = name;
+  const pair = s.seen[Number(s.closed)];
+  const previous = pair.size;
+  pair.add(name);
+  render();
+  if (pair.size!==2 || previous!==1) return;
+  // 键盘测完一组后直接操作开关，测完两组后继续作答或阅读结论。
+  if (!complete(s)) {
+    if (keyboard) $('press').focus();
+    return;
+  }
+  const target = !$('fix').hidden ? $('fix').querySelector('button') :
+    !$('next').hidden ? $('next') : $('note');
+  if (keyboard) target.focus({preventScroll:true});
+  reveal(!$('fix').hidden ? 'fix' : target.id);
+}
+function activate() {
+  render();
+  $('supply').focus({preventScroll:true});
+  reveal('keypad');
+  reveal('meterHint');
+}
+function go(n) {
+  step = n;
+  render();
+  steps[n].focus({preventScroll:true});
+  document.querySelector('nav').scrollIntoView({block:'nearest'});
+}
+for (const btn of steps) btn.onclick = ()=>go(Number(btn.dataset.step));
+$('view').onclick = ()=>{
+  symbols = !symbols;
+  draw(labs[step]);
+};
+$('reset').onclick = reset;
+$('rewire').onclick = ()=>{
+  labs[step] = blank(step);
+  render();
+  reveal('guide');
+};
+$('wiring').addEventListener('click',event=>{
+  const b = event.target.closest('button');
+  if (!b) return;
+  const s = labs[step];
+  const field = Object.keys(b.dataset)[0];
+  const value = Number(b.dataset[field]);
+  if (s[field]===value) return;
+  labs[step] = {...blank(step),r:s.r,key:s.key,ohms:s.ohms,[field]:value};
+  render();
+  if (s.ready || (labs[step].r!==null && labs[step].key!==null)) reveal('note');
+});
+for (const b of all('[data-pair]')) b.onclick = ()=>{
+  const s = labs[step];
+  if (Number(b.dataset.pair)!==step) {
+    const hint = step===2 ? '松开时没有电阻把输入接向任一端，不能保证为高或低。' :
+      '开关断开时，输入通过 R1 接到'+terminal(s.r)+'。闭合时，S1 直接接到'+terminal(s.key)+'。';
+    message(hint+'请再选一次。','warn');
+    reveal('note');
+    return;
+  }
+  s.ready = true;
+  activate();
+};
+$('press').onclick = ()=>{
+  const s = labs[step];
+  s.closed = !s.closed;
+  s.probe = null;
+  render();
+};
+for (const id of ['supply','input']) {
+  $(id).onclick = event=>measure(id,event.detail===0);
+}
+for (const b of all('[data-repair]')) b.onclick = ()=>{
+  const choice = Number(b.dataset.repair);
+  if (choice!==1) {
+    message(choice===0 ? 'R1 接地后，松开和按下都会是低电平。' : '按下时已有低电平。只换按键，松开时输入仍然悬空。','warn');
+    reveal('note');
+    return;
+  }
+  labs[2] = {...blank(2),before:labs[2],r:1,ready:true,disturbance:labs[2].disturbance};
+  activate();
+};
+for (const b of all('[data-weak]')) b.onclick = ()=>{
+  labs[2].disturbance = Number(b.dataset.weak);
+  compare(labs[2]);
+  reveal('comparison');
+};
+$('next').onclick = ()=>go(step===2 ? labs.findIndex((s,n)=>!done(s,n)) : step+1);
+reset();
+</script>
+</body>
+</html>
