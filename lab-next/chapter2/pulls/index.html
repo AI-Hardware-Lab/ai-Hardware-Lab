@@ -433,6 +433,8 @@ function render() {
   records(s);
   explain(s);
   const allDone = labs.every(done);
+  if (allDone) document.documentElement.dataset.complete='true';
+  else delete document.documentElement.dataset.complete;
   $('summary').hidden = !allDone;
   $('summary').textContent = allDone ? '三步均已完成。请对照两种接线，说出按下时哪一种读低，哪一种读高。' : '';
   $('next').hidden = !done(s,step) || allDone;
@@ -533,4 +535,13 @@ $('next').onclick = ()=>go(step===2 ? labs.findIndex((s,n)=>!done(s,n)) : step+1
 reset();
 </script>
 </body>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
+</script>
 </html>

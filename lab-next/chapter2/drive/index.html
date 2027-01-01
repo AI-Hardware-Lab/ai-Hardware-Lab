@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseLab · 2.5 三极管和 MOS 开关</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#133438;--main:#066b59;--line:#d3e2dc;--muted:#4b6765}
+body{margin:0;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;background:#f3f6f2;color:var(--ink)}
+main{width:min(1080px,95%);margin:auto;padding:22px 0}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.45}
+h2{font-size:20px;line-height:1.45}
+h3{font-size:15px;margin:16px 0 7px}
+button{font:inherit;font-weight:600;font-size:14px;color:inherit;line-height:1.45;padding:8px 11px;background:#fff;border:1px solid #afc8bf;border-radius:9px;min-height:44px;cursor:pointer}
+button:hover:enabled{background:#edf9f1;border-color:var(--main)}
+button:disabled{opacity:.54;cursor:default}
+button[aria-pressed=true],.primary,.primary:hover:enabled{background:var(--main);border-color:var(--main);color:white}
+:focus-visible{outline:3px solid #e88519;outline-offset:3px}
+[hidden]{display:none!important}
+.row,nav,.options,.meters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row,.meters{justify-content:space-between}
+.eyebrow{color:var(--main);font-size:13px;font-weight:700;letter-spacing:.07em}
+#reset{border:0;color:var(--main);background:none}
+nav{background:#e0e9e5;padding:4px;border-radius:13px;gap:3px;margin:12px 0 16px}
+nav button{flex:1;background:transparent;border:0;color:var(--muted);padding-inline:4px}
+nav [aria-current]{color:var(--main);background:#fff;box-shadow:0 1px 5px #0a3f3220}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+.grid>*{min-width:0}
+figure{background:#102f36;color:#eefffa;overflow:hidden;border-radius:17px}
+figcaption{padding:13px 18px 0;font-size:14px}
+#state{font-size:13px;color:#9eebcb}
+#diagram{position:relative;max-width:435px;margin:auto;background:radial-gradient(#34555a 0.8px,transparent 1px);background-size:18px 18px}
+svg{display:block;width:100%;fill:#f0fffa;font:600 16px system-ui,"Microsoft YaHei",sans-serif}
+.wire{fill:none;stroke:#bbe3e5;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.label{fill:#9ef2cf}
+.trace{stroke:#6df7c7;stroke-width:3;fill:none}
+.gold{fill:#ffda8f}
+.pin{position:absolute;transform:translate(-50%,-50%);min-width:44px;height:44px;min-height:44px;border:none;padding:0;border-radius:50%;background:transparent;display:grid;place-items:center}
+.pin:before{content:"";width:11px;height:11px;border:2px solid #eaffff;background:#0b675c;box-shadow:0 0 0 5px #71ebc331;border-radius:50%}
+.pin:disabled{opacity:1}
+.pin:disabled:before{background:#98b6bb;box-shadow:none;border-color:#bedbdb;width:7px;height:7px}
+.pin[data-lead=r]:before{background:#f0524f;box-shadow:0 0 0 5px #f6696b6b}
+.pin[data-lead=b]:before{background:#101616;box-shadow:0 0 0 5px #d3ebec59}
+.pin:enabled:hover{background:#b3ffe32b}
+.meters{border-top:1px solid #35535b;background:#173d45;padding:13px 18px}
+.meters small{color:#c2dcda;display:block}
+.meters button{background:#284e56;border-color:#668e93;color:#fff;padding-inline:9px}
+.meters button:enabled:hover{background:#cff4e6;color:var(--ink)}
+output{font:700 clamp(21px,2.1vw,28px) Consolas,monospace;color:#9ff9cf;white-space:nowrap}
+#hint{font-size:14px;min-height:24px;width:100%}
+#guide,.sheet{background:#fff;border:1px solid var(--line);border-radius:17px;padding:clamp(14px,2vw,23px)}
+#story,.sub{color:var(--muted);margin-top:6px}
+.options{align-items:stretch}
+.options button{flex:1 1 auto}
+#notice{margin-top:13px;background:#edf5f1;border-radius:9px;font-size:14px;padding:12px 14px}
+#notice.bad{color:#854709;background:#fff0d8}
+#notice.pass{color:#085843;background:#d9f4e6}
+#jobs{margin-top:12px;font-size:14px}
+.primary{width:100%;margin-top:12px}
+.sheet{margin-top:16px}
+.sheet h2{font-size:17px}
+table{width:100%;text-align:left;border-collapse:collapse;margin-top:9px;table-layout:fixed;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-top:1px solid var(--line);padding:7px 3px}
+thead th{color:var(--main)}
+tbody th{font-weight:500;color:var(--muted)}
+details,.sub,footer{font-size:14px}
+details{margin-top:12px}
+details p{margin:7px 0}
+summary{color:var(--main);font-weight:600;cursor:pointer;padding:6px 0}
+footer{margin:15px 0;color:var(--muted)}
+@media(max-width:760px){
+ main{max-width:540px;padding:10px 0}
+ .grid{grid-template-columns:1fr;gap:12px}
+ nav{margin:7px 0 12px}
+ nav button{font-size:13px}
+ .meters{padding:10px 12px;gap:6px}
+ figcaption{padding:12px 12px 0}
+ h2{font-size:18px}
+ #guide{padding:14px}
+}
+@media(max-width:390px){
+ svg{font-size:17px}
+ .sheet{padding:13px 10px}
+ .sheet table{font-size:13px}
+ .meters button{padding-inline:6px;font-size:13px}
+ button{padding-inline:8px}
+ nav button{padding-inline:2px}
+}
+</style>
+</head>
+<body>
+<main>
+ <div class="row">
+  <div><p class="eyebrow">第二章　搭出小电路</p><h1>2.5　三极管和 MOS 开关</h1></div>
+  <button id="reset">↺ 重做本节</button>
+ </div>
+ <nav aria-label="实验步骤">
+  <button data-step="0">01　NPN</button><button data-step="1">02　NMOS</button><button data-step="2">03　接线圈</button>
+ </nav>
+ <div class="grid">
+  <figure aria-label="低端驱动教学仿真">
+   <figcaption class="row"><b id="caption"></b><span id="state"></span></figcaption>
+   <div id="diagram">
+    <svg id="drawing" viewBox="0 0 410 333" role="img"></svg>
+    <button class="pin" data-pin="p" style="left:12.927%;top:16.517%" aria-label="TP+ 电源正端"></button>
+    <button class="pin" data-pin="x" style="left:67.317%;top:37.838%" aria-label="TPX 开关管与负载交点"></button>
+    <button class="pin" data-pin="c" style="left:44.390%;top:65.766%"></button>
+    <button class="pin" data-pin="z" style="left:67.317%;top:90.090%" aria-label="TP0 参考地"></button>
+   </div>
+   <div class="meters">
+    <div><b id="meter">虚拟电压表</b><small id="leads">红笔减黑笔</small></div>
+    <output id="volts" aria-label="读数">— V</output>
+    <button id="clear">移开表笔</button>
+    <p id="hint" role="status"></p>
+   </div>
+  </figure>
+  <section id="guide" aria-labelledby="task">
+   <h2 id="task" tabindex="-1"></h2>
+   <p id="story"></p>
+   <div id="quiz"><h3 id="question"></h3>
+    <div class="options"><button data-guess="0"></button><button data-guess="1"></button><button data-guess="2"></button></div>
+   </div>
+   <div id="wiring" hidden>
+    <h3>在线圈两端并联续流二极管</h3>
+    <p>点图中圆点，先接阳极 A，再接带色环的阴极 K。正常通电时，二极管应截止。</p>
+    <button id="unwire">拆下重接</button>
+   </div>
+   <div id="switch" hidden>
+    <h3>改变控制信号</h3>
+    <div class="options"><button id="on">3.30 V · 开灯</button><button id="off">0 V · 关灯</button><button id="end" hidden>电流衰减完</button></div>
+    <div id="jobs"></div>
+   </div>
+   <div id="notice" role="status"></div>
+   <button class="primary" id="next" hidden></button>
+  </section>
+ </div>
+ <section class="sheet" aria-labelledby="report">
+  <div class="row"><h2 id="report">同一盏灯，换一只开关管</h2><span class="sub" id="count"></span></div>
+  <table>
+   <thead><tr><th scope="col">导通稳态</th><th scope="col">NPN</th><th scope="col">NMOS</th></tr></thead>
+   <tbody id="records"></tbody>
+  </table>
+  <p class="sub" id="compare"></p>
+  <details>
+   <summary>查看算式、器件条件与模型范围</summary>
+   <p>红灯导通时固定分掉 2.00 V，沿用 2.1 的估算法。电源与控制端共地，控制端理想输出 0 V 或 3.30 V。开关放在负载与地之间，叫作低端开关。关灯时忽略漏电，不给悬空的 TPX 指定电位。</p>
+   <p><b>NPN。</b>发射极 E 接地。导通时基极 B 对 E 为 0.80 V，经 6.2 kΩ 流入的基极电流为 (3.30 − 0.80) / 6.2 ≈ 0.403 mA。题设规定，基极电流至少为集电极电流的 1/10 时，取饱和压降 0.20 V。灯电流 (3.30 − 2.00 − 0.20) / 330 ≈ 3.33 mA，所需基极电流约 0.333 mA，驱动足够。</p>
+   <p><b>NMOS。</b>源极 S 接地。题中器件在栅源电压 VGS = 3.30 V 时，采用导通电阻 RDS(on) = 0.50 Ω。灯电流 (3.30 − 2.00) / (330 + 0.50) ≈ 3.93 mA。门限 Vth 只说明沟道开始导电，选型要查实际栅源电压和温度下有保证的导通电阻。理想栅极稳态不耗电流，开关瞬间需要充放电。</p>
+   <p><b>损耗。</b>表中只算负载通路上的开关管损耗，即集电极到发射极的压降乘灯电流，或灯电流平方乘导通电阻。NPN 还要从控制端取约 1.33 mW，其中约 0.32 mW 消耗在基极与发射极之间，其余消耗在基极电阻上。未计动态损耗。</p>
+   <p><b>线圈。</b>电感 100 mH，绕组电阻 33 Ω。充分通电后电流为 3.30 / (33 + 0.50) ≈ 98.51 mA。关断瞬间电流保持原方向，二极管正向压降固定为 0.70 V。只看三个时刻的理想快照，未计寄生尖峰、器件极限与温升。电压表表示所选时刻的理想读数，普通万用表通常捕捉不到关断瞬间。</p>
+  </details>
+ </section>
+ <footer>低压教学仿真，未做实物测量。图中箭头表示约定电流方向。测量记录只在当前页面保留。</footer>
+</main>
+<script id="model">
+'use strict';
+function lamp(npn) {
+ const supply=3.3,control=npn?0.8:supply,drive=npn?(supply-control)/6200:0;
+ const current=npn?(supply-2-0.2)/330:(supply-2)/(330+0.5);
+ const drop=npn?0.2:current*0.5;
+ return {supply,control,drive,current,drop,loss:current*drop};
+}
+function coil(phase) {
+ const supply=3.3,initial=supply/(33+0.5);
+ const drop=phase==='on'?initial*0.5:phase==='fly'?supply+0.7:supply;
+ return {supply,control:phase==='on'?supply:0,current:phase==='end'?0:initial,drop};
+}
+function voltage(values,red,black) {
+ const nodes={p:values.supply,c:values.control,x:values.drop,z:0};
+ return nodes[red]-nodes[black];
+}
+function polarity(a,k) {
+ if (a===k) return 'same';
+ if (a==='p'&&k==='x') return 'reverse';
+ return a==='x'&&k==='p'?'ok':'outside';
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=key=>Array.from(document.querySelectorAll('[data-'+key+']'));
+const tasks=[
+ {title:'给基极一点电流，灯中流过多少？',
+ story:'把红灯的短脚接到集电极 C，发射极 E 接地。控制端经 6.2 kΩ 接基极 B。控制端升到 3.30 V 时，NPN 饱和导通，C 到 E 分掉 0.20 V。',
+ question:'先估算。灯分掉 2.00 V，330 Ω 中有多少电流？',
+ options:['0.40 mA','3.33 mA','3.94 mA'],answer:1,
+ wrong:['这是控制端送进基极的电流。灯在另一条支路上，先算 330 Ω 两端的电压。','','还要扣掉开关管的 0.20 V，再除以 330 Ω。'],
+ pass:'330 Ω 上剩 1.10 V，灯电流约 3.33 mA。基极需要持续有电流。'},
+ {title:'同一盏灯，改用栅极控制',
+ story:'把红灯短脚改接漏极 D，源极 S 接地。栅极 G 由控制端直接驱动。题中 NMOS 在栅源电压 3.30 V 时，导通电阻为 0.50 Ω。',
+ question:'先估算。红灯仍分掉 2.00 V，换管后灯电流是多少？',
+ options:['0 mA','3.33 mA','3.93 mA'],answer:2,
+ wrong:['稳态栅极电流近乎为零，灯电流从漏极流到源极。','0.20 V 是上一只管子的饱和压降。这里把 0.50 Ω 和 330 Ω 串联计算。',''],
+ pass:'1.30 V 除以 330.50 Ω，灯电流约 3.93 mA。稳态栅极电流按零计算。'},
+ {title:'开关断了，线圈电流往哪走？',
+ story:'撤下红灯和限流电阻，把一只线圈接在 TP+ 和 TPX 之间。假设 NMOS 已充分导通，电流沿线圈从 TP+ 流向 TPX。现在要关断它。',
+ question:'先猜。关断的那一瞬，线圈内部电流怎样变化？',
+ options:['仍从 TP+ 到 TPX','立即变为零','立刻反向'],answer:0,
+ wrong:['','线圈里储存着磁场能量。断开开关时，线圈电流来不及突变。','线圈两端电压会反向，电流方向会暂时保持。'],
+ pass:'线圈里的电流先保持原方向。要让它从 TPX 绕回 TP+，得补上一条通路。'}
+];
+let step,states,s,red,black;
+function fresh(){return {guess:false,phase:'idle',c:false,x:false,fly:false,done:false,a:null,k:null}}
+function point(key){return {p:'TP+',x:'TPX',z:'TP0',c:step?'TPG':'TPB'}[key]}
+function load(){return step===2?coil(s.phase):lamp(step===0)}
+function wiring(){return step===2&&s.guess&&!s.k}
+function live(){return s.phase==='on'||s.phase==='fly'||s.phase==='end'}
+function ready(){return s.guess&&!wiring()}
+function message(text,style=''){$('notice').textContent=text;$('notice').className=style}
+function draw(){
+ const npn=step===0,ind=step===2,on=s.phase==='on',fly=s.phase==='fly',running=on||fly;
+ const value=load(),current=(value.current*1000).toFixed(2);
+ const upper=ind?`<path class="wire" d="M53 55H110a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0a12 12 0 0 1 24 0H276V126"/>
+    <text x="111" y="87">L1 · 33 Ω</text>
+    ${s.k?`<path class="wire" d="M53 55V126H137M166 126H276M137 109V143M137 126L166 111V141Z" fill="#c4e5d9"/>
+     <text x="111" y="118" class="label">K</text><text x="176" y="118" class="label">A</text>
+     <text x="98" y="164">D1 · ${fly?'续流':'截止'}</text>`:
+    `<path class="wire" stroke-dasharray="4 6" d="M53 55V126H114M194 126H276"/>
+     <text class="gold" x="123" y="132">待接 D1</text>`}`:
+   `<path class="wire" d="M53 55H91M157 55H190M219 55H276V126"/>
+    <rect class="wire" x="91" y="45" width="66" height="20"/>
+    <text x="80" y="90">R1 330 Ω</text>
+    ${on?'<circle cx="205" cy="55" r="28" fill="#ff735b" opacity=".19"/><circle cx="205" cy="55" r="21" fill="#ff8065" opacity=".19"/>':''}
+    <path d="M190 40L219 55L190 70Z M219 39V71" fill="${on?'#ff7257':'#734342'}" stroke="${on?'#ffad91':'#efa894'}" stroke-width="2.5"/>
+    <path class="wire" d="M209 36l12 -13h-7m7 0v7m-1 6l12 -13h-7m7 0v7"/>
+    <text x="181" y="90">红灯</text>
+    <text x="31" y="125" class="gold">${on?current+' mA':'灯灭'}</text>
+    <text x="31" y="151">${on?'灯的正向压降 2.00 V':'控制端拉低'}</text>`;
+ const transistor=npn?
+   `<path class="wire" d="M276 126V167L231 205M231 233L276 271V300M231 189V249M53 219H80M143 219H231"/>
+    <rect class="wire" x="80" y="209" width="63" height="20"/>
+    <text x="83" y="252">6.2 kΩ</text>
+    <path d="M271 267l-21 -7 11 -13Z" fill="#bde7ea"/>
+    <text x="207" y="210">B</text><text x="290" y="174">C</text><text x="290" y="275">E</text>
+    ${on?'<path d="M146 212l13 7 -13 7Z" fill="#ffda8f"/><text x="47" y="286" class="gold">基极电流 0.403 mA</text>':''}`:
+   `<path class="wire" d="M276 126V187H238M238 187V200M238 212V226M238 238V251H276V300M238 219H276V251M225 187V251M53 219H225"/>
+    <path d="M240 219l15 -7v14Z" fill="#bbe3e5"/>
+    <text x="202" y="208">G</text><text x="289" y="184">D</text><text x="289" y="275">S</text>
+    ${on?'<path class="trace" d="M238 187V251"/><text x="82" y="270" class="gold">栅极稳态 0 mA</text>':''}`;
+ const arrows=running?`<path class="trace" d="M276 72V100"/><path fill="#6df7c7" d="M269 94h14l-7 12Z M75 48v14l13 -7Z"/>
+  ${fly?'<path class="trace" d="M252 126H203M53 117V73"/><path fill="#6df7c7" d="M210 119v14l-13 -7Z M46 84h14l-7 -13Z"/>':
+  '<path class="trace" d="M276 138V161"/><path fill="#6df7c7" d="M269 155h14l-7 12Z"/>'}`:'';
+ $('caption').textContent=ind?'线圈 + NMOS':npn?'红灯 + NPN':'红灯 + NMOS';
+ $('state').textContent=on?(ind?'通电稳态':'灯亮')+' · '+current+' mA':fly?'关断瞬间 · '+current+' mA':s.phase==='end'?'电流耗尽 · 0 mA':ind?'断电接线':'灯灭 · 0 mA';
+ $('drawing').setAttribute('aria-label',`TP+ 接 3.30 V，经${ind?'线圈':'330 Ω 和红灯'}到 TPX，再经${npn?'NPN':'NMOS'}到 TP0 地。控制测点 ${point('c')}。${$('state').textContent}。${fly?'电流经二极管从 TPX 返回 TP+。':''}`);
+ $('drawing').innerHTML=`<text x="28" y="28" class="label">TP+</text><text x="93" y="28">3.30 V</text>
+  ${upper}${transistor}${arrows}
+  <path class="wire" d="M276 300V311M259 311H293M265 318H287M271 325H281"/>
+  <text x="299" y="132" class="label">TPX</text>
+  <text x="299" y="305" class="label">TP0</text>
+  <text x="163" y="197" class="label">${point('c')}</text>
+  <circle cx="53" cy="219" r="5"/><text x="25" y="193">控制端</text>
+  <text x="22" y="248" class="gold">${on?'3.3':'0'} V</text>
+  <text x="295" y="220">${npn?'Q1 NPN':'Q2 NMOS'}</text>
+  <text x="295" y="244" class="gold">${on?'导通':'截止'}</text>
+  ${ind&&s.k?`<text x="296" y="71" class="gold">${fly?'回流 ↑':'线圈'}</text>`:''}`;
+}
+function meter(){
+ const connect=wiring();
+ for(const b of all('pin')){
+  const key=b.dataset.pin;
+  b.disabled=!(connect||live());
+  b.dataset.lead=key===(connect?s.a:red)?'r':key===black?'b':'';
+  if(key==='c') b.setAttribute('aria-label',point('c')+(step?' 栅极':' 基极'));
+ }
+ $('meter').textContent=connect?'接续流二极管':'虚拟电压表';
+ $('clear').hidden=connect;
+ $('clear').disabled=!red;
+ $('leads').textContent=connect?'A 接 '+(s.a?point(s.a):'—')+' · K 待接':red?'红 '+point(red)+' · 黑 '+(black?point(black):'—'):'红笔减黑笔';
+ $('volts').textContent=connect?'A → K':black?(voltage(load(),red,black)*1000).toFixed(2)+' mV':'— V';
+ $('hint').textContent=connect?(s.a?'再点一个测点接 K。':'先点一个测点接 A。'):!s.guess?'先作预测，再点图中圆点接表笔。':!live()?'开关处于截止状态，请开灯后再测。':black?'点任一圆点开始复测。':red?'再点黑笔的参考点。':'点图中圆点，先接红笔，再接黑笔。';
+}
+function report(){
+ const [n,m]=[lamp(true),lamp(false)];
+ const rows=[['控制端电压','0.80 V','3.30 V'],['控制端电流','0.403 mA','0 mA'],['开关压降',n.drop*1000+' mV',(m.drop*1000).toFixed(2)+' mV'],['红灯电流',...( [n,m].map(v=>(v.current*1000).toFixed(2)+' mA'))],['通路损耗',...([n,m].map(v=>(v.loss*1e6).toFixed(2)+' µW'))]];
+ $('records').innerHTML=rows.map(([name,a,b])=>`<tr><th scope="row">${name}</th><td>${states[0].done?a:'—'}</td><td>${states[1].done?b:'—'}</td></tr>`).join('');
+ $('compare').textContent=states[0].done&&states[1].done?'控制端电压按 B 对 E、G 对 S 测量。这里 NMOS 分掉的电压更小，灯电流稍大，开关管负载通路损耗更低。':'分别测完两只管子的控制脚和开关节点后，在这里对比。';
+ $('count').textContent='已完成 '+states.filter(t=>t.done).length+' / 3 组实验';
+ if(states.every(t=>t.done))document.documentElement.dataset.complete='true';
+ else delete document.documentElement.dataset.complete;
+}
+function render(){
+ all('step').forEach((b,i)=>{if(i===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ const t=tasks[step],ind=step===2;
+ $('task').textContent=t.title;
+ $('story').textContent=t.story;
+ $('question').textContent=t.question;
+ $('quiz').hidden=s.guess;
+ all('guess').forEach((b,i)=>b.textContent=t.options[i]);
+ $('wiring').hidden=!ind||!s.guess;
+ $('unwire').disabled=!s.a;
+ $('switch').hidden=!ready();
+ $('on').textContent=ind?'通电到稳态':'3.30 V · 开灯';
+ $('off').textContent=ind?'关断瞬间':'0 V · 关灯';
+ $('end').hidden=!ind;
+ $('off').disabled=ind&&s.phase!=='on'&&s.phase!=='fly';
+ $('end').disabled=s.phase!=='fly'&&s.phase!=='end';
+ for(const id of ['on','off','end'])$(id).setAttribute('aria-pressed',String(s.phase===(ind&&id==='off'?'fly':id)));
+ const mark=v=>v?'✓ ':'○ ';
+ $('jobs').textContent=ind?mark(s.x)+'通电测 TPX 对地　'+mark(s.fly)+'关断测 TPX 对地　'+mark(s.done)+'观察电流耗尽':mark(s.c)+'测 '+point('c')+' 对地　'+mark(s.x)+'测 TPX 对地';
+ const next=states.findIndex(t=>!t.done);
+ $('next').hidden=!s.done||next===-1;
+ $('next').textContent=next===2?'换成线圈，补上回路':next===1?'换成 NMOS 再测':'回到 NPN 补测';
+ draw();meter();report();
+}
+function go(i,focus=true){
+ step=i;s=states[i];red=black=null;
+ render();
+ message(!s.guess?'先顺着图看一遍，从电源正端找出负载和开关的位置。':s.done?'本组已完成，还可以复测。':wiring()?tasks[step].pass:ready()?'点击测点，黑笔接 TP0，按清单测量。':'',s.done?'pass':'');
+ if(focus){$('task').focus({preventScroll:true});document.querySelector('nav').scrollIntoView({block:'start'})}
+}
+function reset(focus=true){states=[fresh(),fresh(),fresh()];go(0,focus)}
+function focusPoint(){document.querySelector('[data-pin="p"]').focus({preventScroll:true});$('diagram').scrollIntoView({block:'nearest'})}
+function guess(index){
+ const t=tasks[step];
+ if(index!==t.answer){message(t.wrong[index]+' 再选一次。','bad');return}
+ s.guess=true;
+ if(step!==2)s.phase='on';
+ message(t.pass+(step!==2?' 请测控制脚和 TPX，黑笔都接 TP0。':''),'pass');
+ render();focusPoint();
+}
+function connect(key){
+ if(!s.a){s.a=key;render();message('已把 A 接到 '+point(key)+'，请选择 K 的位置。');return}
+ const verdict=polarity(s.a,key);
+ if(verdict!=='ok'){
+  const explanations={same:'两脚接在同一点，无法跨过线圈。',reverse:'极性接反。正常通电时二极管会正向导通，绕过线圈，可能形成过流。',outside:'二极管要跨在线圈的两端，控制脚和地都不在线圈两端。'};
+  s.a=null;message(explanations[verdict]+' 已阻止通电，请重接 A 和 K。','bad');
+ }else{
+  s.k=key;s.phase='on';
+  message('A 接 TPX，K 接 TP+。通电时二极管截止。先量 TPX 对地，再点「关断瞬间」。','pass');
+ }
+ render();
+}
+function switchTo(phase){
+ if(s.phase===phase)return;
+ red=black=null;
+ s.phase=phase;
+ if(step!==2)message(phase==='off'?'控制信号回到 0 V，灯电流为零。再开灯可复测。':tasks[step].pass);
+ else if(phase==='fly')message('关断瞬间，电流仍从 TP+ 穿过线圈到 TPX，再经二极管回到 TP+。测 TPX 对地，看看它比电源高多少。');
+ else if(phase==='end'){
+  s.done=s.fly&&s.x;
+  message(s.done?'电流已衰减到零，二极管截止。此时 TPX 回到 3.30 V，可再测一次。':'还缺读数。请重新通电，分别在通电稳态和关断瞬间测 TPX 对地。',s.done?'pass':'bad');
+ }else message('已重新通电。先量 TPX 对地，再关断复测。');
+ render();
+}
+function probe(key){
+ if(wiring()){connect(key);return}
+ if(!red||black){red=key;black=null;meter();return}
+ black=key;
+ meter();
+ const result=$('volts').textContent+'。';
+ if(red===black){message(result+'两笔同点，电位差为零。换一个测点再试。','bad');return}
+ if(black!=='z'||red==='p'||(step===2&&red!=='x')){
+  message(result+(red==='z'?'表笔反了，交换后电压符号会改变。':'这组读数没有测到目标电压。')+'红笔接'+(step===2?' TPX':' '+point('c')+' 或 TPX')+'，黑笔接 TP0。','bad');return
+ }
+ if(step===2){
+  if(s.phase==='on')s.x=true;
+  if(s.phase==='fly')s.fly=true;
+  const text=s.phase==='on'?'导通时漏极接近地电位。现在点「关断瞬间」再测。':s.phase==='fly'?'TPX 升到 4.00 V，比 TP+ 高 0.70 V，二极管导通。点「电流衰减完」看终点。':'线圈没有电流，绕组上没有压降。';
+  message(result+text,'pass');
+ }else{
+  s[red]=true;s.done=s.x&&s.c;
+  const text=red==='x'?'开关在导通时仍有一点压降。':step?'栅极与源极之间有 3.30 V，稳态栅极电流按零计。':'基极比发射极高 0.80 V，控制端剩余的 2.50 V 落在基极电阻上。';
+  message(result+text+(s.done?' 读数已写入下方对照表。':' 再测 '+(s.x?point('c'):'TPX')+' 对地。'),'pass');
+ }
+ render();
+}
+all('step').forEach((b,i)=>b.onclick=()=>go(i));
+all('pin').forEach(b=>b.onclick=()=>probe(b.dataset.pin));
+all('guess').forEach((b,i)=>b.onclick=()=>guess(i));
+$('reset').onclick=()=>reset();
+$('next').onclick=()=>go(states.findIndex(t=>!t.done));
+$('on').onclick=()=>switchTo('on');
+$('off').onclick=()=>switchTo(step===2?'fly':'off');
+$('end').onclick=()=>switchTo('end');
+$('unwire').onclick=()=>{states[2]={...fresh(),guess:true};go(2);focusPoint()};
+$('clear').onclick=()=>{red=black=null;meter();focusPoint()};
+reset(false);
+</script>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
+</script>
+</body>
+</html>

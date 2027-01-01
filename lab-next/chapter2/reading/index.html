@@ -311,6 +311,7 @@ function render(){
   $('obs').innerHTML=records.map(s=>'<p>红 '+pins[s.red]+'　黑 '+pins[s.black]+'　<b>'+s.v.toFixed(2)+' V</b></p>').join('');
   const remaining=[['1-2','测 R1，红笔接 R1.1，黑笔接 R1.2。'],['2-3','测 LED1，红笔接 A，黑笔接 K。'],['3-2','把 LED 两端的红黑表笔交换，再记录一次。']].find(([key])=>!records.some(a=>pairId(a.red,a.black)===key));
   const correct=guess===[1000,330,220].indexOf(r);
+  if(!remaining) document.documentElement.dataset.complete='true';
   feedback((correct?'估算正确。':'回看估算，')+'1.30 V ÷ '+r+' Ω ≈ '+result.ma.toFixed(2)+' mA。'+(remaining?remaining[1]+'点「记下读数」。':'✓ 测量完成。电阻分到 1.30 V，灯分到 2.00 V，合计 3.30 V。交换表笔后灯两端变成 −2.00 V。换个阻值再试。'));
  }
 }
@@ -325,7 +326,7 @@ all('[data-mode]').forEach((b,i)=>b.onclick=()=>{mode=i;render()});
 all('[data-q]').forEach((b,i)=>b.onclick=()=>{answer=i;render()});
 all('[data-i]').forEach((b,i)=>b.onclick=()=>{guess=i;render();focusControl($('red'))});
 $('undo').onclick=e=>{if(pending===null)lines.pop();wiringEdited(e.currentTarget)};
-$('clear').onclick=e=>{lines=[];wiringEdited(e.currentTarget)};
+$('clear').onclick=e=>{delete document.documentElement.dataset.complete;lines=[];wiringEdited(e.currentTarget)};
 $('clue').onclick=()=>{
  const issue=check(lines);
  if(lines.some(([a,b])=>net(a)!==net(b))){feedback(issue,true);return}
@@ -355,5 +356,14 @@ $('next').onclick=()=>{
  focusControl($('next'));
 };
 render();
+</script>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
 </script>
 </html>

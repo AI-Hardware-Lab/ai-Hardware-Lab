@@ -58,7 +58,7 @@ async function test(browser,width,height) {
     await fit(host);
     await shot('check');
     const fill = (id,v) => host.locator('#'+id).fill(v);
-    const submit = () => hit(host,'[type=submit]');
+    const submit = () => hit(host,'#quiz [type=submit]');
     const result = host.locator('#feedback');
     for (const [field,v] of [['estimate','3.94'],['actual','4.50'],['load','1'],['voltage','1.100']]) {
       await fill(field,'0');await submit();
@@ -83,7 +83,7 @@ async function test(browser,width,height) {
     assert.match(await result.textContent(),/四项核对通过/);
     await fill('load','1e0');await submit();
     assert.equal(await host.locator('[aria-invalid=true]').getAttribute('id'),'load');
-    await hit(host,'[type=reset]');
+    await hit(host,'#quiz [type=reset]');
     assert.equal(await host.locator('#actual').inputValue(),'');
     assert.equal(await result.textContent(),'');
     await hit(host,'#back');
@@ -91,7 +91,7 @@ async function test(browser,width,height) {
     await hit(directory,'[data-lesson="2.2"] a');
     await divide.locator('#supply').waitFor();
     await hit(host,'#back');
-    await hit(directory,'#ch2 .chapter-actions a');
+    await hit(directory,'#ch2 .chapter-actions a[href$="#check"]');
     await host.locator('#quiz').waitFor();
     await fit(host);
     assert.deepEqual(errors,[]);

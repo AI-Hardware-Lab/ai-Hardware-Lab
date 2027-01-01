@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLab · 2.6 明暗检测与自动夜灯</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f34;--teal:#066b59;--light:#e1f5ec;--line:#d7e3de;--muted:#506968}
+body{margin:0;background:#f3f6f2;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+main{max-width:1130px;margin:auto;padding:22px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,3vw,31px);line-height:1.35}
+h2{font-size:20px;line-height:1.45}
+h3{font-size:15px;margin:14px 0 6px}
+p{color:var(--muted);margin-top:6px}
+button,summary{font:inherit;font-size:14px;font-weight:600;line-height:1.45;min-height:44px;cursor:pointer;color:inherit}
+button{border-radius:9px;border:1px solid #b6cdc4;background:white;padding:8px 12px}
+button:not(:disabled):hover{border-color:var(--teal);background:#eff9f3;color:var(--teal)}
+button:disabled{cursor:default;opacity:.62}
+button[aria-pressed=true],#next{background:var(--teal);color:white;border-color:var(--teal)}
+button[aria-pressed=true]:hover:enabled,#next:hover{background:#025848;color:white}
+:focus-visible{outline:3px solid #db8b22;outline-offset:3px}
+button,h2,#note,summary{scroll-margin-block:9px}
+header,.row,.choices,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header,.row{justify-content:space-between}
+.eyebrow{font-weight:700;letter-spacing:.04em;color:var(--teal);font-size:13px}
+#reset{border:none;background:transparent;color:var(--teal);padding:6px}
+nav{padding:4px;background:#dfeae4;border-radius:12px;gap:2px;margin:16px 0}
+nav button{background:transparent;border:1px solid transparent;color:#3a5658;flex:1}
+nav button[aria-current=step]{background:white;box-shadow:0 1px 4px #0a3f3218;color:var(--teal)}
+nav span{margin-right:7px;font:600 13px Consolas,monospace}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.grid>*{min-width:0}
+figure{background:#102e35;color:white;border-radius:18px;overflow:hidden}
+figcaption{padding:14px 20px 0;font-size:14px}
+#lamp{color:#c5e6e1;border:1px solid #437079;border-radius:8px;padding:3px 10px}
+#lamp.on{background:#ffdc8f;color:#3c2f0c}
+svg{display:block;width:100%}
+#drawing{font:600 16px system-ui,sans-serif;fill:#d9f4f1}
+#drawing .hint{fill:#ffda91}
+#drawing .pin{fill:#8febcc}
+.wire,.missing,.signal{stroke:#b9e8e2;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.signal{stroke:#85f4c7}
+.missing{stroke:#73949a;stroke-dasharray:5 6}
+.part{fill:#1b4a50;stroke:#86dcce;stroke-width:2}
+.measure{background:#163a42;border-top:1px solid #31545b;padding:12px 18px 16px;font-size:13px}
+output{font:600 clamp(22px,3vw,30px)/1.4 Consolas,monospace;color:#95f5ca}
+.measure .choices{margin-top:10px}
+.measure button{background:#234951;color:white;border-color:#51777d}
+.measure button[aria-pressed=true]{background:#baf5de;color:#0c4239}
+.choices{align-items:stretch}
+.choices button{flex:1 0 auto}
+.stack{display:grid;grid-template-columns:1fr}
+.stack button{text-align:left}
+.panel{background:white;padding:20px 22px;border:1px solid var(--line);border-radius:18px}
+#note,#history,#report{background:#edf5f2;border-radius:10px;padding:11px 14px;margin-top:14px;font-size:14px}
+#note.good,#report{color:#075844;background:var(--light)}
+#note.warn{color:#81450f;background:#fff1d9}
+#next{width:100%;margin-top:14px}
+#history{font-variant-numeric:tabular-nums}
+input{width:100%;accent-color:var(--teal);min-height:44px;cursor:pointer;margin:0}
+#sample{color:var(--teal)}
+#chart{margin-top:8px}
+.records{margin-top:16px}
+.records h2{font-size:17px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 4px;border-top:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+td:last-child{font-weight:700;color:var(--teal)}
+summary{color:var(--teal);padding:10px 0}
+details{margin-top:6px}
+details p{font-size:14px;margin-bottom:6px}
+footer,#count{font-size:13px;color:var(--muted)}
+footer{margin:16px 0 10px}
+[hidden]{display:none!important}
+@media(max-width:810px){
+ main{max-width:570px;padding:10px 12px}
+ .grid{display:block}
+ .panel{padding:15px;margin-top:12px}
+ nav{margin:10px 0}
+ nav button{padding:5px 1px;font-size:13px}
+ nav span{margin-right:4px}
+ figcaption{padding:10px 14px 0}
+ .measure{padding:9px 12px 12px}
+ .choices{gap:6px}
+ button{font-size:13px;padding:7px 8px}
+ th,td{font-size:13px;padding:7px 2px}
+}
+@media(max-width:400px){
+ main{padding:8px}
+ .panel{padding:12px}
+ .eyebrow{font-size:12px}
+ nav span{display:block;line-height:15px}
+ #drawing{font-size:17px}
+ figcaption{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="eyebrow">第二章　阶段作品 · 模拟电路</div><button id="reset">↺　重做本节</button></header>
+<h1>2.6　明暗检测与自动夜灯</h1>
+<nav aria-label="制作步骤">
+<button data-stage="0"><span>01</span>搭夜灯</button>
+<button data-stage="1"><span>02</span>测带载</button>
+<button data-stage="2"><span>03</span>防闪烁</button>
+<button data-stage="3"><span>04</span>查故障</button>
+</nav>
+<div class="grid">
+<figure>
+ <figcaption class="row"><b id="caption">3.30 V · 断电接线</b><strong id="lamp"></strong></figcaption>
+ <svg viewBox="0 0 458 294" id="drawing" role="img"></svg>
+ <div class="measure">
+  <div class="row"><div><b id="probe">直流电压表</b><br>黑笔固定在地 GND</div><output id="volts">— V</output></div>
+  <div class="choices"><button id="probeS">红笔测 S</button><button id="probeG">红笔测 G</button></div>
+ </div>
+</figure>
+<section class="panel" aria-labelledby="task">
+<h2 id="task" tabindex="-1"></h2>
+<div id="build">
+ <p>天黑时让灯亮，天亮时让灯灭。光敏电阻受光越强，阻值越小。把它与 10 kΩ 电阻串联，接点 S 在暗处应变低。</p>
+ <h3>① 从 3.30 V 到 S，接哪只？</h3>
+ <div class="choices" role="group" aria-label="另一只自动接在 S 和地之间">
+  <button data-wire="arm" data-v="fixed">10 kΩ 定值</button><button data-wire="arm" data-v="ldr">光敏电阻</button>
+ </div>
+ <p>另一只自动接在 S 和地之间。</p>
+ <h3>② S 接比较器哪一端？另一端接门限。</h3>
+ <div class="choices"><button data-wire="input" data-v="plus">正输入 ＋</button><button data-wire="input" data-v="minus">负输入 −</button></div>
+ <p>正端电压高于负端时，比较器输出高电平。</p>
+ <h3>③ NMOS 栅极 G 接哪里？高电平使开关闭合。</h3>
+ <div class="choices"><button data-wire="gate" data-v="out">比较器输出</button><button data-wire="gate" data-v="ground">接地</button></div>
+ <h3>④ LED 阴极 K 接哪里？</h3>
+ <div class="choices"><button data-wire="return" data-v="ground">直接接地</button><button data-wire="return" data-v="drain">NMOS 漏极 D</button></div>
+ <div class="choices" style="margin-top:16px"><button id="verify">检查接线并上电</button></div>
+</div>
+<div id="load" hidden>
+ <p>天刚亮，灯原来亮着。光敏电阻为 5 kΩ。把一个额外的 10 kΩ 负载接入采样电路，看看灯还会不会熄灭。</p>
+ <h3>比较三种接法，每次都测 S 和 G 对地电压</h3>
+ <div class="choices"><button data-load="0">空载</button><button data-load="1">直接并联</button><button data-load="2">加缓冲器</button></div>
+ <p>每次都从暗处重新开始。S 是分压中点，G 是开关控制端。S 升至 1.80 V 才能让亮着的灯熄灭。</p>
+ <div id="decision" hidden>
+  <h3>负载必须保留，怎样恢复原判断？</h3>
+  <div class="choices stack">
+   <button data-answer="direct">直接并到 S，阻值相同就没影响</button>
+   <button data-answer="buffer">用跟随器带动负载，减少从 S 取电</button>
+  </div>
+ </div>
+</div>
+<div id="hold" hidden>
+ <p>保留缓冲器。采样 ≤ 1.40 V 时开灯，≥ 1.80 V 时关灯，两者之间保持原灯态。这两个门限相隔 0.40 V，称为回差。</p>
+ <h3>上电时刚好是 1.60 V，先约定初态</h3>
+ <div class="choices"><button data-start="0">上电先灭</button><button data-start="1">上电先亮</button></div>
+ <div id="sweep" hidden>
+  <h3>从亮处、暗处各回一次中间点</h3>
+  <div class="choices"><button data-mv="2200">亮处 2.20</button><button data-mv="1600">中间 1.60</button><button data-mv="1100">暗处 1.10</button></div>
+  <div id="history" role="status"></div>
+  <label for="mv" class="row">调节光照等效采样 <output id="sample"></output></label>
+  <input id="mv" type="range" min="1100" max="2200" step="1" value="1600">
+  <div class="choices"><button data-mv="1400">试 1.40 V</button><button data-mv="1800">试 1.80 V</button></div>
+  <h3>在 1.60 V 附近轻微波动，灯会闪吗？</h3>
+  <div class="choices"><button id="jitter">对照两种门限的开关次数</button></div>
+  <div id="chart"></div>
+  <div id="reason" hidden>
+   <h3>同样是 1.60 V，为什么灯态会不同？</h3>
+   <div class="choices stack">
+    <button data-why="equal">只由当前读数决定，灯态应该相同</button>
+    <button data-why="past">处在回差区，保留上次越过门限后的状态</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div id="fault" hidden>
+ <p id="faultPrompt"></p>
+ <div class="choices"><button data-scene="0">亮处 · 5 kΩ</button><button data-scene="1">暗处 · 20 kΩ</button></div>
+ <div id="diagnose" hidden>
+  <h3>哪处接线能解释两组读数？</h3>
+  <div class="choices stack">
+   <button data-fault="arm">光敏电阻接到了下臂</button>
+   <button data-fault="gate">栅极 G 一直接地</button>
+   <button data-fault="input">比较器正负输入接反</button>
+  </div>
+ </div>
+ <div class="choices" style="margin-top:12px"><button id="repair" hidden>断电，交换比较器两输入，再上电</button></div>
+</div>
+<div role="status" id="note" tabindex="-1"></div>
+<button id="next" hidden></button>
+</section>
+</div>
+<section class="panel records" aria-labelledby="logTitle">
+<div class="row"><h2 id="logTitle">仿真记录</h2><span id="count"></span></div>
+<table><thead id="head"></thead><tbody id="log"></tbody></table>
+<div id="report" tabindex="-1" hidden></div>
+<details><summary>沿着电路读图和复算</summary>
+<p>光敏电阻接上臂时，S 对地电压 = 3.30 V × 等效下臂 ÷（光敏阻值 + 等效下臂）。上臂变大，S 就降低。10 kΩ 负载直接并在下臂时，等效下臂只有 5 kΩ。</p>
+<p>三角形里的 1 表示电压跟随器。这里假设它的输入不取电流，输出复制 S 电压，另由电源提供负载电流。缓冲器隔开了负载影响，两端仍然共地。只接理想高阻比较器时可省掉缓冲器。</p>
+<p>比较器包含回差功能。灯灭时用 1.40 V 判断是否开灯，灯亮时用 1.80 V 判断是否关灯。按整数毫伏与门限比较，等号执行切换。初态由本题人为约定，实际电路要另行保证。单门限对照把 ≤ 1.60 V 定为开灯。</p>
+<p>灯亮时，电流从 3.30 V 经 330 Ω 限流电阻、LED 和导通的 NMOS 回地。LED 按固定压降 2.00 V 估算，理想开关导通时电流约 3.94 mA。图中 NMOS 用受控开关表示，比较器和跟随器的供电脚省略。</p>
+</details>
+</section>
+<footer>虚拟低压实验 · 理想电源与高阻电压表。光照按等效阻值模拟，未考虑温漂、器件误差和延时。记录仅在本页保留，刷新后清空。</footer>
+</main>
+<script id="model">
+'use strict';
+// 阻值单位 kΩ，计算值保留精度，门限使用整数 mV。
+function divide(upper,load=0) {
+  const lower = load===1 ? 5 : 10;
+  const s = 3.3*lower/(upper+lower);
+  return {s, mv:Math.round(s*1000), lower, loadMA:load ? s/10 : 0};
+}
+function decide(previous,mv,reversed=false) {
+  if(typeof previous!=='boolean' || !Number.isInteger(mv)) throw new TypeError('需要初态和整数毫伏');
+  if(reversed) return mv>=1800 ? true : mv<=1400 ? false : previous;
+  return mv<=1400 ? true : mv>=1800 ? false : previous;
+}
+function wiring(w) {
+  if(!w.arm||!w.input||!w.gate||!w.return) return 'open';
+  if(w.arm!=='ldr') return 'arm';
+  if(w.input!=='minus') return 'input';
+  if(w.gate!=='out') return 'gate';
+  if(w.return!=='drain') return 'return';
+  return 'ok';
+}
+function trial(samples,hysteresis) {
+  let state=false,changes=0;
+  const lamps=samples.map(mv=>{
+    const next=hysteresis ? decide(state,mv) : mv<=1600;
+    if(next!==state) changes++;
+    state=next;
+    return state;
+  });
+  return {changes,lamps};
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=q=>Array.from(document.querySelectorAll(q));
+const volts=mv=>(mv/1000).toFixed(mv%10 ? 3 : 2)+' V';
+const lampText=on=>on?'亮':'灭';
+const toggle=(id,visible)=>$(id).hidden=!visible;
+const pressed=(selector,fn)=>all(selector).forEach(b=>b.setAttribute('aria-pressed',String(fn(b))));
+function focusOn(node) {
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:'nearest'});
+}
+function feedback(text,kind='') {
+  $('note').className=kind;
+  $('note').textContent=text;
+}
+function warn(text) {
+  feedback(text,'warn');
+  $('note').scrollIntoView({block:'nearest'});
+}
+let stage,w,done,mode,measurements,boot,mv,on,origin,seen,jitter,scene,fixed,diagnosed,probe;
+function reset() {
+  w={}; done=[false,false,false,false]; mode=0; boot=null; mv=1600; on=false;
+  origin=null; seen=[false,false]; jitter=false; scene=0; fixed=false; diagnosed=false;
+  measurements=new Map(); $('chart').replaceChildren(); $('report').hidden=true;
+  document.querySelector('details').open=false;
+  enter(0);
+}
+function enter(i) {
+  stage=i;probe=null;
+  render();
+}
+function key() {return stage===1 ? mode : (fixed?5:3)+scene}
+function current() {
+  const bright=stage!==3||scene===0;
+  const load=stage===1?mode:stage===0?0:2;
+  const upper=stage===2 ? 10*(3300-mv)/mv : bright?5:20;
+  const v=divide(upper,load);
+  const reversed=stage===3&&!fixed;
+  const lit=stage===2 ? on : decide(true,v.mv,reversed);
+  const live=done[0] && (stage!==2||boot!==null);
+  return {...v,load,upper,lit,live,g:lit?3300:0};
+}
+function complete(i) {return measurements.get(i)?.size===2}
+function measuredRange(start,end) {
+  for(let i=start;i<end;i++) if(!complete(i)) return false;
+  return true;
+}
+function draw(v) {
+  const {upper,load,lit,live}=v;
+  const hidden=stage===3&&!fixed&&!diagnosed;
+  const reversed=w.input==='plus'||(stage===3&&!fixed);
+  const rightArm=w.arm==='ldr';
+  const light=Number(upper.toFixed(3))+' kΩ';
+  const lamp=live?'灯'+lampText(lit):'未上电';
+  $('lamp').textContent=lamp;
+  $('lamp').classList.toggle('on',live&&lit);
+  $('caption').textContent=!live ? '3.30 V · '+(stage===2?'待定初态':'断电接线') :
+    '光敏 '+light+' · '+(stage===2?'调光':upper===5?'亮处':'暗处');
+  const surface=$('drawing');
+  const grade=hidden?'待查':w.input?reversed?'＋':'−':'?';
+  surface.setAttribute('aria-label',[
+    '电源 3.30 V。',w.arm?(rightArm?'光敏接上臂':'光敏接下臂'):'两臂待接',
+    ['无额外负载','S 直接并 10 kΩ 负载','S 经电压跟随器接 10 kΩ 负载'][load],
+    '采样接比较器输入 '+grade, w.gate==='out'?'G 接比较器输出':w.gate?'G 接地':'G 待接',
+    w.return==='drain'?'LED 经开关到地':w.return?'LED 直接接地':'LED 回路待接',lamp
+  ].join('，'));
+  function wire(d,style='wire') {return '<path class="'+style+'" d="'+d+'"/>'}
+  function label(x,y,s,style='',align='start') {
+    return '<text class="'+style+'" x="'+x+'" y="'+y+'" text-anchor="'+align+'">'+s+'</text>';
+  }
+  function resistor(x,y) {
+    return '<rect class="part" x="'+(x-9)+'" y="'+(y-18)+'" width="18" height="36" rx="2"/>';
+  }
+  function pin(x,y,id) {
+    return (probe===id?'<circle cx="'+x+'" cy="'+y+'" r="11" stroke="#ff9882" stroke-width="3" fill="none"/>':'')+
+      '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ffd58a"/>'+label(x-8,y-15,id,'pin','middle');
+  }
+  function ground(x,y) {
+    return wire('M'+x+' '+y+'v6m-11 0h22m-18 5h14m-10 5h6');
+  }
+  function arm(y,photo) {
+    if(!w.arm) return wire('M58 '+(y-19)+'v38','missing')+label(79,y+6,'?','hint');
+    if(!photo) return resistor(58,y)+label(80,y+5,'10 kΩ');
+    return resistor(58,y)+wire('M18 '+(y-19)+'l21 10m-4 -9l4 9l-10 1m-11 3l21 10m-4 -9l4 9l-10 1','signal')+
+      label(81,y-4,'光敏')+label(81,y+17,light,'hint');
+  }
+  const litColor=live&&lit?'#ffcb60':'#41666c';
+  const active=live&&lit?'signal':'wire';
+  const line=grade==='待查'?'?':grade;
+  const ref=grade==='＋'?'−':grade==='−'?'＋':'?';
+  surface.innerHTML=
+    '<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="16" height="16"><circle cx="1" cy="1" r=".9" fill="#31525a"/></pattern>'+
+    '<radialGradient id="shine"><stop stop-color="#ffca67" stop-opacity=".75"/><stop offset="1" stop-color="#ffbe5b" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="458" height="294" fill="url(#grid)"/>'+
+    wire('M58 74V35H405V50 M58 110V191 M58 227V263H405V247')+
+    label(39,24,'3.30 V','hint')+label(87,286,'GND','pin')+ground(58,263)+
+    arm(92,rightArm)+arm(209,!rightArm)+
+    wire('M58 142H241',w.input?'signal':'missing')+pin(58,142,'S')+
+    (load===2?'<path class="part" d="M109 122V162L153 142Z"/>'+label(118,148,'1','pin')+label(103,183,'缓冲','pin'):'')+
+    (load?wire('M169 142V191 M169 227V263')+'<circle cx="169" cy="142" r="4" fill="#85f4c7"/>'+
+      resistor(169,209)+label(151,214,'RL','','end')+label(150,236,'10 kΩ','','end'):'')+
+    wire('M241 184H207V216',w.input?'wire':'missing')+label(197,237,'门限')+
+    '<path class="part" d="M241 111V215L322 163Z"/>'+label(248,148,line,'hint')+label(248,189,ref,'hint')+
+    label(271,98,'比较器','','middle')+wire('M273 171v-15h13m-17 14h12v-15','signal')+
+    (w.gate==='out'?wire('M322 163H349V226H382',active):
+      w.gate?wire('M349 263V226H382'):wire('M322 163H349V226H382','missing'))+
+    pin(349,w.gate==='ground'?226:163,'G')+
+    wire('M405 86V98',active)+resistor(405,68)+label(386,73,'330 Ω','','end')+
+    (live&&lit?'<circle cx="405" cy="111" r="45" fill="url(#shine)"/>':'')+
+    '<path d="M391 98H419L405 122Z M391 122H419" stroke="'+(live&&lit?'#ffe4a3':'#b8dad7')+'" fill="'+litColor+'" stroke-width="2.5"/>'+
+    wire('M425 106l12 -12m-8 0h8v8m-12 18l12 -12m-8 0h8v8')+label(378,113,'LED','','end')+label(383,138,'K','hint')+
+    (w.return==='ground'?wire('M405 122V154H444V263H405'):wire('M405 122V203',w.return?active:'missing'))+
+    label(416,194,'D','pin')+wire('M382 226H404','missing')+
+    wire(live&&lit?'M405 203V247':'M405 247L384 206',active)+
+    '<circle cx="405" cy="203" r="4" fill="#b9e8e2"/><circle cx="405" cy="247" r="4" fill="#b9e8e2"/>'+
+    label(331,244,'NMOS','','end')+label(331,222,live?lit?'闭合':'断开':'开关','hint','end');
+}
+function records() {
+  const rows=[];
+  let headers=['工况','S 对地','G 对地','灯态'];
+  if(stage===0) {
+    headers=['位置','接法','位置','接法'];
+    rows.push(['上臂',w.arm? w.arm==='ldr'?'光敏':'10 kΩ':'—','下臂',w.arm?w.arm==='ldr'?'10 kΩ':'光敏':'—'],
+      ['采样 S',w.input?w.input==='plus'?'正输入':'负输入':'—','栅极 G',w.gate?w.gate==='out'?'输出':'地':'—']);
+    $('count').textContent=Object.keys(w).length+' / 4 处已接';
+  } else if(stage===2) {
+    headers=['起点','回到','灯态'];
+    rows.push(['2.20 V · 灯灭','1.60 V',seen[0]?'灭':'待试'],['1.10 V · 灯亮','1.60 V',seen[1]?'亮':'待试']);
+    $('count').textContent=seen.filter(Boolean).length+' / 2 条路径';
+  } else {
+    const names=stage===1?['空载','直接并联','有缓冲']:['修前 · 亮','修前 · 暗','修后 · 亮','修后 · 暗'];
+    let count=0;
+    names.forEach((name,i)=>{
+      const k=(stage===1?0:3)+i;
+      const row=measurements.get(k);
+      if(complete(k)) count++;
+      rows.push([name,...['S','G'].map(id=>row?.has(id)?volts(row.get(id)):'—'),complete(k)?lampText(row.get('G')>0):'—']);
+    });
+    $('count').textContent=count+' / '+names.length+' 组已测';
+  }
+  $('head').innerHTML='<tr>'+headers.map(s=>'<th scope="col">'+s+'</th>').join('')+'</tr>';
+  $('log').innerHTML=rows.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+row.slice(1).map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('');
+}
+function advice(v) {
+  if(stage===0) return done[0] ? ['接线通过。亮处 S 升高，比较器输出低电平，NMOS 断开，灯灭。试试用表核对 S 和 G。','good'] :
+    ['按顺序选择接线，图中虚线表示还没有连接的导线。装好后检查。'];
+  if(stage===2) {
+    if(done[2]) return ['防闪验证通过。相邻波动没有碰到两条门限，灯不会来回切换。','good'];
+    if(boot===null) return ['刚上电没有上一次的灯态，需先选一种启动约定。'];
+    if(!seen.every(Boolean)) return ['先点'+(seen[0]?'暗处 1.10':'亮处 2.20')+'，再点中间 1.60，观察灯态。'];
+    if(!jitter) return ['两条路径已记录。现在用同一组波动比较两种判断方式。'];
+    return ['比较下方的两条路径，解释中间点的灯态。'];
+  }
+  if(done[stage]) return [stage===1?
+    '判断正确。并联负载会压低 S，跟随器为负载供电，S 回到 2.20 V。':
+    '两种光照复测通过，夜灯作品已完成。亮处 G 为 0 V，暗处 G 为 3.30 V。','good'];
+  if(stage===1&&measuredRange(0,3)) return ['直接并联后 S 仅为 1.65 V，未到关灯门限。带载时应怎样让灯熄灭？'];
+  if(stage===3&&!fixed&&measuredRange(3,5)) return diagnosed?
+    ['定位正确。两种光照下 S 符合预期，G 却都反了。先断电修复，再复测。','good']:
+    ['S 在亮处高、暗处低。比对 G 的电压与灯态，检查判断方向。','warn'];
+  const row=measurements.get(key());
+  if(!row||row.size===0) return ['依次点「红笔测 S」和「红笔测 G」，比较采样电压和开关控制电压。'];
+  if(row.size===1) return ['已测 '+probe+'，再把红笔移到 '+(probe==='S'?'G':'S')+'。'];
+  return [stage===1 ? ['空载时，灯按预期熄灭。','两只 10 kΩ 并联，等效下臂变为 5 kΩ，灯仍亮着。','缓冲后，灯熄灭，负载电流由跟随器提供。'][mode]+'再选一个未测的接法。':
+    '本组已记录。切到'+(scene===0?'暗处':'亮处')+'，再测 S 和 G。','good'];
+}
+function render() {
+  const v=current();
+  all('[data-stage]').forEach((b,i)=>{
+    b.disabled=i>0&&!done[i-1];
+    b.querySelector('span').textContent=done[i]?'✓':'0'+(i+1);
+    if(i===stage) b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+  });
+  $('task').textContent=['用四步接出一盏夜灯','接上负载后，天亮还会关灯吗？','同样的电压，灯态能不同吗？',
+    fixed?done[3]?'夜灯作品验收通过':'换回正确接法，再测亮暗两端':'为什么天亮灯亮，天黑灯灭？'][stage];
+  ['build','load','hold','fault'].forEach((id,i)=>toggle(id,i===stage));
+  pressed('[data-wire]',b=>w[b.dataset.wire]===b.dataset.v);
+  all('[data-wire],#verify').forEach(b=>b.disabled=done[0]);
+  pressed('[data-load]',b=>mode===Number(b.dataset.load));
+  pressed('[data-start]',b=>boot===Boolean(Number(b.dataset.start)));
+  pressed('[data-scene]',b=>scene===Number(b.dataset.scene));
+  pressed('[data-mv]',b=>mv===Number(b.dataset.mv));
+  toggle('decision',measuredRange(0,3)&&!done[1]);
+  toggle('sweep',boot!==null);
+  toggle('reason',seen.every(Boolean)&&jitter&&!done[2]);
+  toggle('diagnose',measuredRange(3,5)&&!diagnosed);
+  toggle('repair',diagnosed&&!fixed);
+  $('faultPrompt').textContent=fixed?'正负输入已换回。用与故障时相同的两种光照，分别复测 S 和 G。':
+    '另一块夜灯的比较器输入标记被盖住了。供电和缓冲器正常。分别在亮处和暗处测 S、G，再定位一处接线错误。';
+  $('mv').value=mv;
+  $('mv').setAttribute('aria-valuetext',volts(mv));
+  $('sample').textContent=volts(mv);
+  $('history').textContent=volts(mv)+' · 灯'+lampText(on)+'　'+(mv<=1400?'达到开灯条件':mv>=1800?'达到关灯条件':
+    origin===null?'沿用上电约定':'回差区，保持灯'+lampText(on));
+  draw(v);
+  $('probe').textContent=probe?'红笔 · '+probe:'直流电压表';
+  $('volts').textContent=probe?volts(probe==='S'?v.mv:v.g):'— V';
+  for(const id of ['S','G']) {
+    const button=$('probe'+id);
+    button.disabled=!v.live;
+    button.setAttribute('aria-pressed',String(probe===id));
+    button.textContent=([1,3].includes(stage)&&measurements.get(key())?.has(id)?'✓ ':'')+'红笔测 '+id;
+  }
+  records();
+  feedback(...advice(v));
+  toggle('next',stage<3&&done[stage]);
+  $('next').textContent=['测量带载影响 →','验证回差 →','排查故障 →',''][stage];
+  if(done[3]) document.documentElement.dataset.complete='true';
+  else delete document.documentElement.dataset.complete;
+  toggle('report',done[3]&&stage===3);
+  $('report').textContent='第二章作品已完成 · 亮处 2.20 V 灭，暗处 1.10 V 亮。回到 1.60 V 时各自保持前态。你已验证带载、缓冲、回差和输入极性，并复测了两种光照。';
+}
+function go(i) {
+  enter(i);
+  focusOn(i===1||i===3?$('probeS'):$('task'));
+}
+all('[data-stage]').forEach(b=>b.onclick=()=>go(Number(b.dataset.stage)));
+$('reset').onclick=()=>goReset();
+function goReset() {reset();focusOn($('task'))}
+$('next').onclick=()=>go(stage+1);
+all('[data-wire]').forEach(b=>b.onclick=()=>{
+  w[b.dataset.wire]=b.dataset.v;
+  render();
+});
+$('verify').onclick=()=>{
+  const issue=wiring(w);
+  if(issue!=='ok') return warn({
+    open:'还有连线未选，请完成四处连接。',
+    arm:'暗处光敏阻值变大，接在下臂会让 S 变高。把它换到上臂。',
+    input:'S 接正输入会让亮处输出高。要让 S 降低时输出高，试试另一端。',
+    gate:'G 接地就一直是低电平，比较器无法控制开关。',
+    return:'K 直接接地会绕过 NMOS，灯会一直亮。让电流经过开关再回地。'
+  }[issue]);
+  done[0]=true;render();focusOn($('next'));
+};
+all('[data-load],[data-scene]').forEach(b=>b.onclick=()=>{
+  if(stage===1) mode=Number(b.dataset.load);
+  else scene=Number(b.dataset.scene);
+  probe=null;render();focusOn($('probeS'));
+});
+for(const id of ['S','G']) $('probe'+id).onclick=()=>{
+  probe=id;
+  if(![1,3].includes(stage)) return render();
+  const v=current(),k=key();
+  if(!measurements.has(k)) measurements.set(k,new Map());
+  const row=measurements.get(k);
+  const full=complete(k);
+  row.set(id,id==='S'?v.mv:v.g);
+  if(stage===3&&measuredRange(3,7)) done[3]=true;
+  render();
+  if(!full&&complete(k)) {
+    const next=document.querySelector('#decision:not([hidden]) button,#diagnose:not([hidden]) button');
+    if(done[3]&&stage===3) focusOn($('note'));
+    else if(next&&next.offsetWidth) focusOn(next);
+    else {
+      const target=stage===1?all('[data-load]').find((b,i)=>!complete(i)):
+        all('[data-scene]').find((b,i)=>!complete((fixed?5:3)+i));
+      if(target) focusOn(target);
+    }
+  }
+};
+all('[data-answer]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.answer!=='buffer') return warn('直接并联会把等效下臂减半。S 只有 1.65 V，低于关灯门限 1.80 V。');
+  mode=2;probe=null;done[1]=true;render();focusOn($('next'));
+});
+all('[data-start]').forEach(b=>b.onclick=()=>{
+  boot=on=Boolean(Number(b.dataset.start));
+  origin=null;mv=1600;probe=null;render();
+});
+function move(value) {
+  mv=value;on=decide(on,mv);
+  if(mv===2200) origin=0;
+  else if(mv===1100) origin=1;
+  else if(mv===1600&&origin!==null) seen[origin]=true;
+  else if(mv<=1400&&origin===0||mv>=1800&&origin===1) origin=null;
+  render();
+}
+$('mv').oninput=e=>move(Number(e.target.value));
+all('[data-mv]').forEach(b=>b.onclick=()=>move(Number(b.dataset.mv)));
+$('jitter').onclick=()=>{
+  const samples=[1570,1620,1590,1630,1580,1610,1570,1620];
+  const single=trial(samples,false),pair=trial(samples,true);
+  const strip=(result,label,y)=>'<text x="2" y="'+(y+15)+'">'+label+'</text>'+
+    result.lamps.map((lamp,i)=>'<rect rx="4" x="'+(76+i*33)+'" y="'+y+'" width="29" height="22" fill="'+(lamp?'#ffe1a0':'#dbe9e8')+'"/><text y="'+(y+16)+'" x="'+(83+i*33)+'">'+lampText(lamp)+'</text>').join('');
+  $('chart').innerHTML='<p>另做对照，初始都灭。图中从左到右依次采样，单位为 mV。</p>'+
+    '<svg viewBox="0 0 340 74" fill="#153d42" role="img" aria-label="八次采样，单门限灯亮灭交替，双门限始终灭" font-size="13">'+
+    samples.map((s,i)=>'<text x="'+(76+i*33)+'" y="13" font-family="monospace" font-size="12">'+s+'</text>').join('')+
+    strip(single,'单门限',20)+strip(pair,'有回差',48)+'</svg>'+
+    '<p>单门限切换 '+single.changes+' 次，有回差切换 '+pair.changes+' 次。波动在两道门限之内，灯保持原态。</p>';
+  jitter=true;render();
+  $('chart').scrollIntoView({block:'nearest'});
+};
+all('[data-why]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.why!=='past') return warn('看两条路径。1.60 V 落在两条门限之间，不能单靠当前值判断。');
+  done[2]=true;render();focusOn($('next'));
+});
+all('[data-fault]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.fault!=='input') return warn(b.dataset.fault==='arm'?
+    '光敏接下臂时，暗处 S 会更高。实测仿真值从亮处的 2.20 V 降到了暗处的 1.10 V。':
+    'G 一直接地就两次都为 0 V，亮处却量到了 3.30 V。');
+  diagnosed=true;render();focusOn($('repair'));
+});
+$('repair').onclick=()=>{
+  fixed=true;scene=0;probe=null;render();focusOn($('probeS'));
+};
+reset();
+</script>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
+</script>
+</body>
+</html>

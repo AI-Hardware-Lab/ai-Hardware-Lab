@@ -354,6 +354,8 @@ function explain() {
   }
 }
 function render() {
+  if (state.every(item=>item.done)) document.documentElement.dataset.complete='true';
+  else delete document.documentElement.dataset.complete;
   const {s,led,pins,potentials} = selection();
   const prev = document.activeElement;
   stages.forEach((button,i)=>{
@@ -467,6 +469,15 @@ $('reset').onclick = ()=>{
   showFocus($('task'));
 };
 restart();
+</script>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
 </script>
 </body>
 </html>

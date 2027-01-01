@@ -1,6 +1,6 @@
 # 硬件实验室新目录 · 六章确认版
 
-**项目负责人已确认[北辰与天狼的六章方案](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33#issuecomment-8221517939)，并增加 RS-485 和 CAN。** 当前试学开放[第一章七节](chapter1/index.html#1)、[2.1](chapter2/index.html#reading)、[2.2](chapter2/index.html#divider) 和 2.6。1.1、[1.2](teaching/capacitor.html) 与 2.6 另有仿真工作台。以下编号是目录层级，不限定总课数。新手从一颗电阻开始，最后能拿出一份选型表、一张原理图、一块布好线的板和一份能复现的排故记录。
+**项目负责人已确认[北辰与天狼的六章方案](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33#issuecomment-8221517939)，并增加 RS-485 和 CAN。** 当前试学开放[第一章七节](chapter1/index.html#1)和[第二章六节](chapter2/index.html#reading)及[作品验收](chapter2/index.html#exam)。1.1、[1.2](teaching/capacitor.html) 与 2.6 另有仿真工作台。以下编号是目录层级，不限定总课数。新手从一颗电阻开始，最后能拿出一份选型表、一张原理图、一块布好线的板和一份能复现的排故记录。
 
 ## 一、拿到一个元器件，怎样认识它？
 

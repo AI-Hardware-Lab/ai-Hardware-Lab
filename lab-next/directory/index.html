@@ -392,7 +392,7 @@
         <p class="lead">先看看电阻怎样保护小灯，再试电容怎样储能，最后让夜灯在暗处亮起。</p>
         <ul class="facts" aria-label="目录概况">
           <li>六章 · 37 个小节</li>
-          <li>10 节可试学</li>
+          <li>13 节可试学</li>
           <li>离线可用 · 第一章可存进度</li>
         </ul>
       </div>
@@ -460,7 +460,7 @@
         </article>
       </div>
 
-      <p class="try-note">第一章七节都能动手实验。第二章可练 2.1 认图、2.2 限流与分压和 2.6 自动夜灯。其余 27 节仍在规划中。</p>
+      <p class="try-note">第一章七节都能动手实验。第二章六节从接线、分压和按键出发，经滤波、开关驱动，最后搭出自动夜灯。其余 24 节仍在规划中。</p>
     </div>
   </section>
 
@@ -583,8 +583,8 @@
         <header class="chapter-head">
           <p class="chapter-ord"><span>第二章</span><span class="sep">/</span><span>6 个小节</span></p>
           <h2 id="ch2-title">几颗器件连起来，为什么就能工作？</h2>
-          <p class="chapter-goal">每个小电路都走一遍：看实物接线 → 翻译成符号 → 从空白重画 → 估算 → 接表验证。</p>
-          <p class="chapter-actions"><a class="lesson-link" href="../chapter2/index.html#check">2.1 与 2.2 联练 · 用读数找错件 →</a></p>
+          <p class="chapter-goal">先认图和接线，再预测、测量、改错。完成六节实验和两节联练，验证夜灯的两条明暗路径。</p>
+          <p class="chapter-actions"><a class="lesson-link" href="../chapter2/index.html#check">2.1 与 2.2 联练 →</a>　<a class="lesson-link" href="../chapter2/index.html#exam">作品验收与实验记录 →</a></p>
           <span class="chapter-num" aria-hidden="true">02</span>
         </header>
         <ol class="lessons">
@@ -610,39 +610,49 @@
               <a class="lesson-link" href="../chapter2/index.html#divider" aria-label="2.2 限流和带载分压">进入实验<span aria-hidden="true"> →</span></a>
             </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="2.3">
+          <li class="lesson lesson--open" data-lesson="2.3">
             <span class="lesson-no">2.3</span>
             <div class="lesson-body">
               <h3>上拉、下拉和悬空</h3>
-              <p>给按键一个确定的默认状态；换一种接法，预测按下是高还是低。</p>
+              <p>接好上拉与下拉按键，预测松开、按下时的电平。断开电阻，引入弱干扰，检查读数为何不可靠。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter2/index.html#pulls" aria-label="2.3 按键上拉和下拉">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="2.4">
+          <li class="lesson lesson--open" data-lesson="2.4">
             <span class="lesson-no">2.4</span>
             <div class="lesson-body">
               <h3>RC 充放电和滤波</h3>
               <p>先消除短暂毛刺，再观察滤得太重为什么响应变慢；改变取样位置，比较低通和高通。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter2/index.html#filter" aria-label="2.4 RC 充放电和滤波">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="2.5">
+          <li class="lesson lesson--open" data-lesson="2.5">
             <span class="lesson-no">2.5</span>
             <div class="lesson-body">
               <h3>三极管和 MOS 开关</h3>
               <p>同一盏灯换 NPN 和 NMOS 两种低端驱动，比较控制端、负载电流与损耗；把灯换成线圈，补出关断后的电流路径。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter2/index.html#drive" aria-label="2.5 三极管和 MOS 开关">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
           <li class="lesson lesson--open" data-lesson="2.6">
             <span class="lesson-no">2.6</span>
             <div class="lesson-body">
               <h3>从模拟信号做出判断 <span class="lesson-preview">试学 · 自动夜灯</span></h3>
-              <p>先测光敏分压带载前后的变化，再引入比较器与回差；试学“自动夜灯”观察光线在门限附近时怎样不闪。</p>
+              <p>接好光敏分压和比较器，测量带载前后电压。让光线从明、暗两侧回到同一点，检验回差能不能防止闪烁。</p>
             </div>
             <div class="lesson-side">
               <span class="status status--open">可试学</span>
-              <a class="lesson-link" href="../index.html#night" aria-label="试学 2.6 从模拟信号做出判断：自动夜灯">去试学<span aria-hidden="true"> →</span></a>
+              <a class="lesson-link" href="../chapter2/index.html#light" aria-label="2.6 搭建并验收自动夜灯">搭建夜灯 →</a>
+              <a class="lesson-link" href="../index.html#night" aria-label="试学 2.6 从模拟信号做出判断：自动夜灯">原工作台<span aria-hidden="true"> →</span></a>
             </div>
           </li>
         </ol>
