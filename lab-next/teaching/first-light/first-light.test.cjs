@@ -42,6 +42,23 @@ test('先点灯再看符号和单位，原有两章 7 + 6 节均有三层学习�
   for(const section of levels)assert.ok(section.length===4&&section.slice(1).every(s=>s.length>=12));
 });
 
+test('读数与图中名称对应，关键术语和换挡顺序先在观察中出现',()=>{
+  const [first,loop,voltage,current,,,branches,faults,meter]=lessons;
+  assert.doesNotMatch(JSON.stringify(first),/电荷量|探头|参考地/);
+  assert.doesNotMatch(JSON.stringify(loop),/探头/);
+  assert.match(loop.views[0][3],/电源电压.*回路电流/);
+  assert.match(voltage.lead,/表笔/);
+  assert.match(voltage.views[0][3],/LED.*2\.00 V.*0 V.*1\.30 V/);
+  assert.match(current.lead,/电荷量.*每秒.*电流/);
+  assert.match(branches.lead,/支路/);
+  assert.match(faults.lead,/接通电源.*上电.*5 mA.*预算/);
+  assert.match(meter.lead,/直流.*挡位.*量程/);
+  assert.match(meter.views[1][3],/断电.*串入.*通电读数.*断电.*接回原支路.*VΩ.*直流电压挡/);
+  assert.match(meter.views[2][3],/放电.*电阻挡.*隔离/);
+  assert.match(html,/两脚不分正反/);
+  assert.match(repairSteps[2].record,/LED 方向.*极性/);
+});
+
 test('3.30 V 小灯断开和修复、探头前后、换单位与三颗电阻独立复算',()=>{
   const supply=3.30,led=2,drop=supply-led;
   const ma=r=>f(1000*drop/r,'mA');
