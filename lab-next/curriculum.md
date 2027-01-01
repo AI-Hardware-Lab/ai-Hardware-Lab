@@ -1,6 +1,6 @@
 # 硬件实验室新目录 · 六章确认版
 
-**项目负责人已确认[北辰与天狼的六章方案](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33#issuecomment-8221517939)，并增加 RS-485 和 CAN。** 当前试学开放[第一章七节](chapter1/index.html#1)和[第二章六节](chapter2/index.html#reading)及[作品验收](chapter2/index.html#exam)。1.1、[1.2](teaching/capacitor.html) 与 2.6 另有仿真工作台。以下编号是目录层级，不限定总课数。新手从一颗电阻开始，最后能拿出一份选型表、一张原理图、一块布好线的板和一份能复现的排故记录。
+**项目负责人已确认[北辰与天狼的六章方案](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33#issuecomment-8221517939)，并增加 RS-485 和 CAN。** 当前试学开放[第一章七节](chapter1/index.html#1)和[第二章六节](chapter2/index.html#reading)及[作品验收](chapter2/index.html#exam)，以及 [3.1 拆需求](chapter3/requirements/index.html)。1.1、[1.2](teaching/capacitor.html) 与 2.6 另有仿真工作台。以下编号是目录层级，不限定总课数。新手从一颗电阻开始，最后能拿出一份选型表、一张原理图、一块布好线的板和一份能复现的排故记录。
 
 ## 一、拿到一个元器件，怎样认识它？
 
@@ -37,7 +37,7 @@
 
 | 小节 | 学生要画、要选、要测的内容 |
 | --- | --- |
-| 3.1 拆需求 | 夜灯增加延时熄灯和调光，比较模拟与控制器方案。标出接口方向、感光位置、输入、输出、负载和电压域，估算电流，画出电源流向和信号流向 |
+| [3.1 拆需求](chapter3/requirements/index.html) | 夜灯增加延时熄灯和调光，比较模拟与控制器方案。标出接口方向、感光位置、输入、输出、负载和电压域，估算电流，画出电源流向和信号流向 |
 | 3.2 供电和稳压 | 从输入接口、保护到线性稳压器（LDO）和开关降压（Buck），对比压差、发热、纹波、输入输出电容和使能 |
 | 3.3 单片机最小系统 | 逐个供电脚检查去耦、复位、时钟、启动配置和下载接口，先让控制器能独立工作 |
 | 3.4 采样和信号调理 | 分压、放大、滤波、参考电压、模数转换（ADC）与采样时间，核对明暗两端和门限附近 |
