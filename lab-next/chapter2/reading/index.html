@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2.1 认图和画图 · PulseLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5ef;color:#163a3c;font:15px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+:root{--green:#076b59;--line:#d4e1da;--ink:#12373d}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap{width:min(1150px,94%);margin:auto}
+.row,.options,.switch{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.row{justify-content:space-between}
+header .wrap{min-height:65px}
+header b{font:750 23px/1 system-ui;letter-spacing:-1px}
+.logo{background:#046c5b;color:white;border-radius:10px;padding:0 8px;display:inline-block;line-height:34px;vertical-align:1px;font-size:22px}
+small,.hint{font-size:13px;color:#526f6d}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3vw,35px);line-height:1.35;margin:6px 0}
+h2{font-size:20px;line-height:1.5}h3{font-size:16px}
+.eyebrow{font-size:13px;font-weight:750;letter-spacing:.1em;color:var(--green)}
+.title{padding:23px 0 18px}.title p{color:#456668}
+button,select{color:inherit;font:inherit;font-weight:600;cursor:pointer;min-height:42px;background:#fff;border:1px solid #adc7bd;border-radius:10px;padding:8px 14px;font-size:14px;line-height:1.45}
+button:hover,select:hover{background:#eff8f3;border-color:#418d77}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e79d36;outline-offset:3px}
+button:disabled{color:#748582;background:#f1f4f1;cursor:default}
+button[aria-pressed=true],button.go{background:var(--green);border-color:var(--green);color:white}
+button.go:hover{background:#045346}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+nav button{padding:12px 6px}
+nav button b{font:700 13px system-ui;margin-right:8px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.lab{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(360px,1fr)}
+.scope{background:#102f36;color:#f5fbf8;padding:19px 22px 14px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.scope .switch{gap:4px}.scope button{padding:6px 11px;min-height:36px;font-size:13px;color:#e8f8f4;background:#1b4249;border-color:#45686e}
+.scope button[aria-pressed=true]{background:#bcf0d9;color:#113834}
+.scope #live{color:#a9eed6;font-size:13px}
+#canvas{position:relative;width:100%;background:radial-gradient(#38575c .85px,transparent 1px);background-size:16px 16px;margin:7px 0}
+svg{display:block;width:100%}
+#pins button{position:absolute;transform:translate(-50%,-50%);border:2px solid #ccebe4;border-radius:50%;background:#163c41;color:#f0fffd;padding:0;min-height:0;width:clamp(30px,7.5%,41px);aspect-ratio:1;font:650 15px system-ui;touch-action:manipulation}
+#pins button:hover,#pins button.chosen{color:#0c3537;background:#ffcc81;border-color:#ffc474}
+#pins button.connected{border-color:#75e5be;color:#a1f4d7}
+#pins button.probeR{border-color:#ff896a;background:#8d312d;color:#fff}
+#pins button.probeB{border-color:white;background:#05151a;color:white}
+#pins button.both{border-color:#ff896a;background:linear-gradient(135deg,#9f453c 50%,#071a20 50%);color:white}
+#boardHint{color:#bedcd7;font-size:13px;min-height:44px}
+#side{padding:22px;display:grid;align-content:start;gap:14px;min-width:0}
+.callout{border-radius:12px;background:#e9f6ef;padding:12px 14px;font-size:14px}
+.warn{background:#fff2da;color:#784b1b}
+.steps,.legend{display:grid;gap:8px}
+.legend button,.steps div{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.legend em{font-style:normal;font-family:Consolas,monospace;font-weight:bold}
+.legend button{padding:9px 13px}
+.steps div{border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+.stepDone{color:#066756}
+.next{width:100%;display:block}
+.guide{padding:19px 22px;margin-top:16px}
+.notegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.notegrid p{color:#486769;font-size:14px;margin-top:4px}
+summary{font-weight:700;cursor:pointer}
+.q{display:grid;grid-template-columns:105px 1fr;gap:13px;align-items:center}
+.q .options{margin-top:7px}
+.meter{background:#102f36;color:#b6ead8;padding:14px 18px;border-radius:12px}
+.meter strong{font:700 32px/1.4 ui-monospace,Consolas,monospace;display:block;letter-spacing:.04em}
+#obs{font-size:13px;line-height:1.8}#obs p{border-bottom:1px solid var(--line)}
+#status:empty{display:none}
+footer{padding:18px 0 35px;font-size:13px;color:#536c6c}
+.trace{stroke-dasharray:1 17;animation:drift 1.2s linear infinite}
+@keyframes drift{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){.trace{animation:none}}
+@media(max-width:880px){.lab{grid-template-columns:1fr}.scope{padding:15px}.notegrid{grid-template-columns:1fr;gap:12px}#side{padding:17px}.title{padding-top:15px}.scope .row{gap:6px}}
+@media(max-width:560px){header .wrap{min-height:54px}header b{font-size:19px}.logo{font-size:19px;line-height:29px}header small{font-size:12px}
+nav button b{margin-right:3px;font-size:11px}nav button{font-size:13px;padding:8px 2px}nav{gap:4px}
+.scope{padding:12px 9px}.scope button{padding:6px 8px}.scope #live{font-size:12px}
+#side,.guide{padding:15px}.title p{font-size:14px}.q{grid-template-columns:75px 1fr}
+button,select{padding:8px 10px;font-size:13px}.options{gap:6px}
+#pins button{font-size:13px}.q button{padding:6px 9px}.eyebrow{letter-spacing:.04em}}
+</style>
+<header><div class="wrap row"><b><span class="logo">∿</span> PulseLab</b><small>第二章　·　从器件到电路</small></div></header>
+<main class="wrap">
+ <section class="title"><div class="eyebrow">2.1　/　认图和画图</div>
+ <h1>同一盏灯，换张图还认识吗？</h1>
+ <p>先沿着导线找出同一个节点，再自己接四根线，用表笔验证电压落在了哪里。</p></section>
+ <nav aria-label="实验步骤">
+ <button data-step="0"><b>01</b>对照认图</button>
+ <button data-step="1"><b>02</b>空白接线</button>
+ <button data-step="2"><b>03</b>估算与测量</button>
+ </nav>
+ <div class="panel lab">
+ <div class="scope">
+  <div class="row"><div id="views" class="switch"><button data-mode="0">实物示意</button><button data-mode="1">原理图</button><button data-mode="2">网络标号</button></div><span id="live"></span></div>
+  <div id="canvas"><svg id="board" role="img" viewBox="0 0 480 338" aria-label="V1、S1、R1 和 LED1 的接线"></svg><div id="pins"></div></div>
+  <div id="boardHint"></div>
+ </div>
+ <section id="side">
+  <div class="row"><div class="eyebrow" id="stage"></div><small id="counter"></small></div>
+  <h2 id="question"></h2>
+  <section id="read">
+   <p class="hint">点一个引脚或下方一行，再切换图样。高亮的两端属于同一段导线。</p>
+   <div class="legend" id="nets" style="margin:12px 0"></div>
+   <div class="q"><svg viewBox="0 0 118 78" role="img" aria-label="甲两线交叉无点，乙交叉处有实心点"><path d="M5 29H51 M28 6V52M67 29H113M90 6V52" stroke="#126655" stroke-width="3"/><circle cx="90" cy="29" r="6" fill="#126655"/><g text-anchor="middle" font-size="15" fill="#12373d"><text x="28" y="72">甲</text><text x="90" y="72">乙</text></g></svg>
+    <div><h3>哪处交叉表示相连？</h3><div class="options"><button data-q="0">甲</button><button data-q="1">乙</button></div></div>
+   </div>
+  </section>
+  <section id="draw" hidden>
+   <p class="hint">依次点两个圆形引脚接一根线。可以从任意一端开始。画错了就撤销，接好四根后再检查。</p>
+   <div id="wires" class="steps"></div>
+   <div class="options" style="margin-top:12px"><button id="undo">撤销</button><button id="clear">清空接线</button><button id="clue">给我提示</button></div>
+  </section>
+  <section id="measure" hidden>
+    <div class="row"><label for="res">R1 阻值</label><select id="res"><option value="220">220 Ω</option><option value="330" selected>330 Ω</option><option value="1000">1 kΩ</option></select></div>
+    <div id="predict" style="margin-top:10px"><p>假设 LED 压降为 2.00 V，闭合开关时，电流最接近多少？</p><div class="options" style="margin-top:8px"><button data-i="0">1.30 mA</button><button data-i="1">3.94 mA</button><button data-i="2">5.91 mA</button></div></div>
+    <div id="instrument" hidden>
+     <div class="meter" style="margin:10px 0"><span id="probes"></span><strong id="reading"></strong><span id="current"></span></div>
+     <div class="options"><button id="red">选红笔</button><button id="black">选黑笔</button><button id="swap">交换表笔</button><button id="take">记下读数</button></div>
+     <div id="obs"></div>
+    </div>
+  </section>
+  <p role="status" class="callout" id="status"></p>
+  <button class="go next" id="next"></button>
+ </section>
+ </div>
+ <div class="panel guide notegrid">
+  <div><h3>位号和脚号怎么看？</h3><p>R1 指图里这只电阻，R1.2 指它的第 2 脚。这里的 LED1 用 A、K 分别标阳极、阴极。封装脚号要按具体手册换算。</p></div>
+  <div><h3>网络和测点怎么分？</h3><p>一段导线直接相连的引脚属于同一网络。TP1 是方便下表笔的位置。开关闭合时两侧等电位，画图时仍要保留开关两侧各自的网络。</p></div>
+  <div><h3>测电压为什么要两支笔？</h3><p>表读的是红笔电位减去黑笔电位。本图把电源负端当作 GND，记为 0 V。测元件两端的压降，可以把黑笔放在元件另一端。</p></div>
+ </div>
+ <footer>虚拟低压教学 · 闭合开关按理想导线计算，LED 使用固定压降。只检查本题的引脚连接。记录留在本页，刷新后重置。</footer>
+</main>
+<script id="circuit-model">
+'use strict';
+const Circuit=(()=>{
+ const pins=['V1.+','S1.1','S1.2','R1.1','R1.2','LED1.A','LED1.K','V1.−'];
+ const nets=['VCC','SW_OUT','LED_A','GND'],points=['TP1','TP2','TP3','TP0'];
+ const target=[[0,1],[2,3],[4,5],[6,7]];
+ const net=p=>Math.floor(p/2);
+ const edge=([a,b])=>a<b?a+':'+b:b+':'+a;
+ function check(lines){
+  const used=new Set();
+  for(const pair of lines){
+   if(pair.length!==2)return '每根线需要两个端点。';
+   for(const p of pair){
+    if(!Number.isInteger(p)||p<0||p>=pins.length||used.has(p))return '本题每个引脚只接一根外部导线。';
+    used.add(p);
+   }
+  }
+  const got=new Set(lines.map(edge));
+  if(got.has('0:7'))return '电源正负端被导线直接连通。先撤销这根线，检查负载路径。';
+  if(got.has('3:4'))return 'R1 的两脚被短接，电流会绕过限流电阻。';
+  if(got.has('5:6'))return '导线绕过了 LED，灯两端没有电压差。';
+  if(got.has('1:2'))return '导线绕过 S1，开关将无法控制这盏灯。';
+  if(got.has('4:6')&&got.has('5:7'))return 'LED 接反了。沿电流方向先到 A，再由 K 回到 GND。';
+  for(const [a,b] of lines){
+   if(net(a)!==net(b))return pins[a]+' 与 '+pins[b]+' 属于不同网络。请对照 '+nets[net(a)]+' 的两端。';
+  }
+  return lines.length===4?'':'已有 '+lines.length+' 根线符合参考图，继续补全其余网络。';
+ }
+ function solve(lines,r,red,black){
+  if(check(lines)||![220,330,1000].includes(r)||![red,black].every(x=>Number.isInteger(x)&&x>=0&&x<8))return null;
+  const volts=[3.3,3.3,2,0];
+  return {ma:1300/r,v:volts[net(red)]-volts[net(black)]};
+ }
+ return {pins,nets,points,net,target,check,solve};
+})();
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)];
+const {pins,nets,points,net,target,check,solve}=Circuit;
+const xy=[[70,106],[166,57],[262,57],[390,100],[390,180],[292,274],[182,274],[70,232]];
+const paths=['M70 106V57H166','M262 57H390V100','M390 180V274H292','M182 274H70V232'];
+const colors=['#ffad7d','#84dfff','#78ebbe','#c6c7fa'];
+let step=0,mode=0,active=0,answer=null,lines=[],pending=null,validated=false;
+let r=330,red=3,black=4,probe='red',guess=null,records=[];
+const path=(d,c='#dcece6',w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const label=(x,y,s,c='#e1f5ee',size=16)=>`<text x="${x}" y="${y}" fill="${c}" text-anchor="middle" font-size="${size}" font-weight="600">${s}</text>`;
+const rect=(x,y,w,h,c,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+function parts(physical,on){
+ const lamp=on?'#ff9275':'#95665c';
+ let g=label(117,181,'V1')+label(123,202,'3.30 V','#f3ce99',15)+label(214,24,'S1 · 闭合')+
+   label(442,134,'R1')+label(442,157,r===1000?'1 kΩ':r+' Ω','#f3ce99',15)+label(237,326,'LED1');
+ if(physical){
+   g+=rect(47,126,46,84,'#73979b',8)+rect(47,126,46,26,'#d79959')+rect(59,121,22,6,'#a7c6c8')+
+      label(70,147,'+')+label(70,198,'−')+rect(183,37,62,40,'#819c9c')+rect(191,42,46,30,'#223c42')+
+      rect(211,46,22,22,'#e8e6dc')+rect(375,117,30,46,'#e8c794',8);
+   const bands={220:['#be442f','#be442f','#834826'],330:['#e57727','#e57727','#834826'],1000:['#834826','#253732','#be442f']}[r];
+   [...bands,'#b49229'].forEach((c,j)=>g+=rect(375,121+j*11,30,5,c,1));
+   g+=path('M182 274H292','#b0c7ca',5)+dot(237,274,24,lamp)+rect(212,254,8,40,'#c25945',3)+dot(244,265,6,'#fff6');
+ }else{
+   g+=path('M70 106V157 M44 157H96 M55 178H85 M70 178V232')+
+     path('M166 57H262')+dot(192,57,5,'#e2fff2')+dot(236,57,5,'#e2fff2')+
+     path('M390 100V119H379V161H401V119H390 M390 161V180')+
+     path('M292 274H254V255L219 274L254 293V274 M219 253V295 M219 274H182')+
+     path('M221 246l-15 -15m0 10v-10h10 M242 246l-15 -15m0 10v-10h10',lamp,2);
+ }
+ if(on)g+=dot(237,274,r===220?39:r===330?32:25,'#ffbd6e31');
+ return g;
+}
+function board(){
+ const list=step===0?target:lines,on=step===0||validated;
+ let g=parts(mode===0,on);
+ if(mode===2){
+  for(const [i,[a,b]] of target.entries()){
+   const c=i===active?colors[i]:'#aec9c8';
+   const [one,two]=[
+    [[70,56],[123,22]],[[308,22],[390,55]],[[390,229],[338,306]],[[119,306],[37,283]]
+   ][i];
+   for(const [p,[x,y]] of [[a,one],[b,two]]){
+    const [px,py]=xy[p];
+    g+=path('M'+px+' '+py+'L'+x+' '+y,c,2.5)+rect(x-33,y-13,66,26,'#17434b')+label(x,y+5,nets[i],c,14);
+   }
+  }
+ }else{
+  for(const [a,b] of list){
+   const n=net(a),right=n===net(b),c=step===0&&n!==active?'#668487':right?colors[n]:'#ff9482';
+   const d=right?paths[n]:'M'+xy[a].join(' ')+'L'+xy[b].join(' ');
+   if(mode===0)g+=path(d,'#071d20',9);
+   g+=path(d,c,mode===0?5:3);
+   if(right&&on&&(step!==0||n===active))g+=`<path class="trace" d="${d}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  }
+  if(step!==1||validated){
+   const tags=[[107,35],[339,35],[372,310],[102,310]];
+   tags.forEach(([x,y],i)=>{g+=label(x,y,step===2?points[i]:nets[i],colors[i],15)});
+   g+=path('M70 232V282 M55 282H85 M60 289H80 M66 296H74',colors[3],2.5);
+  }
+ }
+ if(step===0)g+=label(237,138,nets[active],colors[active],23)+label(237,164,pins[2*active]+' ↔ '+pins[2*active+1],'#d9eeea',16);
+ if(step===1)g+=label(235,146,validated?'接线通过':lines.length+' / 4 根导线',validated?'#7aecbd':'#caddda',19);
+ if(step===2)g+=label(220,148,guess===null?'先估算电流':'选择测点', '#e0efeb',19)+label(220,174,'TP0 = GND','#bcd7d3',15);
+ $('board').innerHTML=g;
+ for(const [p,b] of all('#pins button').entries()){
+  b.className=step===0&&net(p)===active||step===1&&p===pending?'chosen':
+    step===1&&lines.some(line=>line.includes(p))?'connected':step===2&&guess!==null?(p===red&&p===black?'both':p===red?'probeR':p===black?'probeB':''):'';
+  b.setAttribute('aria-label',pins[p]+(step===2?' '+points[net(p)]:'')+(b.className==='chosen'?' 已选':''));
+ }
+ $('live').textContent=step===0?'参考回路':on?'已接通':'断电接线';
+ $('boardHint').textContent=step===0?(mode===2?'同名网络在这张图里相连，即使没有画出整条线。':'移动白点表示约定电流。换一种画法，同一段导线两端的脚号保持不变。'):
+  step===1?'选中一个引脚后，再点另一个即可连线。点回原引脚可取消。':
+  'TP1 电源正端　TP2 电阻上端　TP3 LED 阳极　TP0 地。点引脚可放置当前表笔。';
+ all('[data-mode]').forEach((b,i)=>{b.hidden=step!==0&&i!==1;b.setAttribute('aria-pressed',mode===i)});
+}
+function feedback(msg='',warn=false){
+ $('status').textContent=msg;$('status').classList.toggle('warn',warn);
+}
+function resetReadings(){
+ guess=null;red=3;black=4;probe='red';records=[];
+}
+function wiringEdited(){
+ validated=false;resetReadings();pending=null;render();
+}
+function clickPin(p){
+ if(step===0){active=net(p);render();return}
+ if(step===2){
+  if(guess===null){feedback('先选一个估算值，再放置表笔。',true);return}
+  if(probe==='red'){red=p;probe='black'}else{black=p;probe='red'}
+  render();return;
+ }
+ if(lines.some(a=>a.includes(p))){feedback('这个引脚已经接线。撤销后可以重新连。',true);return}
+ if(pending===p){pending=null;render();return}
+ if(pending===null){pending=p;render();return}
+ lines.push([pending,p]);wiringEdited();
+}
+function go(i){
+ if(i===step)return;
+ if(i===2&&!validated){feedback('请先完成四根线，再点「检查接线」。',true);return}
+ if(i===1&&answer!==1){feedback('先选出交叉点相连的画法，再动手接线。',true);return}
+ step=i;mode=i===0?0:1;pending=null;render();
+ document.querySelector('nav').scrollIntoView({block:'start'});
+}
+function pairId(a,b){return net(a)+'-'+net(b)}
+function render(){
+ board();
+ all('[data-step]').forEach((b,i)=>b.setAttribute('aria-pressed',i===step));
+ for(const [i,id] of ['read','draw','measure'].entries())$(id).hidden=i!==step;
+ $('stage').textContent=['01　读懂引脚','02　按图重画','03　上电测量'][step];
+ $('question').textContent=['同一根线，连接哪两个引脚？','从空白补出四个网络','电源的 3.30 V 都去哪了？'][step];
+ if(step===0){
+  $('counter').textContent='4 个网络';
+  all('[data-net]').forEach((b,i)=>b.setAttribute('aria-pressed',i===active));
+  all('[data-q]').forEach((b,i)=>b.setAttribute('aria-pressed',i===answer));
+  feedback(answer===null?['正端接到 S1 的 1 脚。现在试试切到原理图。','S1 的 2 脚与 R1 的 1 脚相连。闭合后，这段线与 VCC 等电位。','R1 的 2 脚通向 LED 阳极 A。另一脚 K 朝向回线。','K 与电源负端接在一起。它们共用 0 V 参考点。'][active]:
+    answer===1?'对。本课用实心点表示交叉处相连。没有点的十字交叉表示两条线各自经过。':'甲处没有实心点。本图约定这里两线互不相连，再选一次。',answer===0);
+  $('next').textContent='开始空白接线 →';
+ }else if(step===1){
+  $('counter').textContent=lines.length+' / 4 根';
+  $('wires').innerHTML=target.map((_,i)=>'<div><small>0'+(i+1)+'</small><b>'+(lines[i]?lines[i].map(n=>pins[n]).join('　↔　'):'等待连线')+'</b></div>').join('');
+  $('clear').disabled=$('undo').disabled=!lines.length&&pending===null;
+  feedback(validated?'四个网络全部符合原图。下一步先估算电流，再测电阻和 LED。':pending!==null?'已选 '+pins[pending]+'，请选择另一端。':lines.length===4?'四根线已接，检查通过才会模拟通电。':'可以先接电源正端，也可以从 LED 的回线开始。');
+  $('next').textContent=validated?'估算与测量 →':'检查接线';
+ }else{
+  const result=solve(lines,r,red,black);
+  $('counter').textContent='已记 '+records.length+' 组';
+  $('predict').hidden=guess!==null;$('instrument').hidden=guess===null;
+  $('next').textContent='回看原理图';
+  if(guess===null){feedback('先从 3.30 V 中扣掉灯的压降，再用剩余电压除以电阻。');return}
+  $('reading').textContent=result.v.toFixed(2)+' V';
+  $('probes').textContent='红 '+pins[red]+'　黑 '+pins[black];
+  $('current').textContent='回路电流 '+result.ma.toFixed(2)+' mA';
+  $('red').setAttribute('aria-pressed',probe==='red');$('black').setAttribute('aria-pressed',probe==='black');
+  $('obs').innerHTML=records.map(s=>'<p>红 '+pins[s.red]+'　黑 '+pins[s.black]+'　<b>'+s.v.toFixed(2)+' V</b></p>').join('');
+  const remaining=[['1-2','测 R1，红笔接 R1.1，黑笔接 R1.2。'],['2-3','测 LED1，红笔接 A，黑笔接 K。'],['3-2','把 LED 两端的红黑表笔交换，再记录一次。']].find(([key])=>!records.some(a=>pairId(a.red,a.black)===key));
+  const correct=guess===[1000,330,220].indexOf(r);
+  feedback((correct?'估算正确。':'回看估算，')+'1.30 V ÷ '+r+' Ω ≈ '+result.ma.toFixed(2)+' mA。'+(remaining?remaining[1]+'点「记下读数」。':'✓ 测量完成。电阻分到 1.30 V，灯分到 2.00 V，合计 3.30 V。交换表笔后灯两端变成 −2.00 V。换个阻值再试。'));
+ }
+}
+xy.forEach(([x,y],i)=>{
+ const b=document.createElement('button');b.textContent=pins[i].split('.')[1];
+ b.style.left=x/4.8+'%';b.style.top=y/3.38+'%';b.title=pins[i];b.onclick=()=>clickPin(i);$('pins').append(b);
+});
+$('nets').innerHTML=target.map(([a,b],i)=>'<button data-net="'+i+'"><em>'+nets[i]+'</em>'+pins[a]+' ↔ '+pins[b]+'</button>').join('');
+all('[data-net]').forEach((b,i)=>b.onclick=()=>{active=i;render()});
+all('[data-step]').forEach((b,i)=>b.onclick=()=>go(i));
+all('[data-mode]').forEach((b,i)=>b.onclick=()=>{mode=i;render()});
+all('[data-q]').forEach((b,i)=>b.onclick=()=>{answer=i;render()});
+all('[data-i]').forEach((b,i)=>b.onclick=()=>{guess=i;render();$('red').focus({preventScroll:true})});
+$('undo').onclick=()=>{if(pending===null)lines.pop();wiringEdited()};
+$('clear').onclick=()=>{lines=[];wiringEdited()};
+$('clue').onclick=()=>{
+ const issue=check(lines);
+ if(lines.some(([a,b])=>net(a)!==net(b))){feedback(issue,true);return}
+ const miss=pending!==null?target[net(pending)]:target.find(([a])=>!lines.flat().includes(a));
+ feedback(miss?'找 '+nets[net(miss[0])]+'，连接 '+miss.map(x=>pins[x]).join(' 和 ')+'。':'四条线都在，点检查确认。');
+};
+$('res').onchange=()=>{r=Number($('res').value);resetReadings();render()};
+$('swap').onclick=()=>{[red,black]=[black,red];render()};
+$('red').onclick=()=>{probe='red';render()};
+$('black').onclick=()=>{probe='black';render()};
+$('take').onclick=()=>{
+ if(!validated||guess===null)return;
+ if(!records.some(s=>s.red===red&&s.black===black))records.push({red,black,v:solve(lines,r,red,black).v});
+ render();
+};
+$('next').onclick=()=>{
+ if(step===0){go(1);return}
+ if(step===2){go(0);return}
+ if(validated){go(2);return}
+ const error=check(lines);
+ if(error){feedback(error,true);return}
+ validated=true;render();
+};
+render();
+</script>
+</html>
