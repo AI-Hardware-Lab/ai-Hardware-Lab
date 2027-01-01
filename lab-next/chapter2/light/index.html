@@ -252,10 +252,10 @@ function warn(text) {
   feedback(text,'warn');
   $('note').scrollIntoView({block:'nearest'});
 }
-let stage,w,done,mode,measurements,boot,mv,on,origin,seen,jitter,scene,fixed,diagnosed,probe;
+let stage,w,done,mode,measurements,boot,mv,on,crossed,origin,seen,jitter,scene,fixed,diagnosed,probe;
 function reset() {
   w={}; done=[false,false,false,false]; mode=0; boot=null; mv=1600; on=false;
-  origin=null; seen=[false,false]; jitter=false; scene=0; fixed=false; diagnosed=false;
+  origin=null; crossed=false; seen=[false,false]; jitter=false; scene=0; fixed=false; diagnosed=false;
   measurements=new Map(); $('chart').replaceChildren(); $('report').hidden=true;
   document.querySelector('details').open=false;
   enter(0);
@@ -427,7 +427,7 @@ function render() {
   $('mv').setAttribute('aria-valuetext',volts(mv));
   $('sample').textContent=volts(mv);
   $('history').textContent=volts(mv)+' · 灯'+lampText(on)+'　'+(mv<=1400?'达到开灯条件':mv>=1800?'达到关灯条件':
-    origin===null?'沿用上电约定':'回差区，保持灯'+lampText(on));
+    !crossed?'沿用上电约定':'回差区，保持灯'+lampText(on));
   draw(v);
   $('probe').textContent=probe?'红笔 · '+probe:'直流电压表';
   $('volts').textContent=probe?volts(probe==='S'?v.mv:v.g):'— V';
@@ -501,10 +501,11 @@ all('[data-answer]').forEach(b=>b.onclick=()=>{
 });
 all('[data-start]').forEach(b=>b.onclick=()=>{
   boot=on=Boolean(Number(b.dataset.start));
-  origin=null;mv=1600;probe=null;render();
+  origin=null;crossed=false;mv=1600;probe=null;render();
 });
 function move(value) {
   mv=value;on=decide(on,mv);
+  if(mv<=1400||mv>=1800) crossed=true;
   if(mv===2200) origin=0;
   else if(mv===1100) origin=1;
   else if(mv===1600&&origin!==null) seen[origin]=true;

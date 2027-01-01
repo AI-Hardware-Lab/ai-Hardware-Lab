@@ -112,6 +112,13 @@ async function journey(browser,width,height){
   await act('#assess [type=reset]');await score(6);
   assert.doesNotMatch(await host.locator('#progress').innerText(),/验收通过/);
   await launch('pulls');await hit(host.frameLocator('#pulls'),'#reset');await score(5);
+  await launch('filter');await rc('[data-stage="0"]');
+  await host.frameLocator('#filter').locator('#c').selectOption('10');await score(4);
+  await launch('exam');
+  const again=page.waitForEvent('download');await act('#export');
+  const updated=fs.readFileSync(await (await again).path(),'utf8');
+  assert.ok(updated.includes('2.4 RC 滤波","未完成'));
+  assert.ok(updated.includes('整章","未通过'));
   assert.deepEqual(errors,[]);
   console.log('PASS',width,'six experiments, weak pull, optional fault, night project, bench, assessment, CSV, reset');
  }catch(e){console.error(width,errors,await host.locator('#score').innerText().catch(()=>''));await focusShot('fail');throw e}

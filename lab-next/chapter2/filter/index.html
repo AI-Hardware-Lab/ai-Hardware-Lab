@@ -220,6 +220,7 @@ function mark(){
   if(stage===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
  });
  if(done.every(Boolean))document.documentElement.dataset.complete='true';
+ else delete document.documentElement.dataset.complete;
 }
 function part(kind,x,y,turn){
  let shape;
@@ -409,7 +410,10 @@ function pickSource(s){
 }
 function config(){
  latest={r:$('r').value,c:$('c').value};
+ // The fixed 10 kΩ / 100 nF repair has its own independent record.
+ done[0]=done[1]=false;
  record[0]={};record[1]={};refresh();
+ note('参数已变，重新测两种输入和四组波形。查错线使用独立的固定参数。');
 }
 $('r').onchange=config;
 $('c').onchange=config;
@@ -460,16 +464,18 @@ function feedback(){
  mark();records();controlsState();
  show('next',next);text('next',stepLabel());
 }
-function probe(point){
+function probe(point,event){
  focusPoint=point;seen[point]=true;
  circuit();snap();controlsState();
  if(seen.A&&seen.B){
   feedback();
-  if(matchMedia('(max-width:760px)').matches)$('note').scrollIntoView({block:'nearest'});
+  // Keep keyboard focus at the live readings; direct pointer users still see the result.
+  if(event.detail===0) $('probe'+point).scrollIntoView({block:'nearest'});
+  else if(matchMedia('(max-width:760px)').matches)$('note').scrollIntoView({block:'nearest'});
  }else note('已测 '+point+'，再测 '+(point==='A'?'B':'A')+'。');
 }
-$('probeA').onclick=()=>probe('A');
-$('probeB').onclick=()=>probe('B');
+$('probeA').onclick=event=>probe('A',event);
+$('probeB').onclick=event=>probe('B',event);
 controls('cause',k=>{
  pressed('cause',k);
  if(k==='off')return note('A 是 3.300 V，输入已升高。再看 B 的变化方向。','warn');
@@ -496,7 +502,6 @@ $('next').onclick=()=>{
  focus('positive');
 };
 function reset(){
- delete document.documentElement.dataset.complete;
  real=false;repair=false;record=[{},{},{}];done=[false,false,false];
  latest={r:'10',c:'100'};
  document.querySelector('details').open=false;enter(0);
