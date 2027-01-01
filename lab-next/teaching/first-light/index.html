@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseLab · 从一盏小灯开始</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163536;--sea:#08685a;--dim:#506866;--line:#d3e0da;--mint:#e0f2e8;--paper:#f3f6f1;--board:#112f38;--gold:#ffd089}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(24px,3vw,33px);line-height:1.35;letter-spacing:.015em;scroll-margin:22px}
+h2{font-size:20px;line-height:1.5}
+h3{font-size:16px}
+button,select,summary{font:inherit;cursor:pointer;color:inherit}
+button,select{border:1px solid #b6cbc2;background:white;border-radius:10px;min-height:44px;padding:9px 13px;line-height:1.45;font-size:15px}
+button{font-weight:600}
+button:hover:enabled,select:hover{border-color:var(--sea);background:#eef8f0}
+button:disabled{cursor:default;color:#56736c;background:#edf3ef;border-color:#d0e0da}
+:focus-visible{outline:3px solid #d47a1d;outline-offset:3px}
+[hidden]{display:none!important}
+button.main,button[aria-pressed=true]{color:white;background:var(--sea);border-color:var(--sea)}
+button.main:enabled:hover,button[aria-pressed=true]:enabled:hover{background:#034d45}
+button.main:disabled{background:#e5ede8;color:#526762;border-color:#d2ddd5}
+.row,.bar,.brand,.between,.tabs{display:flex;align-items:center;gap:10px}
+.row,.between,.tabs{flex-wrap:wrap}
+.between,.bar{justify-content:space-between}
+.wrap{width:min(1240px,100% - 56px);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{height:65px}
+.brand{font:bold 21px system-ui;letter-spacing:-.6px}
+.brand svg{width:32px;height:32px}
+.brand span{border-left:1px solid var(--line);padding-left:13px;margin-left:4px;font:600 14px system-ui;letter-spacing:0;color:var(--dim)}
+#route{border:0;color:var(--sea);background:var(--mint);font-size:14px}
+.layout{display:grid;grid-template-columns:208px minmax(0,1fr);gap:30px;padding-top:28px}
+aside{border-right:1px solid var(--line);padding-right:18px}
+.eyebrow{font:700 13px/1.45 ui-monospace,monospace;color:var(--sea);letter-spacing:.08em}
+aside h2{font-size:21px;margin:4px 0 12px}
+aside .between{font-size:13px;color:var(--dim);gap:5px}
+progress{width:100%;height:8px;accent-color:var(--sea);display:block;margin:7px auto 18px}
+#lessons{display:grid;gap:3px}
+#lessons button{border:1px solid transparent;background:transparent;width:100%;padding:9px;display:grid;grid-template-columns:36px 1fr auto;align-items:center;font-weight:550;text-align:left;gap:5px}
+#lessons [aria-current=step]{background:#def0e6;border-color:#b4dfcb;color:#005443}
+#lessons button:hover{background:#e5f2e9}
+#lessons span{font:600 14px ui-monospace,monospace;color:var(--dim)}
+#lessons b{color:var(--sea)}
+#picker{display:none;width:100%}
+#where{margin-bottom:6px}
+#lead{margin-top:9px;color:var(--dim);max-width:52em}
+.exercise{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);align-items:start;gap:18px;margin-top:20px}
+.exercise>*{min-width:0}
+figure,.card,#beyond{border:1px solid var(--line);border-radius:17px;background:white;overflow:hidden}
+.dark{background:var(--board);color:white;padding-top:16px}
+.dark .between{padding:0 18px}
+#scene{font-size:15px;font-weight:650}
+#state{font-size:13px;font-weight:700;padding:4px 10px;border-radius:7px;color:#a1f3d8;background:#214750}
+#picture{background:radial-gradient(#244750 0.9px,transparent 1px) center/16px 16px}
+#picture svg{display:block;width:100%;max-width:590px;margin:auto}
+#picture text{font:600 19px "Microsoft YaHei UI",system-ui,sans-serif;fill:#f1fffb}
+#picture .minor{font-size:17px;fill:#bed9d9}
+#picture .hl{fill:#ffda95}
+#picture .plus{fill:#122f38}
+#picture .wire{fill:none;stroke:#9fe1d7;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+#picture .accent{stroke:#ffcb82}
+#picture .broken{stroke:#ffab86;stroke-width:2.5;stroke-dasharray:4 7}
+#meters{display:flex;margin:0 17px;padding:14px 0;gap:8px;border-top:1px solid #3c5960}
+#meters>div{flex:auto;min-width:0}
+#meters span{font-size:13px;color:#c0dcdb;display:block}
+#meters b{font:650 clamp(16px,1.5vw,21px)/1.5 ui-monospace,monospace;color:#a6f7d8}
+#meters div:last-child b{color:var(--gold)}
+figcaption{padding:16px 18px 19px}
+.tabs{gap:7px}
+.tabs button{flex:auto;padding:8px 11px}
+#observation{margin-top:12px;font-size:15px}
+.card{padding:19px}
+.card .eyebrow{margin-bottom:9px}
+.question{margin:0 0 13px;font-size:18px}
+.choiceGrid{display:grid;gap:8px;margin-top:13px}
+.choiceGrid button{display:flex;gap:9px;align-items:center;text-align:left;padding:11px}
+.choiceGrid span{font:700 14px ui-monospace,monospace;min-width:24px;text-align:center;line-height:25px;border:1px solid #b2ccc2;border-radius:7px}
+#response,.notice{font-size:14px;background:#edf2f7;color:#304f66;margin-top:13px;border-radius:10px;padding:12px 13px}
+#response.good{color:#07533c;background:#ddf3e7}
+#response.retry{color:#89420d;background:#fff1da}
+#continue{width:100%;margin-top:13px}
+details{margin-top:14px}
+summary{color:var(--sea);font-size:15px;line-height:1.6;font-weight:650;padding:9px 0}
+details p{color:var(--dim);font-size:15px;margin:8px 0}
+.mini{font-size:14px;color:var(--dim);line-height:1.55;margin-top:9px}
+#recall{margin-top:16px;border-left:3px solid #71aa95;padding:5px 0 5px 15px}
+#recall p{margin-top:4px;font-size:15px}
+footer{border-top:1px solid var(--line);padding:16px 0;margin:25px auto 0;font-size:13px;color:var(--dim)}
+footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
+#beyond{margin-top:18px;padding:4px 19px 14px}
+#beyond summary{font-size:16px}
+#beyond h3{margin-top:17px;color:var(--sea)}
+#beyond>p{max-width:54em}
+#beyond .level{display:grid;grid-template-columns:95px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.level b{color:var(--sea)}
+#levels{width:100%;margin:8px 0 3px}
+#repair{margin-top:12px}
+#repairAsk{font-weight:600;margin:12px 0 8px}
+#repairActions button{flex:auto}
+#repairError{color:#89420d;font-size:15px;margin-top:8px}
+#repairError:empty,#repairActions:empty{display:none}
+.pins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.pins>div{border:1px solid var(--line);background:#f7faf7;border-radius:12px;padding:12px}
+.pins h3{margin-bottom:8px}
+.pins button{flex:1;padding:9px 5px}
+#links{list-style:none;margin:13px 0 0;padding:0;display:grid;gap:5px}
+#links li{background:var(--mint);padding:8px 12px;border-radius:7px;font-size:14px;font-weight:600}
+#controls{margin-top:12px;gap:6px}
+#controls button{flex:auto}
+#plan{margin-bottom:14px}
+@media(max-width:1080px){
+ .wrap{width:calc(100% - 34px)}
+ .layout{grid-template-columns:175px minmax(0,1fr);gap:18px}
+ aside{padding-right:11px}
+ .exercise{gap:12px;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ #lessons button{padding:8px 3px;grid-template-columns:34px 1fr auto;font-size:14px}
+ .card,figcaption{padding:15px}
+}
+@media(max-width:940px){
+ .layout{grid-template-columns:minmax(0,1fr);gap:15px;padding-top:16px}
+ aside{border:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(175px,260px);align-items:center;gap:2px 16px}
+ aside .eyebrow,aside h2,#lessons{display:none}
+ #picker{display:block;grid-column:2;grid-row:1/3;color:var(--sea);font-weight:650}
+ progress{margin:0;height:7px}
+}
+@media(max-width:720px){
+ .wrap{max-width:570px;width:calc(100% - 26px)}
+ .bar{height:57px}
+ .brand span{display:none}
+ .exercise{grid-template-columns:minmax(0,1fr);margin-top:15px}
+ figcaption,.card{padding:14px}
+ #lead{font-size:15px}
+ .dark .between{padding:0 13px}
+ .dark{padding-top:12px}
+ #route{padding:7px 9px}
+ .tabs button{font-size:14px;padding:8px 7px}
+ #meters{margin:0 13px;padding:11px 0}
+ #meters span{font-size:12px}
+ #meters b{font-size:17px}
+ .choiceGrid button{font-size:15px}
+ #beyond{padding:4px 12px 12px}
+ #beyond .level{grid-template-columns:1fr;gap:4px}
+ .pins>div{padding:9px}
+ .pins .row{gap:5px}
+ .pins button{font-size:14px}
+ #picture svg{max-width:490px}
+}
+@media(max-width:390px){
+ .wrap{width:calc(100% - 20px)}
+ aside{grid-template-columns:minmax(0,1fr) 172px;gap:3px 10px}
+ #picker{font-size:14px;padding:7px}
+ #scene{font-size:14px}
+ #meters b{font-size:15px}
+ #meters{margin:0 10px;gap:3px}
+ #state{padding:4px 7px}
+ .card,figcaption{padding:12px}
+ .pins{gap:6px}
+ .pins h3{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#08685a"/><path d="M5 19H12L16 8 21 28 25 17H31" stroke="#c9f7df" fill="none" stroke-width="2.7" stroke-linejoin="round"/></svg>PulseLab<span>硬件实验室</span></div>
+  <button id="route">第一、二章怎么学 ↓</button>
+</div></header>
+<div class="wrap">
+<div class="layout">
+  <aside aria-label="入门篇目录">
+    <div class="eyebrow">入门篇</div><h2>从一盏小灯开始</h2>
+    <div class="between"><span>已完成</span><b id="tally"></b></div>
+    <progress max="10" value="0" aria-label="完成进度"></progress>
+    <nav id="lessons" aria-label="十个练习"></nav>
+    <select id="picker" aria-label="选择练习"></select>
+  </aside>
+  <main>
+    <div class="eyebrow" id="where"></div>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="lead"></p>
+    <div class="exercise">
+      <div>
+        <figure id="figure">
+          <div class="dark">
+            <div class="between"><span id="scene"></span><span id="state"></span></div>
+            <div id="picture"></div>
+            <div id="meters"></div>
+          </div>
+          <figcaption><div class="tabs" id="cases" role="group" aria-label="切换观察条件"></div><p id="observation" aria-live="polite"></p></figcaption>
+        </figure>
+        <section class="card" id="project" hidden>
+          <h2>我的接线单</h2><p id="plan" class="mini">每次选两个端点登记一根线，每个端点只用一次。电阻和开关都可以调换两脚。这里只核对接线，不接通真实电源。</p>
+          <div id="terminals" class="pins"></div>
+          <div id="controls" class="row"><button id="undo">撤回</button><button id="clearPlan">重画</button><button id="verify" class="main">检查四根线</button></div>
+          <div class="notice" id="wiring" role="status"></div>
+          <ol id="links" aria-label="已接导线"></ol>
+        </section>
+        <section id="recall" hidden><h3>换个条件，再想想</h3><p id="reflect"></p><details id="solution"><summary>核对理由</summary><p id="why"></p></details></section>
+      </div>
+      <section class="card" aria-label="练习与反馈">
+        <div class="eyebrow" id="prompt"></div>
+        <h2 class="question" id="question" tabindex="-1"></h2>
+        <div id="repair" hidden>
+          <div class="notice" id="repairRecord" role="status"></div>
+          <p id="repairAsk"></p>
+          <div class="row" id="repairActions" role="group" aria-labelledby="repairAsk"></div>
+          <p id="repairError" role="status"></p>
+        </div>
+        <div class="choiceGrid" id="answers" role="group" aria-labelledby="question"></div>
+        <div id="response" role="status" aria-live="polite"></div>
+        <details id="help"><summary>需要一点提示</summary><p id="hint"></p></details>
+        <button id="continue" class="main" hidden>下一步</button>
+      </section>
+    </div>
+    <details id="beyond"><summary>第一、二章怎么学</summary>
+      <p>第一遍先看「基础必学」，把动手的结果讲清楚。第二遍再问为什么。要为一块板选器件时，再看工程条件。这里是阅读建议，原来的章末验收规则照旧。</p>
+      <label for="levels"><strong>挑一节看学习顺序</strong></label>
+      <select id="levels"></select><div id="levelsText" aria-live="polite"></div>
+    </details>
+  </main>
+</div>
+<footer class="between"><span>虚拟低压图例 · 课堂读数，未经实板验证。进度只在本页保留，关闭或刷新后清空。</span><button id="reset">重做全部练习</button></footer>
+</div>
+<script id="material">
+'use strict';
+
+// 图卡给定的是离散的教学工况。所有读数都在本文件列明，页面不承担通用电路求解。
+const lessons = [
+  {
+    name:'电源与负载', title:'谁让小灯亮起来？', scene:'认识四个元件',
+    lead:'找一找图上的电池、开关、电阻和小灯。电池是电源，小灯把一部分电能变成光。电路中使用电能的器件叫负载。',
+    views:[
+      ['开关断开','open','开关断开，灯灭。','沿着电池的正端（＋）往右看，开关处有一道缺口。试试合上开关。'],
+      ['合上开关','closed','开关闭合，灯亮。','开关合上，导线和元件连成一圈。箭头指向电源负端。电阻会限制流过小灯的电流，保护小灯。稍后我们会试着换一颗。']
+    ],
+    path:[1],
+    ask:'如果把电池取走，只留下合上的开关，灯还会亮吗？',
+    picks:[['会，开关已经合上','开关可以把路接通。再找找谁给灯提供能量。'],['不会，失去了电源','开关管通断，电池提供电能。合上开关还需要电源和一条完整的路。']],
+    answer:1, hint:'把开关当作能合拢的一段导线。它自己能提供电能吗？',
+    more:['把灯换成一个小蜂鸣器，哪个元件是负载？','蜂鸣器。它使用电能发声，电池依然是电源。']
+  },
+  {
+    name:'闭合回路', title:'少一根回线，灯还会亮吗？', scene:'取走回线，再接回',
+    lead:'从电源正端出发，经过开关、电阻和小灯，再沿回线回到负端。这种小灯叫发光二极管（LED），点亮时电流从 A 端进、K 端出。看两项读数。电压用伏（V）表示，电流用毫安（mA）表示。先观察变化，不用计算。',
+    views:[
+      ['原来的灯','closed','灯亮，回路完整。','灯亮时电源显示 3.30 V，预置的电流探头显示 3.94 mA。猜猜抽掉回线后哪个数会变成零？'],
+      ['抽掉回线','gap','回线断开，灯灭。','开关仍然合着。电源还有 3.30 V，电流却降到 0.00 mA。沿着灯下方找缺口。'],
+      ['接回负端','return','回线接好，灯亮。','让小灯的 K 端重新连到电源负端。电流回到 3.94 mA，灯也亮了。']
+    ],
+    path:[1,2],
+    ask:'电源仍有 3.30 V，灯却灭了。这次靠什么找到了原因？',
+    picks:[['只看灯亮不亮','灯灭可能有好几种原因。哪一组读数能排除电源失去电压？'],['对照回线断开和接好时的电压、电流','电源电压没变。只接回一根线，电流就恢复，说明之前的路不完整。'],['灯灭说明电池没电了','看电源两端的读数，断线后它还是 3.30 V。']],
+    answer:1, hint:'找出两次观察中唯一改变的连接。再比较两个读数。',
+    more:['开关断开，回线完好，预置探头会显示多少？','0.00 mA。只有一条路，任何一处断开都会中断电流。']
+  },
+  {
+    name:'电压与参考点', title:'同一颗电阻，为什么能测出负数？', scene:'电压表 · 两点之间',
+    lead:'量高度要选一个起点。类似地，我们把电源负端定为 0 V，叫参考地（GND）。各点相对它的读数叫电势。两点的电势相减就是电压。看表时，用红笔所在点的电势减去黑笔所在点的电势。',
+    views:[
+      ['量电阻','vR','电阻两端。','红笔靠近电源正端，黑笔靠近 LED。3.30 V 减 2.00 V，读到 +1.30 V。'],
+      ['对调表笔','vRev','两笔交换。','红笔和黑笔换了位置，显示 −1.30 V。没有改接灯，灯仍亮着。'],
+      ['量一段导线','vWire','同一根理想导线。','红黑笔都在同一根理想导线上。两点电势相同，读到 0.00 V，灯仍然亮。']
+    ],
+    path:[1,2],
+    ask:'只交换表笔时，什么发生了变化？',
+    picks:[['小灯的安装方向','只动了表笔，小灯的两个脚没有动。'],['电路里的电流方向','电源两端没有交换。变化发生在测量上。'],['读数的正负号','调换两点相减的次序，读数就变号。测量方向变了，电路连接没变。']],
+    answer:2, hint:'试着写出 3.30 − 2.00，再写出 2.00 − 3.30。',
+    more:['电压表显示 0 V，能断定这里没有电流吗？','不能。刚才测同一段理想导线，电压为零，灯仍有电流。']
+  },
+  {
+    name:'电流与单位', title:'电流流过灯之后，会少一点吗？', scene:'移动预置探头',
+    lead:'导线里有能移动的带电粒子。电流表示每秒通过某处的电荷量。电阻和小灯首尾相接，中间没有岔路，这叫串联。图中的圆环标出电流探头的位置，不用拆线。',
+    views:[
+      ['灯前','iBefore','灯前的探头。','看标出的圆环。每秒经过这里的电荷量，决定了电流读数。'],
+      ['灯后','iAfter','灯后的探头。','同一条串联回路稳定工作时，各处的电流相等。小灯使用电能，电荷继续沿回线流动。'],
+      ['换成安培','iAmp','同一读数换单位。','1 A（安）= 1000 mA（毫安）。3.94 mA 约为 0.00394 A。这里用的是同一次测量的显示值。']
+    ],
+    path:[1,2],
+    ask:'换一盏灯，串联回路灯前测得 0.005 A。灯后是多少？',
+    picks:[['5 mA','0.005 A 乘 1000 得到 5 mA。途中没有分支，灯前和灯后的电流相同。'],['0 mA','灯亮时有电流从回线返回。'],['0.005 mA','安换成毫安，数值要乘以 1000。']],
+    answer:0, hint:'先判断两处的电流是否相等，最后再换单位。',
+    more:['在灯与电阻之间再放一个探头，读数会不同吗？','对于同一条稳定的串联回路，换一个截面观察，电流仍然相同。']
+  },
+  {
+    name:'电阻与限流', title:'同一盏灯，怎样让它暗一点？', scene:'每次只换一颗电阻',
+    lead:'电阻限制通过灯的电流。阻值的单位是欧姆（Ω），1 kΩ 就是 1000 Ω。保持同一电源和小灯，比较三颗电阻。',
+    views:[
+      ['330 Ω','closed','原来的亮度。','先记住 3.94 mA。这一题用灯的相对亮暗帮助观察电流大小。'],
+      ['1 kΩ','highR','灯变暗。','阻值从 330 Ω 增大到 1000 Ω，电流减小到 1.30 mA。'],
+      ['220 Ω','lowR','灯更亮。','在相同条件下换成 220 Ω，电流增大到约 5.91 mA。实际器件还需核对允许电流。']
+    ],
+    path:[1,2],
+    ask:'哪个改动最能说明这次变暗是由阻值变大引起的？',
+    picks:[['同时降低电压、换大电阻','一次改了两个条件，很难分清各自的影响。'],['保持电源和灯不变，只把 330 Ω 换成 1 kΩ','只改一个条件。电流从 3.94 mA 降到 1.30 mA，灯变暗。'],['把开关断开','开关断开改变的是通路，无法比较两颗电阻。']],
+    answer:1, hint:'要比较两颗电阻，先让其他条件保持一样。',
+    more:['如果把 1 kΩ 换回 330 Ω，读数应该回到哪里？','应回到约 3.94 mA。回到原条件再测一次，可以检查预测。']
+  },
+  {
+    name:'欧姆定律', title:'算电流时，应该用哪个电压？', scene:'先找电阻两端',
+    lead:'对一颗电阻，电流 I 等于它两端的电压 U 除以阻值 R。伏除以欧姆得到安培。我们先单独看电阻，再把灯接回来。',
+    views:[
+      ['只有电阻','onlyR','3.30 V 全在电阻上。','3.30 V ÷ 330 Ω = 0.010 A，也就是 10.00 mA。'],
+      ['加回小灯','vR','LED 和电阻分担电压。','本题把亮着的 LED 压降近似为 2.00 V。电阻两端剩 3.30 − 2.00 = 1.30 V，电流约为 3.94 mA。']
+    ],
+    path:[1],
+    ask:'小灯保持点亮，电阻换成 1000 Ω。本题模型里电流是多少？',
+    picks:[['3.30 mA','这用了整个电源电压。先扣除 LED 两端的 2.00 V。'],['1.30 A','1.30 V 除以 1000 Ω 得 0.00130 A。留意安和毫安。'],['1.30 mA','留给电阻 1.30 V。除以 1000 Ω 得 0.00130 A，即 1.30 mA。']],
+    answer:2, hint:'先找电压表两支笔放在哪里。只用电阻两端的电压。',
+    more:['换成 220 Ω，怎样检验刚才的公式？','用 1.30 V 除以 220 Ω，再乘以 1000 换算到毫安，约为 5.91 mA。回到 0.5 对照。']
+  },
+  {
+    name:'串联与并联', title:'断开一条路，另一条路还有电流吗？', scene:'两颗相同的 1 kΩ 电阻',
+    lead:'这次只用两颗电阻。图上的 A、B 分别标记两颗电阻。在串联图上沿导线走，只有一条路。并联时两颗电阻的两端分别接到同一对节点，电流可以走两条路。',
+    views:[
+      ['串联','series','一条路。','阻值相加得 2000 Ω。总电流是 1.65 mA，两颗电阻各分到 1.65 V。'],
+      ['并联','parallel','两条路。','每条支路两端都是 3.30 V，各流过 3.30 mA。进入分岔点的 6.60 mA 等于两条支路电流之和。'],
+      ['断开支路 B','oneBranch','只剩支路 A。','理想电源仍给 A 提供 3.30 V。B 电流为零，A 电流不变，总电流变为 3.30 mA。']
+    ],
+    path:[1,2],
+    ask:'两颗电阻改回串联，再断开其中一颗，另一颗还有电流吗？',
+    picks:[['没有，唯一的回路断了','串联电路只有一条通路。并联才有机会保留另一条完整的路。'],['还有 3.30 mA','这个读数对应断开一支后的并联图。试着沿串联图找第二条回路。']],
+    answer:0, hint:'用手指从正端走向负端，能不能绕开断开的那一颗？',
+    more:['并联时，流进岔口 6.60 mA，其中一路 3.30 mA，另一路呢？','稳定时，流进节点的电流总和等于流出的总和。另一路是 6.60 − 3.30 = 3.30 mA。']
+  },
+  {
+    name:'三种故障', title:'都不能正常工作，原因一样吗？', scene:'故障图纸 · 只读',
+    lead:'只看虚拟图例，不在实物上制造故障。假设这次电源的电流预算是 5 mA，先看有没有通路，再看通路是否绕过负载，最后比较所需电流。',
+    views:[
+      ['开路','riskOpen','唯一的路断开。','开路使回路中断，本例电流为零。先检查原本应连通的地方。'],
+      ['短路','riskShort','正负端被低阻路径直接连通。','虚线只标出危险路径，禁止接通。实际电流取决于电源内阻和保护机制，不能给出一个固定数值。'],
+      ['过载','riskLoad','负载需要的电流超出预算。','两条 1 kΩ 支路在 3.30 V 下合计需要 6.60 mA，超过 5 mA 预算。这里估算的是需求，实际电源未必能维持 3.30 V。']
+    ],
+    path:[1,2],
+    ask:'两条支路都经过各自的电阻，合计需要 6.60 mA，电源预算只有 5 mA。该怎么判？',
+    picks:[['开路','两条路都能走通。'],['过载','每条路都有负载，合计电流需求却超过了预算。'],['只要超过 5 mA 就是短路','超过预算不足以证明存在跨接正负端的低阻路径。']],
+    answer:1, hint:'短路看连接，过载看需求是否超出能力。这里只比较三种典型情形。',
+    more:['短路图为什么没有显示电流值？','题设没有给电源内阻或保护特性。先停止操作、检查连接，不能凭想象填一个电流值。']
+  },
+  {
+    name:'虚拟万用表', title:'先说要测什么，再选表笔和挡位', scene:'虚拟表 · 三种接法',
+    lead:'只练虚拟仪表。挡位决定测什么，插孔决定表笔接到哪条内部通路。黑笔接 COM 公共端，红笔插孔随测量任务变化。实际仪表的插孔、量程和保护要求以对应说明书为准。',
+    views:[
+      ['直流电压','meterV','红笔接 VΩ，黑笔接 COM。','电压表并在电阻两端。红笔靠正端，黑笔靠 LED，本例读 +1.30 V。'],
+      ['直流电流','meterI','先断电，红笔改接合适的电流孔。','选合适的直流电流量程。断电后把电流表串入断开的支路，确认接线再读数。严禁用电流孔跨接电源。测完断电，再把红笔换回 VΩ 孔。'],
+      ['电阻','meterR','断电并确认储能已释放。','红笔在 VΩ 孔，选 Ω 挡。图中电阻已与电路隔离，避免其他通路影响测量。不要带电测阻。']
+    ],
+    path:[1,2],
+    ask:'刚测完电流，下一步想测电池两端电压。先做什么？',
+    picks:[['红笔仍在电流孔，直接跨接电池','停下。电流孔跨接电源可能造成短路。图卡不会执行这个接法。'],['切到 Ω 挡去量电池','电池仍有电压。电阻挡仅用于已断电且确认放电的测量对象。'],['断电恢复线路，红笔回 VΩ 孔，选直流电压挡','先核对插孔、功能和量程，再把电压表并到所测两端。避免留下电流挡接线。']],
+    answer:2, hint:'即使只动旋钮，表笔也可能还插在电流孔。先确认红笔在哪。安全接法不确定就先停。',
+    more:['手里有一颗从电路中取出的电阻，想知道它的阻值，要用哪个挡？','确认它已与电源和储能元件隔离，使用电阻挡。Ω 是欧姆的符号。']
+  },
+  {
+    name:'独立小作品', title:'只给四个元件，接出一盏可控小灯',
+    lead:'用电源、开关、限流电阻和 LED 设计一条回路。要求合上开关灯亮，断开开关灯灭。先独立接线，再判断另一盏灯为什么不亮。',
+    more:['你会给接手的人留下哪三条证据？','写下故障时电源两端的电压、修复前后的电流，以及重新操作开关后灯的两种状态。再用自己的话解释发生了什么。']
+  }
+];
+
+// 每节只给一条可观察的基础任务，再增加解释和工程条件。
+const levels=[
+  ['1.1　电阻','给同一盏灯换两颗电阻，用读数指出哪颗限流更强。','先看两端电压，再用 I = U / R 算电流。用功率 P = U × I 比较固定电压和固定电流下的发热。','比较功率余量、精度和温度变化。带载分压题可在学完 2.2 后回来复测。'],
+  ['1.2　电容','观察断开电源后电压怎样下降。指出充电和放电的路径。','保持电流和时间不变，比较两种容量的掉电幅度。','核对有效容量、极性和等效串联电阻。到 3.2 再分清入口储能、输出稳定与芯片旁去耦。'],
+  ['1.3　二极管家族','找出 LED 的 A、K 两端，预测正接和反接的灯态。','观察导通时还剩多少电压给电阻。更换器件时先看当前模型。','对照整流和瞬态保护的参数。学完 1.6 的线圈后，再回来看续流方向。'],
+  ['1.4　三极管','找控制端和负载所在的通路，观察小电流怎样控制灯。','换负载，再增加控制电流，找出负载电流不再明显增加的条件。','在手册上找齐输出电流、基极电流和饱和压降的共同测试条件。'],
+  ['1.5　MOS 管','识别栅、漏、源，找到控制电压所用的两个点。','比较刚开始导通与充分导通时的压降和损耗。','查实际栅源电压下有保证的导通电阻，并考虑开关速度。'],
+  ['1.6　电感和线圈','标出线圈通电时的路径，观察开关断开后电流的变化。','对照关断前后两幅图，追踪原来的电流如何继续流动。','再选续流器件，核对电流、发热及关断时的电压。'],
+  ['1.7　开关和传感元件','分别按下按键和遮住光敏电阻，描述通断或阻值怎样变化。','把变化画成随时间变化的曲线，区分按键抖动与光照缓变。','依据范围、响应时间与允许误差选型。连接 2.3 和 2.6 的输入电路。'],
+  ['2.1　认图和画图','把同一盏灯从接线图翻译成符号图。找出回线和电源负端。','从空白图连四根线，量电阻和 LED 的电压，核对两个压降之和。','换一种画法后，仍按引脚和同名网络判断连接，不凭图上的距离猜。'],
+  ['2.2　限流和分压','先只选一颗限流电阻。再用两个相同的电阻，量中点到地的电压。','接入第三颗电阻后，找出与它并联的那一颗，解释中点电压为什么变了。','通过读数判断哪颗负载装错，换回后按原测点复测。'],
+  ['2.3　上拉、下拉和悬空','测按键松开和按下的两个电压。看电路靠哪一颗电阻给输入确定状态。','断开上拉，比较不确定的输入与确定的低电平。','加入弱干扰对照，核算改变上拉阻值对功耗和抗干扰的影响。'],
+  ['2.4　RC 充放电和滤波','先认横轴是时间、纵轴是电压。让一个短脉冲与持续信号经过同一电路。','分别改变电阻和电容，看输出爬升多久，比较时间常数和脉冲宽度。','换测点解释高通下降沿的负向输出。每换一组参数都重新测两种信号。'],
+  ['2.5　三极管和 MOS 开关','控制灯亮和灭，用手指分开描出控制路径与灯的电流路径。','比较两种开关的导通压降与控制条件。','换上线圈，追踪关断瞬间的电流，验证续流二极管方向。'],
+  ['2.6　明暗判断与自动夜灯','先说亮处和暗处分别希望灯怎样，再量两处的感光电压。','从亮处和暗处各回到 1.60 V，比较灯态，解释为何要有两个门限。','对照直接带载与加缓冲器的读数，定位比较器输入接反的故障，修后复测。']
+];
+
+const diagnosis=[
+  {
+    ask:'另一块同款板合上了开关，灯灭，电流为零。已知只可能是电源失去电压或回线断开。先查哪一项？',
+    picks:[['再看一次灯的亮度','两种故障都会让灯灭。需要一项能区分它们的读数。'],['量电源正端对负端的电压','红笔接正端、黑笔接负端，读到 +3.30 V。请用这个新证据选出原因。'],['再看一次零电流','已知是零电流。两种原因都可能出现这一读数。']],
+    answer:1, hint:'如果电源失去了电压，它的正负端之间应该读到多少？'
+  },
+  {
+    ask:'电源两端是 +3.30 V，回路电流是 0.00 mA。在给定的两种可能中，哪一项符合？',
+    picks:[['回线断开','供电电压还在。下一步亲自检查回线，修复后验证开关的两种状态。'],['电源失去电压','两端仍有 3.30 V，和电源失去电压不一致。']],
+    answer:0, hint:'这里只给了两种可能。换成未知的真实故障板，两个读数不能排除所有其他原因。'
+  },
+  {
+    ask:'修复后仍使用 330 Ω。哪条记录能说明开关和小灯都正常？',
+    picks:[['只看电源还有 3.30 V','故障时同样有 3.30 V，还需验证开关的两种状态。'],['只记下灯亮了一次','还没有验证断开开关能否让灯灭。'],['合上灯亮约 3.94 mA，断开灯灭为 0.00 mA','接线和排故练习完成。先证明有电压，再修复通路，最后验证开与关。']],
+    answer:2, hint:'回到最开始的需求。开关必须能让灯亮，也能让灯灭。'
+  }
+];
+const repairSteps=[
+  {record:'故障板 · 开关已合上，灯灭，电源 3.30 V，回路 0.00 mA。',ask:'准备检查脱落的回线，先做什么？',
+   actions:[['断开虚拟电源'],['先接回导线','请先断电。这里不会执行带电改线。']]},
+  {record:'已断电 · 开关仍合上。检查发现 LED 的 K 端回线脱落。',ask:'该修复哪个连接？',
+   actions:[['换一颗同阻值电阻','换好电阻，脱落的回线仍然没有接上。再找找断点。'],['把 K 端回线接回负端']]},
+  {record:'回线已修复 · 电源仍断开。已核对极性和限流电阻。',ask:'保持开关闭合。预测通电后的灯态，再读数。',
+   actions:[['恢复虚拟供电']]},
+  {record:'合上 · 灯亮，3.94 mA。',ask:'灯亮了。怎样确认开关也能让灯灭？',
+   actions:[['断开开关'],['只断开电源','断电也会让灯灭。要单独验证开关，电源状态需要保持不变。']]},
+  {record:'合上 · 灯亮，3.94 mA。断开 · 灯灭，0.00 mA。'}
+];
+const groups=[['电源 · 3.30 V','正端','负端'],['开关','脚 1','脚 2'],['电阻 · 330 Ω','脚 1','脚 2'],['红色 LED','A','K']];
+const labels=['电源正端','电源负端','开关 1','开关 2','电阻 1','电阻 2','LED A','LED K'];
+
+// 只检查纸上的四对端点。开关、电阻可调换位置和接线方向，允许 LED 出现在串联回路的任意位置。
+function reviewPlan(pairs){
+  if(pairs.length!==4)return 'incomplete';
+  const mate=Array(8);
+  for(const [a,b] of pairs){
+    if(![a,b].every(p=>Number.isInteger(p)&&p>=0&&p<8)||a===b||mate[a]!=null||mate[b]!=null)return 'invalid';
+    mate[a]=b;mate[b]=a;
+  }
+  if(mate[0]===1)return 'short';
+  let end=0,backwards=false;
+  const seen=new Set();
+  while(seen.size<3){
+    const entry=mate[end],component=Math.floor(entry/2);
+    if(component===0){
+      if(!seen.has(2))return seen.has(3)?'noResistor':'switchShort';
+      return seen.has(3)?'noSwitch':'noLamp';
+    }
+    if(seen.has(component))return 'invalid';
+    seen.add(component);
+    if(entry===7)backwards=true;
+    end=entry^1;
+  }
+  if(mate[end]!==1)return 'invalid';
+  return backwards?'reverse':'ready';
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const text=(x,y,value,style='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" class="'+style+'">'+value+'</text>';
+const path=(d,style='')=>'<path d="'+d+'" class="wire '+style+'"/>';
+const dot=(x,y,r=5,fill='#9fe1d7')=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+const rect=(x,y,w,h,fill,rx=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'"/>';
+const box=(x,y,label)=>rect(x-50,y-17,100,35,'#27505a')+text(x,y+7,label);
+function resistor(x,y,bands='orange'){
+  const colours={orange:['#ee832e','#ee832e','#754335'],red:['#be4546','#be4546','#754335'],brown:['#754335','#1b3030','#db4a47']};
+  return rect(x-42,y-13,84,26,'#e8c589',9)+[...colours[bands],'#a88b3d'].map((c,i)=>
+    rect(x+[-30,-17,-4,20][i],y-13,7,26,c,1)).join('');
+}
+function battery(){
+  return rect(37,97,46,85,'#81a3a6')+rect(48,91,24,9,'#acbfc0',3)+rect(37,97,46,29,'#f9b865',6)+
+    text(60,121,'+','plus')+text(60,172,'−')+text(114,145,'电源','minor');
+}
+function probe(x,y,red,up=false){
+  const c=red?'#ff9179':'#c4d6db';
+  return dot(x,y,7,c)+rect(x-5,y+(up?-38:6),10,32,c,3)+rect(x-14,y+(up?-63:33),28,30,red?'#943c36':'#030f16',5)+
+    text(x,y+(up?-41:54),red?'红':'黑','minor');
+}
+function lamp(on,power){
+  return (on?dot(398,144,46,'#ffd28a18')+dot(398,144,36,'#ffbd6426'):'')+
+    dot(398,144,26,on?power:'#45616c')+dot(390,135,7,on?'#fff1c5':'#758c91')+
+    (current>0?text(425,106,'A','minor')+text(425,197,'K','minor'):'')+
+    text(309,147,'小灯','hl')+(current>0?text(309,170,'LED','minor'):'');
+}
+function loop(kind){
+  const on=kind!=='open'&&kind!=='gap',high=kind==='highR',low=kind==='lowR',only=kind==='onlyR';
+  const val=high?'1 kΩ':low?'220 Ω':'330 Ω';
+  let svg=path('M60 91V59H133 M193 59H398V118 M398 170V227H289 M159 227H60V182')+battery()+
+    path(kind==='gap'?'M159 227H192 M259 227H289':'M159 227H289')+
+    dot(133,59)+dot(193,59)+path(kind==='open'?'M133 59L187 37':'M133 59H193','accent')+
+    text(157,24,'开关')+resistor(286,59,high?'brown':low?'red':'orange')+text(286,24,current<4?'电阻':'电阻 '+val);
+  if(kind==='gap') svg+=dot(192,227,6,'#ffab86')+dot(259,227,6,'#ffab86')+
+    path('M201 227H251','broken')+text(225,258,'回线断开','hl');
+  else if(kind!=='meterI')svg+=text(225,263,'回线','minor');
+  if(current===2)svg+=text(73,263,'GND · 0 V','minor');
+  if(only) svg+=path('M398 118V170')+text(303,146,'仅电阻','minor');
+  else svg+=lamp(on,high?'#ce7450':low?'#fff0a6':'#ffad66');
+  if(['vR','vRev','meterV'].includes(kind))svg+=probe(227,59,kind!=='vRev')+probe(345,59,kind==='vRev');
+  if(kind==='vWire')svg+=probe(170,227,true,true)+probe(260,227,false,true);
+  if(['iBefore','iAfter','iAmp'].includes(kind)){
+    const x=kind==='iBefore'?358:225,y=kind==='iBefore'?59:227;
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="15" fill="#153640" stroke="#ffcb82" stroke-width="3"/>'+
+      text(x,y+6,'I','hl')+text(183,181,'I 表示电流','hl');
+  }
+  if(kind==='meterI')svg+=dot(225,227,21,'#31525e')+text(225,234,'A','hl')+text(225,192,'电流表串入回路','minor');
+  if(on&&kind!=='iAfter'&&kind!=='iAmp'&&kind!=='meterI')svg+='<path d="M115 227l15 -8v16z" fill="#9fe1d7"/>';
+  if(kind==='meterV')svg+='<path d="M227 122V145H197V173" stroke="#ff9179" fill="none" stroke-width="3"/>'+
+    '<path d="M345 122H369V207H241V188" stroke="#c4d6db" fill="none" stroke-width="3"/>'+box(219,174,'直流 V');
+  if(kind==='meterI')svg+=box(199,93,'直流 mA');
+  return svg;
+}
+function network(kind){
+  if(kind==='meterR'){
+    return path('M97 88H363 M97 88V209H363V88')+resistor(230,88)+
+      text(230,46,'只测已隔离的电阻')+probe(97,88,true)+probe(363,88,false)+
+      box(230,209,'Ω 挡')+text(230,259,'电源已移除','hl');
+  }
+  if(kind==='riskShort'){
+    return rect(36,87,108,95,'#264a55')+text(90,124,'电源')+text(90,153,'已停用','hl')+
+      dot(144,104,6,'#ffab86')+dot(144,167,6,'#ffab86')+text(124,110,'+')+text(124,173,'−')+
+      path('M150 104H386V167H150','broken')+text(271,78,'低阻路径绕过负载','hl')+
+      text(230,231,'危险示意 · 禁止接通','hl');
+  }
+  const pair=['parallel','oneBranch','riskLoad'].includes(kind);
+  let s=path('M60 91V49H175 M60 182V230H175')+battery();
+  if(pair){
+    s+=path('M175 49V230 M175 49H375 M175 230H375V112')+
+      dot(175,49)+dot(175,230)+vertical(175,142,'A')+
+      text(270,27,'两条路共用起点和终点','minor');
+    if(kind==='oneBranch'){
+      s+=path('M375 112V98 M375 98L348 72')+
+        dot(375,60,5,'#ffab86')+path('M375 49V60')+dot(375,98,5,'#ffab86')+text(317,89,'断开','hl');
+    }else s+=path('M375 112V49');
+    s+=vertical(375,156,'B');
+  }else{
+    s+=path('M175 49H395V230H294')+resistor(264,49,'brown')+resistor(337,230,'brown')+
+      text(264,24,'A · 1 kΩ','minor')+text(337,264,'B · 1 kΩ','minor');
+    if(kind==='riskOpen')s+=path('M175 230H190 M255 230H295')+path('M199 230H246','broken')+
+      dot(190,230,6,'#ffab86')+dot(255,230,6,'#ffab86')+text(222,207,'断开','hl');
+    else s+=path('M175 230H295')+text(251,147,'只有一条路','hl');
+  }
+  return s;
+}
+function vertical(x,y,name){
+  return '<g transform="rotate(90 '+x+' '+y+')">'+resistor(x,y,'brown')+'</g>'+
+    text(x===175?225:322,y-3,name,'hl')+text(x===175?225:322,y+20,'1 kΩ','minor');
+}
+const values={
+  open:['3.30 V','0.00 mA','灯灭'],closed:['3.30 V','3.94 mA','灯亮'],gap:['3.30 V','0.00 mA','灯灭'],return:['3.30 V','3.94 mA','灯亮'],
+  vR:['+1.30 V','3.94 mA','灯亮'],vRev:['−1.30 V','3.94 mA','灯亮'],vWire:['0.00 V','3.94 mA','灯亮'],
+  iBefore:['3.30 V','3.94 mA','灯亮'],iAfter:['3.30 V','3.94 mA','灯亮'],iAmp:['3.30 V','0.00394 A','灯亮'],
+  lowR:['3.30 V','5.91 mA','较亮'],highR:['3.30 V','1.30 mA','较暗'],onlyR:['3.30 V','10.00 mA','单电阻'],
+  series:['3.30 V','1.65 mA','串联'],parallel:['3.30 V','6.60 mA','并联'],oneBranch:['3.30 V','3.30 mA','A 通，B 断'],
+  riskOpen:['3.30 V','0.00 mA','开路'],riskShort:['停用','不测','禁止上电'],riskLoad:['5.00 mA','6.60 mA','过载'],
+  meterV:['+1.30 V','并联','VΩ 孔'],meterI:['3.94 mA','串联','电流孔'],meterR:['330 Ω','断电隔离','VΩ 孔']
+};
+function showView(kind,label){
+  const [a,b,c]=values[kind];
+  const simple=['series','parallel','oneBranch','riskOpen','riskShort','riskLoad','meterR'].includes(kind);
+  const art=simple?network(kind):loop(kind);
+  $('picture').innerHTML='<svg viewBox="0 0 460 278" role="img" aria-label="'+label+' '+c+'">'+art+'</svg>';
+  $('state').textContent=c;
+  const captions=kind.startsWith('meter')?['表上读数','接法']:kind==='riskLoad'?['题设预算','所需总电流']:
+    kind.startsWith('v')?['红笔减黑笔','回路电流']:['电源电压',simple?'总电流':'回路电流'];
+  $('meters').innerHTML=current===0?'': [a,b].map((v,i)=>'<div><span>'+captions[i]+'</span><b>'+v+'</b></div>').join('');
+  $('meters').hidden=current===0;
+}
+
+
+const navigation=$('lessons');
+let current=0,historyByLesson,connections,selected,verified,phase,repairIndex;
+function fresh(){
+  historyByLesson=lessons.map(()=>({view:0,nextAction:0,answer:null}));
+  clearWires();
+}
+function clearWires(){
+  connections=[];selected=null;verified=false;phase=0;repairIndex=0;
+  historyByLesson[9].answer=null;
+}
+function passed(i){
+  const q=historyByLesson[i];
+  return i===9?verified&&phase===diagnosis.length-1&&repairIndex===repairSteps.length-1&&q.answer===diagnosis[phase].answer:
+    q.nextAction===lessons[i].path.length&&q.answer===lessons[i].answer;
+}
+function progress(){
+  const count=lessons.filter((_,i)=>passed(i)).length;
+  $('tally').textContent=count+' / 10';
+  document.querySelector('progress').value=count;
+  [...navigation.children].forEach((b,i)=>{
+    if(i===current)b.setAttribute('aria-current','step');
+    else b.removeAttribute('aria-current');
+    b.querySelector('b').textContent=passed(i)?'✓':'';
+    $('picker').options[i].textContent='0.'+(i+1)+'　'+lessons[i].name+(passed(i)?' ✓':'');
+  });
+  $('picker').selectedIndex=current;
+}
+function feedback(value,style=''){
+  $('response').className=style;
+  $('response').textContent=value;
+}
+function nextAction(lesson,record){
+  const needed=lesson.path[record.nextAction];
+  return needed===undefined?'':'请先点「'+lesson.views[needed][0]+'」，观察变化。';
+}
+function updateQuiz(){
+  const challenge=current===9, record=historyByLesson[current];
+  const q=challenge?diagnosis[phase]:lessons[current];
+  const correct=record.answer===q.answer;
+  const ready=challenge?verified&&!repairing():record.nextAction===q.path.length;
+  const pending=challenge?'接好四根线，再点「检查四根线」。':nextAction(q,record);
+  $('continue').hidden=!(ready&&correct);
+  $('recall').hidden=!passed(current);
+  const missing=lessons.findIndex((_,i)=>!passed(i));
+  const finish=missing===-1?'十节完成 · 看第一、二章怎么学':'继续未完成的 0.'+(missing+1)+' →';
+  $('continue').textContent=challenge?(phase===diagnosis.length-1?finish:phase===1?'动手修复和复测 →':'用下一条证据判断'):'下一节　'+lessons[current+1].name+' →';
+  [...$('answers').children].forEach((btn,i)=>{
+    btn.setAttribute('aria-pressed',String(record.answer===i));
+  });
+  $('response').hidden=repairing();
+  if(record.answer===null)feedback(ready?'选一个答案，再看看理由。':pending);
+  else if(!ready)feedback('已记下你的预测。'+pending);
+  else if(correct)feedback(q.picks[record.answer][1],'good');
+  else feedback(q.picks[record.answer][1]+' 可以换一个答案再试。','retry');
+  progress();
+}
+function renderRepair(){
+  const active=current===9&&verified&&phase===2;
+  $('repair').hidden=!active;
+  $('repairActions').replaceChildren();
+  if(!active)return;
+  const step=repairSteps[repairIndex];
+  $('repairRecord').textContent=step.record;
+  $('repairAsk').textContent=step.ask||'两次读数已记录。请根据记录完成判断。';
+  $('repairError').textContent='';
+  for(const [action,reason] of step.actions||[]){
+    const btn=document.createElement('button');
+    btn.textContent=action;
+    btn.onclick=()=>{
+      if(reason){
+        $('repairError').textContent=reason;
+        return;
+      }
+      repairIndex++;
+      buildQuiz();
+      focusQuestion();
+    };
+    $('repairActions').append(btn);
+  }
+}
+function repairing(){
+  return current===9&&verified&&phase===2&&repairIndex<repairSteps.length-1;
+}
+function buildQuiz(){
+  const challenge=current===9;
+  const q=challenge?diagnosis[phase]:lessons[current];
+  renderRepair();
+  $('prompt').textContent=challenge?(verified?'排故练习　'+(phase+1)+' / 3':'独立设计'):'轮到你判断';
+  $('question').textContent=challenge&&!verified?'四根线能让灯受开关控制吗？':q.ask;
+  $('hint').textContent=challenge&&!verified?'每件东西的两个脚都要用上。从正端出发，经过开关、电阻和 LED，再回到负端。经过灯时，从 A 进、从 K 出。':q.hint;
+  $('help').open=false;
+  $('answers').replaceChildren();
+  if(repairing()){
+    $('question').textContent='检查回线，修复后复测';
+    $('hint').textContent='先保证断电，再处理断点。复测时只改变开关状态，比较两次灯态和电流。';
+  }else if(!challenge||verified)q.picks.forEach(([name],i)=>{
+    const button=document.createElement('button');
+    const letter=document.createElement('span');
+    letter.textContent='ABC'[i];
+    button.append(letter,document.createTextNode(name));
+    button.onclick=()=>{
+      historyByLesson[current].answer=i;
+      updateQuiz();
+    };
+    $('answers').append(button);
+  });
+  updateQuiz();
+}
+function observe(index,initial=false){
+  const lesson=lessons[current],record=historyByLesson[current];
+  record.view=index;
+  const [,kind,label,description]=lesson.views[index];
+  if(!initial&&index===lesson.path[record.nextAction])record.nextAction++;
+  [...$('cases').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  showView(kind,label);
+  $('observation').textContent=description;
+  if(!initial)updateQuiz();
+}
+function enter(index,focus=true){
+  current=index;
+  const lesson=lessons[index],challenge=index===9;
+  $('where').textContent='入门篇  /  0.'+(index+1)+'　'+lesson.name;
+  $('title').textContent=lesson.title;
+  document.title='PulseLab · 0.'+(index+1)+' '+lesson.name;
+  $('lead').textContent=lesson.lead;
+  $('figure').hidden=challenge;$('project').hidden=!challenge;
+  $('reflect').textContent=lesson.more[0];$('why').textContent=lesson.more[1];
+  $('solution').open=false;
+  if(!challenge){
+    $('scene').textContent=lesson.scene;
+    $('cases').replaceChildren();
+    lesson.views.forEach(([label],i)=>{
+      const btn=document.createElement('button');
+      btn.textContent=label;
+      btn.onclick=()=>observe(i);
+      $('cases').append(btn);
+    });
+    observe(historyByLesson[index].view,true);
+  }else showWires();
+  buildQuiz();
+  if(focus){
+    $('title').focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+function showWires(status=''){
+  const ready=connections.length===4;
+  $('links').replaceChildren();
+  connections.forEach(([a,b],i)=>{
+    const line=document.createElement('li');
+    line.textContent=(i+1)+'　'+labels[a]+'　↔　'+labels[b];
+    $('links').append(line);
+  });
+  [...$('terminals').querySelectorAll('button')].forEach((b,i)=>{
+    b.disabled=connections.some(pair=>pair.includes(i));
+    b.setAttribute('aria-pressed',String(selected===i));
+  });
+  $('undo').disabled=selected===null&&!connections.length;
+  $('clearPlan').disabled=$('undo').disabled;
+  $('verify').disabled=!ready||verified;
+  $('wiring').textContent=status||(verified?'四个元件已形成一条受开关控制的回路。':
+    selected!==null?'已选 '+labels[selected]+'。选另一端，或再点一次取消。':
+    ready?'四根线已登记。请检查连接。':'已接 '+connections.length+' / 4 根。任选一端开始。');
+}
+function connect(pin){
+  if(selected===pin)selected=null;
+  else if(selected===null)selected=pin;
+  else{
+    connections.push([selected,pin]);selected=null;
+  }
+  showWires();
+  if(connections.length===4)$('verify').focus();
+  else if(document.activeElement===document.body){
+    const unused=$('terminals').querySelector('button:enabled');
+    if(unused)unused.focus({preventScroll:true});
+  }
+}
+function forgetDiagnosis(){
+  verified=false;phase=0;repairIndex=0;historyByLesson[9].answer=null;
+  $('solution').open=false;
+  showWires();buildQuiz();
+}
+function focusQuestion(){
+  $('question').focus({preventScroll:true});
+  $('question').scrollIntoView({block:'center'});
+}
+$('verify').onclick=()=>{
+  const result=reviewPlan(connections);
+  const notes={
+    incomplete:'还缺少连接。',invalid:'每个端点只能用一次。',
+    short:'电源正负端被导线直接接在一起。禁止上电，撤回或重画后再检查。',
+    switchShort:'开关一合上，正负端就会被直接接通。禁止上电。请检查为什么绕过了电阻和灯。',
+    noResistor:'灯所在的通路缺少限流电阻，可能损坏 LED。禁止上电。请把电阻串进同一条通路，再检查灯的方向。',
+    noLamp:'从电源正端沿导线走向负端，途中没有经过 LED。请检查灯的两个脚连到了哪里。',
+    noSwitch:'灯所在的通路绕过了开关，无法控制亮灭。把开关串入同一条通路，再检查灯的方向。',
+    reverse:'LED 方向反了。沿电源正端出发，应从 A 进、K 出。请改正后再检查。',
+    ready:'接线成立。开关闭合时灯亮，断开时灯灭。接下来检查另一块故障板。'
+  };
+  verified=result==='ready';showWires(notes[result]);buildQuiz();
+  if(verified)focusQuestion();
+  else $('wiring').scrollIntoView({block:'nearest'});
+};
+$('undo').onclick=()=>{
+  if(selected!==null)selected=null;
+  else connections.pop();
+  forgetDiagnosis();
+};
+$('clearPlan').onclick=()=>{clearWires();forgetDiagnosis()};
+$('continue').onclick=()=>{
+  if(current<9)enter(current+1);
+  else if(phase<diagnosis.length-1){
+    phase++;historyByLesson[9].answer=null;buildQuiz();focusQuestion();
+  }else{
+    const pending=lessons.findIndex((_,i)=>!passed(i));
+    if(pending!==-1)enter(pending);
+    else showLevels();
+  }
+};
+function levelText(){
+  const row=levels[$('levels').selectedIndex];
+  $('levelsText').innerHTML=['基础必学','原理理解','工程进阶'].map((label,i)=>
+    '<div class="level"><b>'+label+'</b><span>'+row[i+1]+'</span></div>').join('');
+}
+function showLevels(){
+  $('beyond').open=true;
+  $('levels').focus({preventScroll:true});
+  $('beyond').scrollIntoView({block:'start'});
+}
+groups.forEach(([name,a,b],i)=>{
+  const part=document.createElement('div');
+  const heading=document.createElement('h3');
+  heading.textContent=name;part.append(heading);
+  const row=document.createElement('div');row.className='row';
+  [a,b].forEach((label,j)=>{
+    const pin=2*i+j;
+    const btn=document.createElement('button');
+    btn.textContent=label;btn.setAttribute('aria-label',labels[pin]);
+    btn.onclick=()=>connect(pin);row.append(btn);
+  });
+  part.append(row);$('terminals').append(part);
+});
+lessons.forEach((lesson,i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span>0.'+(i+1)+'</span>'+lesson.name+'<b></b>';
+  b.onclick=()=>enter(i);
+  navigation.append(b);$('picker').add(new Option(lesson.name));
+});
+levels.forEach(([name])=>$('levels').add(new Option(name)));
+$('levels').onchange=levelText;
+$('route').onclick=showLevels;
+$('picker').onchange=()=>enter($('picker').selectedIndex);
+$('reset').onclick=()=>{
+  fresh();$('beyond').open=false;$('levels').selectedIndex=0;levelText();enter(0);
+};
+fresh();levelText();enter(0,false);
+</script>
+</body>
+</html>
