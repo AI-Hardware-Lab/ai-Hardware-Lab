@@ -1096,7 +1096,10 @@ function pointerStart(e){
     }else drag={kind:'box',...move,pt,ids:e.shiftKey?new Set():ids};
     return;
   }
-  const pin=direct?{ref:direct,point:endpoint(direct)}:findAnchor(pt,tool==='wire',touch);
+  // Touching a symbol in cursor mode should not snap to a nearby pin.
+  // Direct hits on terminals and the explicit wire tool still take priority.
+  const snap=!(touch&&tool==='cursor'&&partId);
+  const pin=direct?{ref:direct,point:endpoint(direct)}:snap?findAnchor(pt,tool==='wire',touch):null;
   if(pin && !(e.altKey&&pin.ref)){
     startWire(pin,e);return;
   }
