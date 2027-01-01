@@ -171,11 +171,17 @@ async function loopScenario(url) {
     assert.ok(noteCut.length > 0, '断线反馈缺失');
     assert.match(await page.locator('#task').innerText(), /接回/);
 
-    // 错误候选 A（回正端）：两端等势 → 灯仍灭、电流仍 0，反馈更新，可直接改接。
+    // 错误候选 A 接到正端。回看时换预览电阻，不能重置错误接线或改动 R1。
     await page.locator('#wrong').click();
-    await page.locator('#review').click();
+    await page.locator('#review').press('Enter');
     assert.equal(await page.textContent('#resistance'), '220 Ω');
-    await page.locator('#beginLoop').click();
+    assert.match(await page.innerText('#wiringNote'), /220 Ω.*固定.*330 Ω/);
+    await page.locator('[data-ohms="330"]').press('Enter');
+    assert.ok(await page.locator('#wiringNote').isHidden());
+    await page.locator('[data-ohms="1000"]').press('Enter');
+    assert.match(await page.innerText('#wiringNote'), /1000 Ω.*固定.*330 Ω/);
+    await page.locator('#beginLoop').press('Enter');
+    assert.match(await page.textContent('#circuit'), /330 Ω/);
     assert.equal(await lampState(page), 'off', '错误候选 A 不应点亮');
     assert.equal((await meter(page))['预置电流探头'], '0.00 mA', '错误候选 A 电流应为 0');
     const noteWrong = (await page.locator('#loopNote').innerText()).trim();
@@ -446,7 +452,7 @@ async function uxScenario(url) {
   browser = await chromium.launch({channel: 'msedge', headless: true});
   try {
     const url = pathToFileURL(SAMPLE).href;
-    await scenario('1.1 接回回线：断线/错误候选/接回/换画法镜像/等电位与压降/表笔对调/键盘重试', () => loopScenario(url));
+    await scenario('1.1 认识电阻 · 接回回线：回看预览/断线/错误候选/接回/换画法镜像/等电位与压降/表笔对调/键盘重试', () => loopScenario(url));
     await scenario('2.6 独立复算与回差：初态/边界/两路回到 1600 mV/反复移动/键盘/重置', () => nightScenario(url));
     await scenario('断网桌面 1440×960 与窄屏 390×844：切小节、键盘、反馈、零外链、旧版进度隔离', () => uxScenario(url));
   } finally {

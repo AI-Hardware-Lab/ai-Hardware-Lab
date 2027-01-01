@@ -13,6 +13,15 @@ function read(circuit, count, previous) {
   return point;
 }
 
+test('1.1 参考工程与排错副本沿用课程名，电阻值互不影响', () => {
+  const reference = preset('loop').circuit;
+  const exercise = fault('loop');
+  assert.equal(reference.name, '1.1 认识电阻 · 接回回线');
+  assert.equal(exercise.name, reference.name + ' · 排错');
+  assert.equal(reference.parts.find(p => p.id === 'R1').value, 330);
+  assert.equal(exercise.parts.find(p => p.id === 'R1').value, 3300);
+});
+
 test('1.1 工作台沿用开关状态，LED 采用原求解器的分段线性模型', () => {
   const {circuit} = preset('loop&closed=0');
   const open = read(circuit, 2);

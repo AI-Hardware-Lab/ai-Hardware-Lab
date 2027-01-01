@@ -88,6 +88,7 @@
   window.addEventListener('message', event => {
     if (event.data?.type === 'pulselab-practice-result' && event.source === active?.frame.contentWindow) {
       result.textContent = (event.data.pass ? '本次复测通过。' : '本次读数未达目标。') + event.data.text;
+      if (panel.open && !guide.hidden) result.scrollIntoView({block:'nearest', inline:'nearest'});
       return;
     }
     if (event.data?.type !== 'pulselab-practice-ready') return;
