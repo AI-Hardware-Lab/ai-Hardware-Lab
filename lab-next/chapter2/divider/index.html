@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseLab · 2.2 限流和带载分压</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f34;--teal:#066b59;--light:#e1f5ec;--line:#d7e3de;--muted:#506968}
+body{margin:0;background:#f3f6f2;color:var(--ink);font:15px/1.65 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.35;letter-spacing:.01em}
+h2{font-size:20px;line-height:1.45}
+button{font:inherit;color:inherit;background:white;border:1px solid #b6cdc4;border-radius:9px;cursor:pointer;min-height:44px;font-size:14px;font-weight:600;line-height:1.45;padding:8px 14px}
+button:hover:enabled{border-color:var(--teal);background:#eff9f3}
+button:focus-visible,summary:focus-visible,h2:focus-visible{outline:3px solid #db8b22;outline-offset:3px}
+button:disabled{cursor:default;opacity:.62}
+button[aria-pressed=true],button[aria-pressed=true]:hover:enabled,.primary,.primary:hover:enabled{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover:enabled{background:#025848}
+.wrap{max-width:1120px;margin:auto;padding:0 24px}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,header .wrap,nav,.choices,.title{display:flex;align-items:center;gap:10px}
+header .wrap{min-height:68px}
+header b{font:700 21px system-ui;letter-spacing:-.6px}
+header span{font-size:14px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;color:var(--muted)}
+#reset{margin-left:auto;border:0;background:transparent;color:var(--teal);padding:6px}
+.title{justify-content:space-between;margin:28px 0 20px;flex-wrap:wrap}
+.eyebrow{font-weight:700;color:var(--teal);font-size:13px;letter-spacing:.07em;margin-bottom:5px}
+nav{padding:4px;background:#e0e9e4;border-radius:12px;gap:2px}
+nav button{background:transparent;border:1px solid transparent;color:var(--muted);padding:8px 13px}
+nav button[aria-current=step]{background:white;box-shadow:0 1px 4px #0a3f3218;color:var(--teal)}
+nav span{margin-right:7px;font:600 13px Consolas,monospace}
+.grid{display:grid;grid-template-columns:1.07fr 1fr;gap:20px;align-items:start}
+.grid>*{min-width:0}
+figure{background:#102e35;color:white;overflow:hidden;border-radius:18px}
+figcaption{padding:16px 21px 0;justify-content:space-between;font-size:14px;font-weight:600}
+figcaption span{font-size:12px;color:#aad6d3;font-weight:400}
+#drawing{display:block;width:100%;font:600 15px "Microsoft YaHei",system-ui,sans-serif;fill:#e7f6f4}
+#drawing .label{fill:#88e7c6}
+#drawing .value{font-family:Consolas,monospace;font-size:16px;fill:#ffdb96}
+#drawing .trace{stroke:#b9e8e2;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#drawing .res{stroke:#8ed9c9;stroke-width:2;fill:#1c4950}
+.measure{background:#163a42;padding:16px 20px;border-top:1px solid #31545b}
+.meter{justify-content:space-between;flex-wrap:wrap;gap:4px;color:#bcdad8;font-size:13px}
+.meter b{display:block;color:#fff;font-size:14px}
+output{font:600 clamp(23px,3vw,30px)/1.4 Consolas,monospace;color:#95f5ca;white-space:nowrap}
+.measure .row:last-child{margin-top:12px}
+.measure button{background:#234951;color:white;border-color:#51777d;flex:1;font-size:14px;padding:8px 4px}
+.measure button:hover:enabled,.measure button.active{background:#baf5de;color:#0c4239}
+#guide{padding:24px;background:white;border:1px solid var(--line);border-radius:18px}
+#intro{color:var(--muted);margin-top:6px}
+.block{margin-top:18px}
+.block h3{font-size:15px;margin:0 0 8px}
+.choices{gap:8px;flex-wrap:wrap}
+.choices button{flex:1 0 auto;padding:8px 10px}
+.choices.long{display:grid}
+.choices.long button{text-align:left}
+.notice{background:#eef5f3;border-radius:10px;margin-top:16px;padding:12px 14px;font-size:14px}
+.notice.good{color:#075844;background:var(--light)}
+.notice.warn{color:#81450f;background:#fff1d9}
+.primary{margin-top:14px;width:100%}
+#records{margin-top:18px;border:1px solid var(--line);border-radius:16px;background:white;padding:18px 22px}
+#records .row{justify-content:space-between}
+#records h2{font-size:17px}
+#records span,footer{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;margin-top:12px;font-size:14px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:8px 4px;border-top:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+td:last-child{font-weight:700;color:var(--teal)}
+tr.current{background:#eff9f4}
+details{margin:15px 0 0;font-size:14px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;width:fit-content;padding:6px 2px}
+details p{margin:6px 0}
+footer{padding:18px 0 32px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .wrap{padding:0 16px}
+ .title{margin:20px 0 16px}
+ .grid{gap:12px}
+ #guide{padding:18px}
+}
+@media(max-width:760px){
+ .wrap{max-width:560px;padding:0 12px}
+ header .wrap{min-height:54px}
+ header span{display:none}
+ .title{margin:14px 0 12px}
+ .eyebrow{font-size:12px}
+ nav{width:100%}
+ nav button{flex:1;min-height:44px;padding:6px 1px;font-size:13px}
+ nav span{margin-right:3px;font-size:11px}
+ .grid{display:block}
+ #guide{margin-top:12px}
+ figcaption{padding:12px 14px 0}
+ .measure{padding:10px 12px 12px}
+ .measure .row:last-child{margin-top:8px;gap:6px}
+ .measure button{font-size:13px}
+ #records,#guide{padding:14px}
+ th,td{font-size:13px;padding:7px 2px}
+ .choices{gap:6px}
+ .choices button{font-size:13px;padding:8px 6px}
+ #records .row{flex-wrap:wrap;gap:2px}
+}
+@media(max-width:400px){
+ #drawing,#drawing .value{font-size:17px}
+ .meter{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#10695f"/><path d="M5 19H11L15 9L21 27L25 16H31" stroke="#cefbe5" stroke-width="2.7" fill="none" stroke-linejoin="round"/></svg>
+<b>PulseLab</b><span>硬件实验室</span><button id="reset">↺　重做本节</button>
+</div></header>
+<main class="wrap">
+<div class="title">
+  <div><p class="eyebrow">第二章　搭出小电路</p><h1>2.2　限流和带载分压</h1></div>
+  <nav aria-label="实验步骤">
+    <button data-step="0"><span>01</span>选电阻</button>
+    <button data-step="1"><span>02</span>带负载</button>
+    <button data-step="2"><span>03</span>查故障</button>
+  </nav>
+</div>
+<div class="grid">
+  <figure>
+    <figcaption class="row"><b id="caption"></b><span>直流 · 教学仿真</span></figcaption>
+    <svg id="drawing" role="img" viewBox="0 0 440 240"></svg>
+    <div class="measure">
+      <div class="row meter">
+        <div><b id="probe">直流电压表</b><span id="reference"></span></div>
+        <output id="volts" aria-label="电压表读数">— V</output>
+      </div>
+      <div class="row">
+        <button id="supply"></button><button id="point"></button>
+      </div>
+    </div>
+  </figure>
+  <section id="guide" aria-labelledby="task">
+    <h2 id="task" tabindex="-1"></h2>
+    <p id="intro"></p>
+    <div id="actions"></div>
+    <div id="note" role="status" class="notice"></div>
+    <button id="next" class="primary" hidden></button>
+  </section>
+</div>
+<section id="records" aria-labelledby="recordTitle">
+  <div class="row"><h2 id="recordTitle">测量记录</h2><span id="count"></span></div>
+  <table><thead id="columns"></thead><tbody id="readings"></tbody></table>
+  <details><summary>查看计算方法与模型范围</summary><div id="math"></div></details>
+</section>
+<footer>虚拟低压实验 · 表笔按理想高阻处理。记录仅在本页保留，刷新后清空。所有读数均为教学仿真，未做实板测量。</footer>
+</main>
+<script id="model">
+'use strict';
+const VIN = 3.3;
+function lamp(ohms) {
+  const estimate = (VIN - 2) / ohms;
+  const current = (VIN - 1.8) / (ohms + 3);
+  return { estimate, current, anode:1.8 + 3 * current };
+}
+// 空载用 Infinity 表示，电流单位 A，电阻单位 Ω。
+function divider(load) {
+  const lower = 1 / (1 / 10000 + 1 / load);
+  const out = VIN * lower / (10000 + lower);
+  return { lower, out, upperCurrent:(VIN - out) / 10000, loadCurrent:out / load };
+}
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const resistors = [220,330,1000];
+const loads = [Infinity,10000,1000];
+const loadNames = ['空载','10 kΩ','1 kΩ'];
+const mA = i => (i * 1000).toFixed(2) + ' mA';
+const volts = v => v.toFixed(3) + ' V';
+const estimates = resistors.map(r => mA(lamp(r).estimate)).reverse();
+const predictions = ['1.650 V','1.100 V','0.275 V'];
+const stages = [...document.querySelectorAll('[data-step]')];
+let step, state;
+
+function fresh(setting) {
+  return {setting, predicted:false, seen:new Set(), records:new Map(), done:false};
+}
+function restart() {
+  state = [fresh(1), fresh(0), fresh(2)];
+  select(0);
+}
+function select(n) {
+  step = n;
+  $('records').querySelector('details').open = false;
+  render();
+}
+function selection() {
+  const s = state[step];
+  const led = step === 0;
+  const value = led ? lamp(resistors[s.setting]) : divider(loads[s.setting]);
+  const pins = led ? ['TP2','TP3'] : ['TP1','OUT'];
+  return {s, led, value, pins, potentials:[VIN, led ? value.anode : value.out]};
+}
+function pin(x,y,label,right) {
+  const probing = state[step].probe === label;
+  return '<g transform="translate('+x+' '+y+')">'+
+    (probing ? '<circle r="11" fill="none" stroke="#ff937f" stroke-width="3"/>' : '')+
+    '<circle r="5" fill="#f9d38a" stroke="#102e35" stroke-width="1.5"/>'+
+    '<text class="label" x="'+(right ? 14 : -14)+'" y="5" text-anchor="'+(right ? 'start' : 'end')+'">'+label+'</text></g>';
+}
+function resistor(x,y,name,value,left=false) {
+  const dx = left ? -22 : 22;
+  return '<g transform="translate('+x+' '+y+')"><rect class="res" x="-10" y="-21" width="20" height="42" rx="2"/>'+
+    '<g text-anchor="'+(left ? 'end' : 'start')+'"><text x="'+dx+'" y="-3">'+name+'</text>'+
+    '<text class="value" x="'+dx+'" y="16">'+value+'</text></g></g>';
+}
+function draw() {
+  const {s,led,value} = selection();
+  const unknown = step === 2 && !s.fixed;
+  const name = led ? resistors[s.setting] + ' Ω' : unknown ? '? Ω' : loadNames[s.setting];
+  const output = step === 2 || s.wired;
+  const x = led ? 252 : 190;
+  $('caption').textContent = led ? '串联限流 · S1 已闭合' : '电阻分压 · ' + (unknown ? '待排查' : name);
+  $('drawing').setAttribute('aria-label',led ?
+    '3.30 V 正端经闭合开关到 TP2，串联 '+name+' 电阻和红灯，TP3 是阳极，阴极接 TP0 地。' :
+    '3.30 V 正端 TP1 经两只 10 kΩ 电阻串联到地。'+(output ? '中点为 OUT。'+
+      (s.setting ? '负载 '+name+' 从 OUT 并到地。' : '暂不接负载。') : '等待接出输出线。'));
+  const wires = '<defs><pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#31525a"/></pattern></defs>'+
+    '<rect width="440" height="240" fill="url(#dots)"/>'+
+    '<path class="trace" d="M66 99V42H'+x+'V62 M66 141V211H'+x+(led ? 'V183 M252 157V106' : 'V106')+' M66 211v10m-13 0h26m-21 6h16m-11 6h6"/>'+
+    '<circle class="trace" cx="66" cy="120" r="21"/><path class="trace" d="M60 113h12m-6 -6v12m-6 9h12"/>'+
+    '<text class="value" x="79" y="62">3.30 V</text>'+
+    '<text class="label" x="45" y="24">TP1</text><circle cx="66" cy="42" r="4" fill="#9de7da"/>'+
+    pin(66,211,'TP0',false);
+  const circuit = led ?
+    '<g stroke="#b9e8e2" stroke-width="2.5" fill="#102e35"><circle cx="123" cy="42" r="5"/><circle cx="164" cy="42" r="5"/></g>'+
+    '<text x="134" y="24">S1</text>'+pin(252,42,'TP2',true)+resistor(252,84,'R1',name)+pin(252,130,'TP3',true)+
+    '<circle cx="252" cy="171" r="28" fill="#fa624c" opacity="'+Math.min(0.76, value.current * 110)+'"/>'+
+    '<path d="M236 157H268L252 183Z M235 183H269" stroke="#ffc7ac" stroke-width="2.5" fill="#e96452"/>'+
+    '<path class="trace" d="M273 164l13 -13m-7 0h7v7m-7 15l13 -13m-7 0h7v7"/>'+
+    '<text x="303" y="179">红色 LED</text><text x="213" y="162">A</text><text x="213" y="192">K</text>' :
+    resistor(190,84,'R1','10 kΩ',true)+resistor(190,168,'R2','10 kΩ',true)+
+    (s.probe === 'TP1' ? '<circle cx="66" cy="42" r="11" stroke="#ff937f" fill="none" stroke-width="3"/>' : '')+
+    (output ? '<path class="trace" d="M190 126H342"/>'+pin(190,126,'OUT',false)+
+      (s.setting ? '<path class="trace" d="M342 126V211H190"/>'+resistor(342,168,'RL',name)+
+        '<circle cx="190" cy="211" r="4" fill="#b9e8e2"/>' :
+        '<circle cx="342" cy="126" r="5" fill="#102e35" stroke="#9de7da" stroke-width="2"/><text x="305" y="157">未接负载</text>')
+      : '<path class="trace" d="M260 126H342" stroke-dasharray="6 7"/><text x="247" y="131" text-anchor="end">?</text><text x="355" y="131">OUT</text>');
+  $('drawing').innerHTML = wires + circuit;
+}
+function notice(text, kind='') {
+  $('note').className = 'notice ' + kind;
+  $('note').textContent = text;
+}
+function correction(text) {
+  notice(text,'warn');
+  $('note').scrollIntoView({block:'nearest'});
+}
+function group(id, prompt, labels, chosen, long=false) {
+  return '<div class="block"><h3 id="'+id+'">'+prompt+'</h3><div role="group" aria-labelledby="'+id+
+    '" class="choices'+(long ? ' long' : '')+'">'+labels.map((label,i)=>
+      '<button data-action="'+id+'" data-i="'+i+'"'+(chosen == null ? '' : ' aria-pressed="'+(chosen===i)+'"')+'>'+label+'</button>'
+    ).join('')+'</div></div>';
+}
+function measured(s) {
+  return s.seen.size === 2;
+}
+function controls() {
+  const {s,led,value} = selection();
+  const diagnosis = step === 2;
+  let html = '';
+  if (led) {
+    $('task').textContent = '让红灯电流落在 3～5 mA';
+    $('intro').textContent = '接着 2.1 的电路，开关闭合。先把红灯压降当作 2.00 V，算一算剩下的 1.30 V 加在 R1 上会流过多大电流。';
+    html += group('resistance','选择串联电阻 R1',resistors.map(r => r+' Ω'),s.setting);
+    html += group('predict','先估算电流　I ≈ 1.30 V ÷ R1',estimates,s.predicted ? estimates.indexOf(mA(value.estimate)) : -1);
+  } else if (!diagnosis) {
+    $('task').textContent = '带上负载，输出还是 1.65 V 吗？';
+    $('intro').textContent = 'R1 和 R2 都是 10 kΩ。先引出一根空载时为 1.65 V 的输出线 OUT，再把负载 RL 接在 OUT 和地之间。';
+    if (!s.wired) html = group('wire','OUT 应接在哪里？',['电源正端','两臂中点','地线']);
+    else {
+      html = group('load','改变负载 RL，测齐三种情况',loadNames,s.setting);
+      html += group('predict','先估算 OUT 对地电压',predictions,s.predicted ? s.setting : -1);
+    }
+  } else {
+    $('task').textContent = s.done ? '负载变化，输出跟着变' : s.fixed ? '换好负载，再量一次' : '为什么输出偏低？';
+    $('intro').textContent = s.fixed ?
+      '误装的 1 kΩ 已换回 10 kΩ。目标是 1.100 V，用同样的两个测点复核。' :
+      '目标是接入 10 kΩ 后得到 1.100 V。图中两臂已核对。先量电源，再量输出，判断哪里出了问题。';
+    if (!s.fixed && measured(s)) {
+      html = group('fault','哪一种情况能解释这组读数？',['电源低于 3.30 V','负载误装成 1 kΩ','漏接负载'],null,true);
+    } else if (s.fixed && measured(s)) {
+      if (!s.done) html = group('why','能直接用这个分压器给耗电会变化的芯片供电吗？',
+        ['能，空载分压准确就够了','不能，负载变化会拉动输出电压'],null,true);
+    }
+  }
+  $('actions').innerHTML = html;
+}
+function logTable() {
+  const {s,led} = selection();
+  const fault = step === 2;
+  const labels = led ? resistors.map(r=>r+' Ω') : fault ? ['更换前','更换后'] : loadNames;
+  const heads = led ? ['R1','估算电流','TP3','模型电流'] : ['负载','TP1','OUT','负载电流'];
+  const cell = str => '<td>'+str+'</td>';
+  $('count').textContent = s.records.size+' / '+labels.length+' 组已测';
+  $('columns').innerHTML = '<tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+  $('readings').innerHTML = labels.map((label,i)=>{
+    const k = fault ? 2 - i : i;
+    const row = s.records.get(k);
+    const data = !row ? ['—','—','—'] : led ? [mA(row.estimate),volts(row.anode),mA(row.current)] :
+      [volts(VIN),volts(row.out),(row.loadCurrent*1e6).toFixed(0)+' µA'];
+    return '<tr'+(k===s.setting ? ' class="current"' : '')+'><th scope="row">'+label+'</th>'+data.map(cell).join('')+'</tr>';
+  }).join('');
+  $('math').innerHTML = led ?
+    '<p>估算用红灯固定压降 2.00 V。电压表按工作台的分段模型计算，导通时灯压降为 1.80 V + I × 3 Ω，回路电流为 (3.30 − 1.80) V ÷ (R1 + 3 Ω)。这两种近似都没有计入温度和器件离散性。</p><p>电压表只测电压。两次对地读数相减，得到 R1 压降。用压降除以 R1 可复核电流。先计算再四舍五入，显示值有舍入误差。</p>' :
+    '<p>空载时下臂为 R2。接上负载后，两条回路的下端同接地，等效下臂 R下 = R2 × RL ÷ (R2 + RL)。OUT 对地电压为 Vin × R下 ÷ (R1 + R下)。</p><p>本例也可看成 1.65 V 的理想电源串联 5 kΩ。负载电流每增加 100 µA，输出就降低 0.50 V。仅适用于这里的固定电阻和理想电源。</p>';
+}
+function explain() {
+  const {s,led,value,pins,potentials} = selection();
+  if (step===1 && !s.wired) return notice('沿电源正端到地找出两个电阻相接的位置。');
+  if (!s.predicted && step!==2) {
+    return notice(led ? '先选一个估算值，再用电压表核对。目标范围只适用于本题。' :
+      ['空载时两只电阻流过同一电流，压降相等。',
+       '两个 10 kΩ 并联等于 5 kΩ，输出占电源的几分之几？',
+       '1 kΩ 与 10 kΩ 并联，等效值比 1 kΩ 还小。'][s.setting]);
+  }
+  if (!measured(s)) {
+    if (!s.seen.size) return notice((step===2 ? (s.fixed ? '已换回 10 kΩ。' : '') : '估算正确。')+
+      '把红笔依次放在 '+pins.join(' 和 ')+'，分别测它们对地的电压。');
+    const i = s.seen.has(0) ? 0 : 1;
+    return notice(pins[i]+' 对地为 '+volts(potentials[i])+'。保持黑笔不动，红笔再测 '+pins[1-i]+'。');
+  }
+  if (led) {
+    const ok = s.setting===1;
+    const why = ok ? '两种结果都在目标内。分段模型算出的灯压降较低，留给电阻的电压较高，所以电流更大。' :
+      s.setting===0 ? '电流偏大，试着增大 R1。' : '电流偏小，试着减小 R1。';
+    notice('TP2 − TP3 = '+volts(VIN-value.anode)+'。除以 '+resistors[s.setting]+' Ω 得 '+mA(value.current)+
+      '，固定压降估算为 '+mA(value.estimate)+'。'+why, ok ? 'good' : 'warn');
+  } else if (step===1) {
+    const lower = (value.lower/1000).toFixed(s.setting===2 ? 3 : 0);
+    notice('电源仍为 3.30 V。等效下臂为 '+lower+' kΩ，OUT 为 '+volts(value.out)+'。'+
+      (s.done ? '负载电阻越小，下臂等效阻值越小，输出越低。' : '再选未测的负载，比较下方记录。'), 'good');
+  } else if (!s.fixed) {
+    notice('TP1 为 3.300 V，OUT 只有 '+volts(value.out)+'。供电正常，输出比预期低。','warn');
+  } else if (!s.done) {
+    notice('电源没变。换回 10 kΩ 后，OUT 从 '+volts(s.records.get(2).out)+' 回到 '+volts(value.out)+'。','good');
+  } else {
+    notice('复测通过。换回 10 kΩ 后，输出从 0.275 V 恢复到 1.100 V。分压器适合高阻输入采样，芯片供电应按电压和电流需求选稳压电源。','good');
+  }
+}
+function render() {
+  const {s,led,pins,potentials} = selection();
+  const prev = document.activeElement;
+  stages.forEach((button,i)=>{
+    if (i===step) button.setAttribute('aria-current','step');
+    else button.removeAttribute('aria-current');
+    button.querySelector('span').textContent = state[i].done ? '✓' : '0'+(i+1);
+  });
+  draw();
+  controls();
+  const probe = pins.indexOf(s.probe);
+  $('reference').textContent = led ? '分段模型 · 黑笔接 TP0 地' : '黑笔接 TP0 地';
+  $('probe').textContent = probe<0 ? '直流电压表' : '红笔 · '+s.probe;
+  $('volts').textContent = probe<0 ? '— V' : volts(potentials[probe]);
+  ['supply','point'].forEach((id,i)=>{
+    const button = $(id);
+    button.disabled = !s.predicted && step!==2;
+    button.textContent = (s.seen.has(i) ? '✓ ' : '')+'红笔测 '+pins[i];
+    button.classList.toggle('active',probe===i);
+  });
+  logTable();
+  explain();
+  const next = $('next');
+  next.hidden = !(led ? measured(s) && s.setting===1 : step===1 ? s.done : s.done && state.some(other=>!other.done));
+  next.textContent = ['接着做带载分压 →','去查故障 →','补做未完成的实验 →'][step];
+  if (prev.dataset.action) {
+    const again = document.querySelector('[data-action="'+prev.dataset.action+'"][data-i="'+prev.dataset.i+'"]');
+    if (again) again.focus({preventScroll:true});
+  }
+}
+function changeSetting(s,idx) {
+  s.setting = idx;
+  s.predicted = false;
+  s.probe = null;
+  s.seen.clear();
+}
+function readyToProbe() {
+  const button = $('supply');
+  button.focus({preventScroll:true});
+  button.closest('.measure').scrollIntoView({block:'nearest'});
+}
+function measure(i) {
+  const {s,pins,value} = selection();
+  s.probe = pins[i];
+  s.seen.add(i);
+  if (measured(s)) {
+    s.records.set(s.setting, value);
+    if (step===0 && s.setting===1) s.done = true;
+    if (step===1 && s.records.size===3) s.done = true;
+  }
+  render();
+  if (measured(s)) $('note').scrollIntoView({block:'nearest'});
+}
+$('actions').addEventListener('click', event=>{
+  const {action,i} = event.target.dataset;
+  if (!action) return;
+  const idx = Number(i);
+  const {s,led,value} = selection();
+  if (action==='wire') {
+    if (idx!==1) return correction(idx===0 ? '正端对地为 3.30 V，直接引出就绕过了上臂。' : '地线与黑笔等电位，只会读到 0 V。');
+    s.wired = true;
+    render();
+    document.querySelector('[data-action="load"]').focus();
+  } else if (action==='resistance' || action==='load') {
+    if (idx!==s.setting) changeSetting(s,idx);
+    render();
+  } else if (action==='predict') {
+    const correct = led ? estimates[idx]===mA(value.estimate) : idx===s.setting;
+    if (!correct) {
+      changeSetting(s,s.setting);
+      render();
+      return correction(led ? '再算一次。用 1.30 除以欧姆数，再乘 1000 换成毫安。' :
+        '再算一次。先求下臂与负载的并联阻值，再用这个值除以上下两臂之和，最后乘 3.30 V。');
+    }
+    s.predicted = true;
+    render();
+    readyToProbe();
+  } else if (action==='fault') {
+    if (idx!==1) return correction(idx===0 ? 'TP1 已经量到 3.300 V，可排除电源偏低。' : '漏接会回到空载的 1.650 V，和 0.275 V 不符。');
+    changeSetting(s,1);
+    s.fixed = true;
+    render();
+    readyToProbe();
+  } else if (action==='why') {
+    if (!idx) return correction('对照更换前后的测量记录。即使电源不变，芯片取电增加也会让输出下降。');
+    s.done = true;
+    render();
+    $('task').focus({preventScroll:true});
+    $('note').scrollIntoView({block:'nearest'});
+  }
+});
+$('supply').onclick = ()=>measure(0);
+$('point').onclick = ()=>measure(1);
+stages.forEach((button,i)=>button.onclick = ()=>select(i));
+$('next').onclick = ()=>{
+  const n = step===2 ? state.findIndex(other=>!other.done) : step+1;
+  select(n);
+  stages[n].focus();
+  document.querySelector('.title').scrollIntoView({block:'start'});
+};
+$('reset').onclick = restart;
+restart();
+</script>
+</body>
+</html>
