@@ -45,17 +45,75 @@
    .rail .extra{display:none}.rail button{flex:1.45}.cards{grid-template-columns:1fr}
  }
  @media(max-width:370px){.rail a,.rail button{font-size:12px}.sheet{width:calc(100% - 22px)}}
+
+ .rail{gap:6px;flex-wrap:nowrap}
+ .rail a,.rail button{padding:5px 9px;min-height:40px;gap:4px;white-space:nowrap}
+ .steps{display:flex;gap:3px;align-items:center}
+ .steps a{font-variant-numeric:tabular-nums;position:relative}
+ .steps a.done:after{content:"✓";font-size:11px;position:absolute;top:-5px;right:0;line-height:16px;width:16px;text-align:center;background:#096659;color:white;border-radius:50%}
+ #score{font-size:12px}
+ #exam{flex:1;min-height:0;overflow:auto;scroll-padding:12px}
+ .report{max-width:960px;margin:auto;padding:clamp(14px,3vw,30px)}
+ #summary{padding:18px 22px;background:#103f3d;color:#f2fffb;border-radius:16px}
+ #summary h1{font-size:clamp(22px,3vw,30px)}
+ #summary p{color:#c4e7df;margin:4px 0}
+ #summary strong{color:#ffda8f}
+ #list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:16px 0}
+ #list a{display:flex;gap:6px;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;border:1px solid #bcd3ca;color:#214b47;background:white;text-decoration:none;font-size:14px}
+ #list a span{font-size:13px;color:#85601f;white-space:nowrap}
+ #list a.done span{color:#006755;font-weight:700}
+ #list a:hover{border-color:#347668}
+ #checkpoint{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+ #checkpoint a{color:#006b5d;text-underline-offset:4px}
+ #questions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+ #questions fieldset{margin:0;padding:13px 17px;min-width:0;border:1px solid #cbded5;border-radius:12px;background:white}
+ #questions legend{font-size:14px;color:#175c53;font-weight:650;background:#e3f1e9;border-radius:7px;padding:2px 8px}
+ #questions label{flex-wrap:nowrap;justify-content:flex-start;font-size:14px;font-weight:450;cursor:pointer;min-height:42px;padding:6px;line-height:1.45;border-radius:8px}
+ #questions label:hover,#questions label:has(:checked){background:#e6f2ed}
+ #questions input{margin:0 6px 0 0;width:18px;height:18px;flex-shrink:0;accent-color:#016951}
+ #questions .hint{font-size:14px;color:#944600;margin:8px 0 0}
+ #questions .hint:empty{display:none}
+ #questions .good{color:#096853}
+ #outcome{color:#155c52;font-weight:650}
+ #exam button:disabled{opacity:.48;cursor:default}
+ @media(max-width:990px){
+   .rail{padding:5px;gap:4px}.rail a,.rail button{font-size:13px;padding:4px 6px}
+   .steps a span{display:none}
+ }
+ @media(max-width:640px){
+   .rail{display:grid;grid-template-columns:1fr .9fr 1.15fr 1.65fr;gap:2px;padding:4px 7px}
+   .steps{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:repeat(6,1fr)}
+   .rail a,.rail button{padding:5px 1px;min-height:38px;gap:3px}
+   .steps a.done:after{right:-2px;top:-2px}
+   #list{grid-template-columns:1fr 1fr;gap:5px}
+   #list a{font-size:13px;padding:9px 7px;flex-wrap:wrap}
+   #questions{grid-template-columns:1fr}
+   #summary{padding:15px}
+ }
 </style>
 <body>
 <nav class="rail" aria-label="第二章实验">
  <a id="back" href="../directory/index.html#ch2">← 目录</a>
- <a href="#reading" aria-label="2.1 认图和画图">2.1&nbsp;认图<span class="extra">与接线</span></a>
- <a href="#divider" aria-label="2.2 限流和带载分压">2.2&nbsp;限流<span class="extra">与分压</span></a>
+ <div class="steps">
+  <a href="#reading" aria-label="2.1 认图和画图">2.1<span>认图</span></a>
+  <a href="#divider" aria-label="2.2 限流和分压">2.2<span>分压</span></a>
+  <a href="#pulls" aria-label="2.3 上拉、下拉和悬空">2.3<span>按键</span></a>
+  <a href="#filter" aria-label="2.4 RC 充放电和滤波">2.4<span>滤波</span></a>
+  <a href="#drive" aria-label="2.5 三极管和 MOS 开关">2.5<span>驱动</span></a>
+  <a href="#light" aria-label="2.6 明暗检测与自动夜灯">2.6<span>夜灯</span></a>
+ </div>
  <a href="#check" aria-label="2.1 和 2.2 联练">联练</a>
- <button id="bench" aria-label="打开 1.1 的 330 Ω 小灯仿真工作台">330 Ω<span class="extra">小灯</span>工作台</button>
+ <a href="#exam" id="exam-link">验收 <span id="score">0/6</span></a>
+ <a id="extra" href="#bias" hidden aria-label="2.3 额外练习，按键排故">排故选练</a>
+ <button id="bench" aria-label="打开 1.1 的 330 Ω 小灯仿真工作台">330 Ω 工作台</button>
 </nav>
 <iframe hidden class="lesson" title="2.1 认图和画图" id="reading" data-page="reading/index.html"></iframe>
 <iframe hidden class="lesson" title="2.2 限流和带载分压" id="divider" data-page="divider/index.html"></iframe>
+<iframe hidden class="lesson" title="2.3 上拉、下拉和悬空" id="pulls" data-page="pulls/index.html"></iframe>
+<iframe hidden class="lesson" title="2.3 选练 · 按键排故" id="bias" data-page="bias/index.html"></iframe>
+<iframe hidden class="lesson" title="2.4 RC 充放电和滤波" id="filter" data-page="filter/index.html"></iframe>
+<iframe hidden class="lesson" title="2.5 三极管和 MOS 开关" id="drive" data-page="drive/index.html"></iframe>
+<iframe hidden class="lesson" title="2.6 明暗检测与自动夜灯" id="light" data-page="light/index.html"></iframe>
 <main id="check" hidden tabindex="-1">
  <form class="sheet" id="quiz" autocomplete="off" novalidate>
   <div class="eyebrow">第二章　/　2.1 + 2.2 联练</div>
@@ -96,17 +154,48 @@
   </div>
   <div class="action"><button type="submit">核对读数</button><button type="reset">清空联练</button></div>
   <p id="feedback" role="status" tabindex="-1"></p>
-  <p class="note">本次联练仅验收 2.1 和 2.2，全部数据为教学仿真。刷新或关闭页面后清空。</p>
+  <p class="note">本次联练覆盖 2.1 和 2.2。四项正确后，章末验收会记下本次结果。</p>
  </form>
 </main>
+<section id="exam" hidden tabindex="-1" aria-label="第二章验收">
+ <div class="report">
+  <div id="summary">
+   <div>第二章　/　作品验收</div>
+   <h1>夜灯做好了，怎样证明它能正常工作？</h1>
+   <p>完成六节主实验和一次读数联练，再用四道题检查设计。2.3 排故选练单独练习。点下方小节可返回实验。</p>
+   <p><strong id="progress"></strong>　进度保留在本页，刷新前可导出记录。</p>
+  </div>
+  <div id="list"></div>
+  <div id="checkpoint">
+   <a href="#check" id="to-quiz">2.1 与 2.2 联练 →</a>
+   <span>实作目标：搭出光敏检测电路，让同一电压能保持两种灯态。</span>
+  </div>
+  <form id="assess">
+   <div id="questions"></div>
+   <div class="action">
+    <button type="submit">检查设计</button>
+    <button type="button" id="export">导出记录 CSV</button>
+    <button type="reset">重答四题</button>
+   </div>
+   <p id="outcome" tabindex="-1" role="status"></p>
+   <p class="note">记录仅包含本页教学仿真与答题情况。联练和验收可以反复作答，重答四题不会抹去各节实验。</p>
+  </form>
+ </div>
+</section>
 <script src="../workbench.js"></script>
 <script>
 'use strict';
 const byId = id => document.getElementById(id);
+const lessons=['reading','divider','pulls','filter','drive','light'];
 function showLesson(){
-  const ids = ['reading','divider','check'];
+  const ids = [...lessons, 'check', 'exam', 'bias'];
   const hash = location.hash.slice(1);
   const selected = ids.includes(hash) ? hash : 'reading';
+  const night = selected==='light';
+  byId('extra').hidden = selected!=='pulls' && selected!=='bias';
+  byId('bench').hidden = !byId('extra').hidden;
+  byId('bench').textContent=night?'夜灯工作台':'330 Ω 工作台';
+  byId('bench').setAttribute('aria-label',night?'打开自动夜灯仿真工作台':'打开 330 Ω 小灯仿真工作台');
   for (const id of ids) {
     const panel = byId(id);
     panel.hidden = id !== selected;
@@ -122,7 +211,7 @@ function showLesson(){
 }
 window.addEventListener('hashchange',showLesson);
 showLesson();
-byId('bench').onclick = () => window.openLessonBench('loop',{closed:1});
+byId('bench').onclick = () => byId('light').hidden ? window.openLessonBench('loop',{closed:1}) : window.openLessonBench('night',{mv:1600,lit:0});
 const quiz = byId('quiz');
 const feedback = byId('feedback');
 // Answers use mA, kΩ and V at the precision shown on the two lesson pages.
@@ -133,6 +222,7 @@ const readings = [
   ['voltage',1.10,'两只 10 kΩ 并联后，下臂等效为 5 kΩ。按 5 ÷ (10 + 5) 重新分压。']
 ];
 function clearResult(){
+  pairPassed=false;refresh();
   feedback.className = '';
   feedback.textContent = '';
   for (const [id] of readings) {
@@ -159,10 +249,97 @@ quiz.onsubmit = event => {
       return;
     }
   }
+  pairPassed=true;refresh();
   feedback.className = 'pass';
   feedback.textContent = '四项核对通过。工作台的红灯压降较低，留给电阻的电压更大，电流随之增大。分压器接入负载后，下臂等效电阻变小，中点电压下降。';
   feedback.focus();
 };
+const titles=['认图和画图','限流和分压','按键与悬空','RC 滤波','低端驱动','自动夜灯'];
+const complete = new Set();
+let pairPassed=false, graded=false;
+const questions=[
+ ['2.3　手动按键','控制器要求按下时输入为低。按键一端接地，松开时怎样保证高电平？',
+ ['让输入端保持悬空','用 10 kΩ 把输入接到 3.30 V','用 10 kΩ 把输入接到地'],1,'按键松开后，电阻应把数字输入拉向正电源。'],
+ ['2.4　滤掉毛刺','低通电路初始为 0 V，时间常数为 1 ms。输入出现 3.30 V、宽 0.10 ms 的毛刺，结束前电容电压约多少？',
+ ['0.314 V','2.086 V','3.300 V'],0,'低通输出取电容两端。把 0.10 ms 代入 3.30 × (1 − exp(−t/τ))。'],
+ ['2.5　换成线圈','线圈上端接电源，下端接低端开关。续流二极管应该怎样跨接线圈？',
+ ['阳极接电源，阴极接开关端','串在开关与地之间','阴极接电源，阳极接开关端'],2,'开关导通时二极管反偏。断开时线圈电流仍从上向下，需经二极管返回上端。'],
+ ['2.6　复测灯态','低于或等于 1.40 V 开灯，高于或等于 1.80 V 关灯。分别从 2.20 V 和 1.10 V 回到 1.60 V，结果如何？',
+ ['两次都亮','第一次灭，第二次亮','第一次亮，第二次灭'],1,'两个方向都没有跨过下一道门限。回差区保持上一次状态，初次上电另需约定初态。']
+];
+const assess=byId('assess');
+byId('questions').innerHTML=questions.map(([title,prompt,items],i)=>
+  '<fieldset><legend>'+title+'</legend><p>'+prompt+'</p>'+
+  items.map((label,n)=>'<label><input type="radio" name="q'+i+'" value="'+n+'">'+label+'</label>').join('')+
+  '<p class="hint" id="hint'+i+'"></p></fieldset>').join('');
+byId('list').innerHTML=lessons.map((id,i)=>'<a href="#'+id+'">2.'+(i+1)+' '+titles[i]+'<span></span></a>').join('');
+const answers=()=>questions.map((q,i)=>assess.elements['q'+i].value);
+const isCorrect=(answer,i)=>answer===String(questions[i][3]);
+const countRight=()=>answers().filter(isCorrect).length;
+const passed=()=>complete.size===6 && pairPassed && graded && countRight()===4;
+function refresh(){
+  const marks=complete.size+'/6';
+  byId('score').textContent=marks;
+  byId('exam-link').setAttribute('aria-label','章末验收，实验完成 '+marks);
+  byId('progress').textContent=passed()?'✓ 第二章验收通过':'实验 '+marks+'　联练'+(pairPassed?'已通过':'待完成')+'　设计题'+(graded?' '+countRight()+'/4':'待检查');
+  lessons.forEach((id,i)=>{
+    const link=document.querySelector('.steps a[href="#'+id+'"]');
+    const entry=byId('list').children[i];
+    const done=complete.has(id);
+    link.classList.toggle('done',done);entry.classList.toggle('done',done);
+    link.setAttribute('aria-label','2.'+(i+1)+' '+titles[i]+(done?'，已完成':'，待完成'));
+    entry.querySelector('span').textContent=done?'✓ 完成':'去实验';
+  });
+  byId('to-quiz').textContent='2.1 与 2.2 联练 · '+(pairPassed?'已通过 ✓':'去核对 →');
+  byId('outcome').textContent=passed()?'验收通过。你已经用两条不同的电压路径复测了同一盏灯。现在可以导出实验记录，复盘选型和测点。':
+   !graded?'':countRight()===4?'四题正确。请完成上方未打勾的实验与联练，再回来查看结果。':'已答对 '+countRight()+' / 4 题。按题目下的提示复查。';
+}
+window.addEventListener('message',event=>{
+  if(event.data?.type!=='pulselab:chapter2:completion'||typeof event.data.done!=='boolean')return;
+  const id=lessons.find(key=>event.source && byId(key).contentWindow===event.source);
+  if (!id) return;
+  if(event.data.done)complete.add(id);else complete.delete(id);
+  refresh();
+});
+function invalidate(){
+ graded=false;
+ for(const node of document.querySelectorAll('.hint'))node.textContent='';
+ refresh();
+}
+assess.addEventListener('change',invalidate);
+assess.addEventListener('reset',invalidate);
+assess.onsubmit=event=>{
+ event.preventDefault();graded=true;
+ const choices=answers();
+ let wrong=-1;
+ choices.forEach((value,i)=>{
+   const ok=isCorrect(value,i);
+   if(!ok && wrong<0)wrong=i;
+   const hint=byId('hint'+i);
+   hint.classList.toggle('good',ok);
+   hint.textContent=ok?'✓ 正确。'+questions[i][4]:value?'再想一想。'+questions[i][4]:'请选一个答案。';
+ });
+ refresh();
+ if(wrong<0)byId('outcome').focus();
+ else {
+   const group=assess.elements['q'+wrong];
+   const target=Array.from(group).find(r=>r.checked)||group[0];
+   target.focus();target.scrollIntoView({block:'center'});
+ }
+};
+byId('export').onclick=()=>{
+ const rows=[['第二章 · 教学仿真','验收状态','读数或所选答案'],
+   ...titles.map((name,i)=>['2.'+(i+1)+' '+name,complete.has(lessons[i])?'完成':'未完成','']),
+   ['两节联练',pairPassed?'通过':'未通过',pairPassed?'3.94 mA / 4.50 mA / 1 kΩ / 1.100 V':''],
+   ...answers().map((v,i)=>[questions[i][0],!graded?'未检查':isCorrect(v,i)?'正确':'待订正',v?questions[i][2][Number(v)]:'未作答']),
+   ['整章',passed()?'通过':'未通过','仅教学仿真']];
+ const csv=rows.map(row=>row.map(value=>'"'+value.replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');
+ a.href=url;a.download='PulseLab-第二章-实验记录.csv';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+refresh();
 </script>
 </body>
 </html>

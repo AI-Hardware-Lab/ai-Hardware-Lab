@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseLab · 2.4 RC 充放电和滤波</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143639;--teal:#086956;--line:#d3e1dc;--muted:#486563;--mint:#92efc7;--gold:#ffcd82}
+body{margin:0;background:#f3f6f2;color:var(--ink);font:15px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+main{width:min(1120px,95%);margin:20px auto}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(23px,3vw,31px);line-height:1.35}
+h2{font-size:20px;line-height:1.5}
+h3{font-size:15px;margin:15px 0 6px}
+button,input,select{font:inherit;line-height:1.4;color:inherit;min-width:0;min-height:44px}
+button,select{font-size:14px;font-weight:600;background:#fff;border:1px solid #b1c9bf;border-radius:10px;cursor:pointer;padding:7px 11px}
+button:enabled:hover,select:hover{border-color:var(--teal);background:#edf9f1}
+button[aria-pressed=true],button.primary,button[aria-pressed=true]:hover,button.primary:hover{color:white;border-color:var(--teal);background:var(--teal)}
+button:disabled{opacity:.56;cursor:default}
+:focus-visible{outline:3px solid #dc8723;outline-offset:3px}
+[hidden]{display:none!important}
+.row,.options,.heading,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.heading,.row{justify-content:space-between}
+.heading{margin-bottom:16px}
+.eyebrow{font-weight:700;font-size:13px;color:var(--teal);letter-spacing:.07em}
+nav{border-radius:12px;gap:3px;padding:4px;background:#e0eae4}
+nav button{flex:1 0 auto;padding:7px 12px;border:none;background:transparent;color:var(--muted)}
+nav [aria-current]{background:white;box-shadow:0 1px 5px #0a3f321a;color:var(--teal)}
+.options>*{flex:1 1 auto}
+.grid{display:grid;grid-template-columns:1.06fr 1fr;gap:18px;align-items:start}
+.grid>*{min-width:0}
+figure{background:#102f36;border-radius:18px;color:white;padding:14px 18px 17px}
+figcaption{font-size:14px;font-weight:600}
+figure button{background:#204750;color:#ecfaf4;border-color:#57777d;padding:6px 10px}
+figure button:enabled:hover,figure button[aria-pressed=true]{background:#baf4de;color:#103831}
+figure button:focus-visible{outline-color:var(--gold)}
+svg{display:block;width:100%;font:600 14px system-ui,sans-serif;fill:#e7f8f1}
+#circuit{max-height:194px}
+#scope{max-height:209px;overflow:visible}
+#scope text{fill:#bad4d2;font:14px Consolas,monospace}
+.wire{fill:none;stroke:#badfdb;stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round}
+.a{color:var(--gold);fill:var(--gold)}
+.b{color:var(--mint);fill:var(--mint)}
+#charge{max-width:100%;font:600 14px/1.5 Consolas,monospace}
+.legend{border-top:1px solid #3a575f;padding-top:10px;font-size:14px}
+.legend b:before{content:"";display:inline-block;width:19px;border-top:3px solid currentColor;margin:0 6px 4px 0}
+.legend .a:before{border-top-style:dashed}
+#meter button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:15px;flex-wrap:wrap}
+#meter output{font:600 18px/1.4 Consolas,monospace}
+#meter button[aria-pressed=true] output{color:var(--ink)}
+.controls{display:flex;align-items:center;gap:12px;margin:8px 0}
+#cursor{margin:0;flex:1;accent-color:#8de9c9;cursor:pointer}
+#moment{font:600 15px Consolas,monospace}
+.darknote{font-size:13px;color:#c3dada}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:20px}
+#reset{color:var(--teal);padding:6px;border-color:transparent}
+#intro{color:var(--muted);margin:6px 0 14px}
+#params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:14px;font-weight:600}
+select{width:100%;display:block;margin:3px 0}
+#constant{font-weight:600;color:var(--teal);margin-top:6px}
+#question{margin-top:16px}
+#note{padding:12px 14px;margin-top:14px;border-radius:10px;background:#eef5f3;font-size:14px}
+#note.good,.ok{color:#075846;background:#e1f5ec}
+#note.warn{color:#804211;background:#fff2d9}
+#next{margin-top:12px;width:100%}
+#records{margin-top:16px}
+#records h2{font-size:17px}
+#records .cases{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:10px 0}
+.case{padding:9px 13px;border:1px solid var(--line);border-radius:12px}
+.case b,.case span{display:block}
+.case span{font:600 20px/1.5 Consolas,monospace}
+small,footer,.hint{font-size:13px;color:var(--muted)}
+details{margin-top:12px}
+summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--teal);padding:8px 0}
+details p{margin:7px 0}
+footer{margin-top:10px}
+#fault select{margin:6px 0}
+#fault p{margin:8px 0}
+#fault .options{margin-top:6px}
+@media(max-width:900px){
+ .panel,figure{padding:14px}.grid{gap:12px}#meter button{display:grid;justify-items:center;justify-content:center}
+}
+@media(max-width:760px){
+ main{max-width:560px;width:calc(100% - 22px);margin:12px auto}
+ nav{width:100%}nav button{padding:7px 3px}
+ .grid{display:flex;flex-direction:column}.grid>*{width:100%}#guide{order:-1}
+ .heading{margin-bottom:10px}
+}
+@media(max-width:410px){
+ .panel,figure{padding:12px}button,select{padding:7px}h2{font-size:18px}
+ .legend{font-size:13px;gap:4px}.legend b:before{width:10px;margin-right:4px}
+ #charge{font-size:13px}#records .cases{grid-template-columns:1fr}
+ #moment{font-size:14px}#meter output{font-size:17px}.controls{gap:7px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="heading">
+ <div><p class="eyebrow">第二章　/　2.4　·　仿真实验</p><h1>RC 充放电和滤波</h1></div>
+ <nav aria-label="实验步骤"><button data-stage="0">1 滤毛刺</button><button data-stage="1">2 换测点</button><button data-stage="2">3 查错线</button></nav>
+</div>
+<div class="grid">
+ <section class="panel" id="guide">
+  <div class="row"><h2 id="task"></h2><button id="reset">重置</button></div>
+  <p id="intro"></p>
+  <div id="params">
+   <label>电阻 R<select id="r"><option value="1">1 kΩ</option><option value="10" selected>10 kΩ</option><option value="47">47 kΩ</option></select></label>
+   <label>电容 C<select id="c"><option value="10">10 nF</option><option value="100" selected>100 nF</option><option value="1000">1 μF</option></select></label>
+  </div>
+  <p id="constant"></p>
+  <div id="source">
+   <h3>输入 A · 两次独立试验</h3>
+   <div class="options"><button data-source="pulse">短毛刺 · 0.10 ms</button><button data-source="held">持续高 · 读 2 ms</button></div>
+  </div>
+  <div id="study" hidden>
+   <h3>将要测的器件接在 B 与地之间</h3>
+   <div class="options"><button data-mode="low">取电容两端 · 低通</button><button data-mode="high">取电阻两端 · 高通</button></div>
+   <h3>从稳态开始，测一次时间常数后</h3>
+   <div class="options"><button data-source="rise">0 → 3.3 V 充电</button><button data-source="fall">3.3 → 0 V 放电</button></div>
+  </div>
+  <div id="prediction">
+   <h3 id="question"></h3>
+   <div id="guesses" class="options"><button id="neg" data-guess="neg">负电压</button><button data-guess="low">0 至不足 1.65 V</button><button id="positive" data-guess="high">至少 1.65 V</button></div>
+  </div>
+  <div id="fault" hidden>
+   <h3>哪种接法符合两点读数？</h3>
+   <div class="options"><button data-cause="off">输入没升高</button><button data-cause="short">B 短接地</button><button data-cause="swap">R 和 C 对调</button></div>
+   <div id="rewire" hidden>
+    <h3>从空白图重接低通</h3>
+    <label>从 A 到 B 串接<select id="first"><option value="">选择器件</option><option value="R">电阻 R</option><option value="C">电容 C</option></select></label>
+    <label>从 B 到地接<select id="second"><option value="">选择器件</option><option value="C">电容 C</option><option value="R">电阻 R</option></select></label>
+    <button id="repair">接好，准备复测</button>
+   </div>
+  </div>
+  <div id="note" role="status"></div>
+  <button class="primary" id="next" hidden></button>
+ </section>
+ <figure>
+  <figcaption class="row"><span id="topology"></span><button id="toggle">看实物接法</button></figcaption>
+  <svg id="circuit" viewBox="0 0 400 164" role="img"></svg>
+  <div class="legend row"><b class="a">输入 A</b><b class="b">输出 B</b><span id="charge"></span></div>
+  <svg id="scope" viewBox="0 0 400 175" role="img" aria-label="输入与输出波形，横轴时间单位毫秒，纵轴电压单位伏"></svg>
+  <div class="controls">
+   <button id="play">慢放</button>
+   <input id="cursor" type="range" min="0" max="1000" value="0" aria-label="波形时间游标">
+   <output id="moment" for="cursor"></output>
+   <button id="snap">回读点</button>
+  </div>
+  <div id="meter" class="options">
+   <button id="probeA">测 A <output id="va" class="a">— V</output></button>
+   <button id="probeB">测 B <output id="vb" class="b">— V</output></button>
+  </div>
+  <p class="darknote" id="ref">示波器仿真 · 两通道均以 GND 为参考</p>
+ </figure>
+</div>
+<section id="records" class="panel">
+ <h2 id="resultTitle"></h2>
+ <div class="cases" id="results"></div>
+ <p id="explain"></p>
+ <details>
+  <summary>怎样算充放电和截止频率？</summary>
+  <p>τ 读作「陶」，是电容完成剩余电压变化约 63.2% 所需的时间。用 kΩ 乘 nF 得到 μs，再除以 1000 换成 ms。</p>
+  <p id="formula"></p>
+  <p>放电时让输入回到 0 V，电流经电阻流回信号源。若直接拔掉信号线，放电路径可能消失。高通取电阻两端电压，B = A − 电容电压，下降沿会出现负脉冲。</p>
+  <p id="freq"></p>
+ </details>
+</section>
+<footer>理想阶跃、无负载、一阶 RC 仿真。所有读数均为计算值。题中门限仅用于练习，真实输入端的负压限制、保护和阻抗需另行核对。</footer>
+</main>
+<script id="model">
+'use strict';
+const RC = (() => {
+ const V=3.3, width=.1, deadline=2;
+ const tau=(r,c)=>r*c/1000;
+ function sample(tau,source,mode,t){
+   const dropping=source==='fall', after=source==='pulse'&&t>width;
+   const a=dropping||after?0:V;
+   let cap;
+   if(dropping)cap=V*Math.exp(-t/tau);
+   else if(after)cap=V*(-Math.expm1(-width/tau))*Math.exp(-(t-width)/tau);
+   else cap=V*(-Math.expm1(-t/tau));
+   return {a,b:mode==='low'?cap:a-cap,cap};
+ }
+ const target=(tau,source)=>source==='pulse'?width:source==='held'?deadline:tau;
+ const band=x=>x<0?'neg':x<1.65?'low':'high';
+ const pass=(source,b)=>source==='pulse'?b<.8:b>=2;
+ return {V,width,deadline,tau,sample,target,band,pass};
+})();
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=sel=>Array.from(document.querySelectorAll(sel));
+const controls=(field,fn)=>all('[data-'+field+']').forEach(b=>b.onclick=()=>fn(b.dataset[field]));
+const pressed=(field,val)=>all('[data-'+field+']').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[field]===val)));
+const show=(id,on)=>$(id).hidden=!on;
+const text=(id,val)=>$(id).textContent=val;
+const fmt=(x,n=3)=>Number(x.toFixed(n)).toFixed(n);
+const volts=x=>fmt(x)+' V';
+const label={pulse:'短毛刺',held:'持续高',rise:'充电',fall:'放电',low:'低通',high:'高通'};
+const modes=['low-rise','low-fall','high-rise','high-fall'];
+let stage,source,mode,tau,target,limit,t,guess,seen,playing,real,repair,rewiring,record,done,latest,focusPoint;
+const cLabel=()=>+$('c').value===1000?'1 μF':$('c').value+' nF';
+const rLabel=()=>$('r').value+' kΩ';
+function note(msg,style=''){
+ text('note',msg);
+ $('note').className=style;
+}
+function at(time){return RC.sample(tau,source,mode,time)}
+function focus(id){
+ $(id).focus({preventScroll:true});
+ $(id).scrollIntoView({block:'nearest'});
+}
+function mark(){
+ all('[data-stage]').forEach((b,i)=>{
+  b.textContent=(done[i]?'✓ ':i+1+' ')+['滤毛刺','换测点','查错线'][i];
+  if(stage===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+ });
+ if(done.every(Boolean))document.documentElement.dataset.complete='true';
+}
+function part(kind,x,y,turn){
+ let shape;
+ if(!kind)shape='<rect x="-28" y="-11" width="56" height="22" rx="4" stroke-dasharray="4 4" class="wire"/>';
+ else if(kind==='R'){
+   const bands={1:['#945125','#121719','#d84232'],10:['#945125','#121719','#f9861d'],47:['#ffe94a','#8350ba','#f9861d']}[$('r').value];
+   shape=real?'<rect x="-27" y="-10" width="54" height="20" rx="8" fill="#f5dcad"/>'+
+       [...bands,'#c59927'].map((color,i)=>'<rect x="'+[-19,-10,-1,15][i]+'" y="-10" width="5" height="20" fill="'+color+'"/>').join(''):
+       '<rect x="-27" y="-9" width="54" height="18" fill="#214a51" stroke="#b9e8e3" stroke-width="2.5"/>';
+ }else{
+   shape=real?'<rect x="-17" y="-12" width="34" height="24" rx="8" fill="#dc984c"/><path d="M-28 0H-17M17 0H28" class="wire"/>':
+    '<path d="M-28 0H-5M5 0H28M-5 -16V16M5 -16V16" class="wire"/>';
+ }
+ return '<g transform="translate('+x+' '+y+') rotate('+(turn?90:0)+')">'+shape+'</g>';
+}
+function circuit(){
+ const before=mode==='low'?'R':'C', after=mode==='low'?'C':'R';
+ const series=rewiring?$('first').value:before, shunt=rewiring?$('second').value:after;
+ const name=k=>k==='R'?'R · '+rLabel():k==='C'?'C · '+cLabel():'待接';
+ const a=focusPoint==='A', b=focusPoint==='B';
+ const fig=$('circuit');
+ fig.setAttribute('aria-label','A 经'+name(series)+' 到 B。B 经'+name(shunt)+' 到地。');
+ fig.innerHTML='<path class="wire" d="M32 51H106 M160 51H360 M240 51V72 M240 126V143 M222 143H258M228 150H252M235 157H245"/>'+
+   '<circle cx="240" cy="51" r="4" fill="#bbdeda"/>'+part(series,133,51,false)+part(shunt,240,99,true)+
+   '<text x="133" y="23" text-anchor="middle">'+name(series)+'</text><text x="269" y="105">'+name(shunt)+'</text>'+
+   '<text x="270" y="150">GND</text>'+
+   '<text class="a" x="32" y="27" text-anchor="middle">A</text><text class="b" x="360" y="27" text-anchor="middle">B</text>'+
+   '<circle class="a" cx="32" cy="51" r="6"/><circle class="b" cx="360" cy="51" r="6"/>'+
+   (a||b?'<circle cx="'+(a?32:360)+'" cy="51" r="12" fill="none" stroke="white" stroke-width="2"/>':'')+
+   '<text x="22" y="100" id="state"></text><rect x="22" y="114" width="144" height="10" rx="4" fill="#335761"/>'+
+   '<rect x="22" y="114" width="0" height="10" rx="4" fill="#92efc7" id="fill"/>'+
+   '<text x="22" y="147" id="capVolts"></text><path id="direction" fill="#ffcd82"/>';
+ text('topology',rewiring?'重接 · A → B → 地':stage===2&&!repair?'待查电路 · 3.3 V':mode==='low'?'低通 · 测电容两端':'高通 · 测电阻两端');
+ text('toggle',real?'看电路符号':'看实物接法');
+ $('toggle').setAttribute('aria-pressed',String(real));
+}
+function xy(time,v){
+ const x=58+time/limit*325;
+ const minus=mode==='high'&&source==='fall';
+ const y=(minus?78:137)-v*(minus?16:35);
+ return [x,y];
+}
+function graph(){
+ const old=source==='fall'?3.3:0,minus=mode==='high'&&source==='fall';
+ const times=[0,target,limit];
+ for(let i=1;i<=300;i++)times.push(limit*i/300);
+ // Include samples near the edges even when tau is tiny compared with the window.
+ for(let i=1;i<=100;i++){
+   times.push(tau*i/10);
+   if(source==='pulse')times.push(RC.width+tau*i/10);
+ }
+ if(source==='pulse')times.push(RC.width+1e-8);
+ const ts=[...new Set(times.filter(n=>n<=limit))].sort((a,b)=>a-b);
+ function trace(k,color){
+   const pre=k==='b'&&mode==='high'?0:old;
+   const path='M34 '+xy(0,pre)[1]+'H58'+ts.map(n=>'L'+xy(n,at(n)[k]).join(' ')).join('');
+   return '<path fill="none" stroke="'+color+'" stroke-width="2.8" '+(k==='a'?'stroke-dasharray="6 4"':'')+' d="'+path+'"/>';
+ }
+ let s='';
+ for(const n of (minus?[3.3,0,-3.3]:[3.3,1.65,0])){
+   const y=xy(0,n)[1];
+   s+='<path d="M34 '+y+'H383" stroke="#487077"/><text x="30" text-anchor="end" y="'+(y+5)+'">'+n+'</text>';
+ }
+ for(let i=0;i<=4;i++){
+   const x=xy(i*limit/4,0)[0];
+   s+='<path d="M'+x+' 14V138" stroke="#34575c"/>';
+   if(i%2===0)s+='<text x="'+x+'" y="159" text-anchor="'+(i===4?'end':'middle')+'">'+Number((limit*i/4).toFixed(4))+(i===4?' ms':'')+'</text>';
+ }
+ if(stage===0){
+   const threshold=source==='pulse'?.8:2;
+   const y=xy(0,threshold)[1];
+   s+='<path d="M34 '+y+'H383" stroke="#ddb1eb" stroke-dasharray="3 5"/><text x="380" y="'+(y-4)+'" text-anchor="end">'+threshold+' V</text>';
+ }
+ s+=trace('a','#ffcd82');
+ if(seen.B)s+=trace('b','#92efc7');
+ s+='<path id="cursorLine" stroke="#e7f3f4" stroke-width="1.3"/><circle id="dotA" r="4.5" fill="#ffcd82"/><circle id="dotB" r="4.5" fill="#92efc7"/>';
+ $('scope').innerHTML=s;
+}
+function frame(){
+ const v=at(t), [x,ya]=xy(t,v.a),yb=xy(t,v.b)[1];
+ for(const [p,y] of [['A',ya],['B',yb]]){
+  $('dot'+p).setAttribute('cx',x);
+  $('dot'+p).setAttribute('cy',y);
+  $('dot'+p).setAttribute('visibility',seen[p]?'visible':'hidden');
+  text('v'+p.toLowerCase(),seen[p]?volts(p==='A'?v.a:v.b):'— V');
+ }
+ $('cursorLine').setAttribute('d','M'+x+' 10V140');
+ $('cursor').value=Math.round(t/limit*1000);
+ const time=Number(t.toFixed(5))+' ms';
+ $('cursor').setAttribute('aria-valuetext',time);
+ text('moment',time);
+ const delta=v.a-v.cap;
+ const active=seen.B&&Math.abs(delta)>.0005;
+ text('state',!seen.B?'电容电压':!active?'接近稳态':delta>0?'正在充电':'正在放电');
+ text('capVolts',seen.B?volts(v.cap):'等待测 B');
+ $('fill').setAttribute('width',seen.B?v.cap/3.3*144:0);
+ $('direction').setAttribute('d',!active?'':delta>0?'M180 45L193 51L180 57Z':'M193 45L180 51L193 57Z');
+ text('charge',seen.B?'I = '+fmt(delta/+$('r').value,3)+' mA':'电压 / V');
+ text('ref',source==='pulse'&&t===target?'示波器仿真 · 共地，读毛刺结束前一瞬':'示波器仿真 · A、B 均对 GND，电流向右为正');
+}
+function stop(){
+ if(playing)cancelAnimationFrame(playing);
+ playing=0;text('play','慢放');
+}
+function snap(){
+ stop();t=target;frame();
+}
+$('play').onclick=()=>{
+ if(playing){stop();return}
+ if(t>=limit||t===target)t=0;
+ const initial=t,start=performance.now();
+ function tick(now){
+   t=Math.min(limit,initial+Math.max(0,now-start)/5500*limit);
+   frame();if(t<limit)playing=requestAnimationFrame(tick);else stop();
+ }
+ text('play','暂停');playing=requestAnimationFrame(tick);
+};
+$('snap').onclick=snap;
+$('cursor').oninput=()=>{stop();t=limit*+$('cursor').value/1000;frame()};
+$('toggle').onclick=()=>{real=!real;circuit();frame()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function controlsState(){
+ const open=!!guess&&!rewiring, both=seen.A&&seen.B;
+ for(const id of ['probeA','probeB'])$(id).disabled=!open;
+ for(const id of ['cursor','snap','play'])$(id).disabled=!both;
+ for(const p of ['A','B'])$('probe'+p).setAttribute('aria-pressed',String(!!seen[p]));
+ show('prediction',!rewiring);
+ show('fault',stage===2&&both&&!repair||rewiring);
+ show('rewire',rewiring);
+ for(const b of all('[data-cause]'))b.disabled=rewiring;
+}
+function records(){
+ const keys=stage===0?['pulse','held']:stage===1?modes:['before','after'];
+ const entries=record[stage];
+ text('resultTitle',['同一组 R、C 能同时过关吗？','同一时刻，电压分到哪里？','修复前后 · 同样的 1 ms'][stage]);
+ $('results').innerHTML=keys.map(key=>{
+  const item=entries[key];
+  const good=item&&(stage!==0||RC.pass(key,item.b));
+  const title=stage===0?label[key]+' · '+(key==='pulse'?'0.10 ms 前':'2 ms'):stage===1?key.split('-').map(k=>label[k]).join(' · '):key==='before'?'错接':'复测';
+  return '<div class="case '+(good&&key!=='before'?'ok':'')+'"><b>'+title+'</b><span>B '+(item?volts(item.b):'— V')+'</span>'+
+   '<small>'+(item?'A '+volts(item.a)+(stage===0?(good?' · 通过':' · 未通过'):''):'待测 A 和 B')+'</small></div>';
+ }).join('');
+ text('explain',stage===0?'先把电容调到 10 nF，再换成 1 μF。前者容易放过毛刺，后者可能连真信号也跟不上。每次只改一个量，比较两项读数。':
+ stage===1?'低通保留稳定电平，高通突出变化。两种接法的 B 相加等于同一时刻的 A。对比放电时的两条波形，想一想电容电压为什么不会突变。':
+ '把输入固定为从 0 V 跳至 3.3 V。只有接回正确的低通电路，再用同一时刻的 A、B 读数验证，才算完成排故。');
+ text('formula','本组 τ = '+rLabel()+' × '+cLabel()+' = '+tau+' ms。电容从零充电时，电压为 3.3 × (1 − e⁻ᵗ⁄τ) V。从 3.3 V 放电时，电压为 3.3 × e⁻ᵗ⁄τ V。t 与 τ 都用 ms。');
+ text('freq','正弦信号的截止频率 f = 1 / (2πRC) ≈ '+Number((1000/(2*Math.PI*tau)).toFixed(2))+' Hz。此处两种接法的输出幅值均约为输入的 70.7%。');
+}
+
+function refresh(){
+ stop();seen={};guess='';focusPoint='';
+ tau=RC.tau(+$('r').value,+$('c').value);
+ target=RC.target(tau,source);
+ limit=source==='pulse'?.5:source==='held'?4:tau*5;
+ t=target;
+ pressed('source',source);pressed('mode',mode);pressed('guess','');pressed('cause','');
+ show('next',false);
+ text('constant','时间常数 τ = '+rLabel()+' × '+cLabel()+' = '+tau+' ms');
+ text('question',stage===2&&!repair?'先按正确的低通预测，1 ms 后 B 是多少？':
+   '先猜，'+(source==='pulse'?'毛刺结束前':source==='held'?'持续高电平 2 ms 后':tau+' ms 后')+' B 是多少？');
+ note('选一个电压范围，再测 A、B 两点。选错也可以用波形验证。');
+ controlsState();circuit();graph();frame();records();mark();
+}
+function enter(n){
+ stage=n;
+ if(n===2){
+   $('r').value='10';$('c').value='100';
+ }else{
+   $('r').value=latest.r;$('c').value=latest.c;
+ }
+ rewiring=false;
+ mode=n===2&&!repair?'high':'low';
+ source=n===0?'pulse':'rise';
+ text('task',['让按键不误触发','换个位置看波形','按下去，信号却消失了'][n]);
+ text('intro',[
+  '一次 3.3 V 的短毛刺不该触发按键。要求 B 在 0.10 ms 毛刺期间低于 0.80 V，持续高电平 2 ms 时至少有 2.00 V。两次都从电容放空开始。',
+  '电阻、电容换位后，示波器仍测 B 对地。充电前电容已放空，放电前已充到 3.3 V。分别测两种接法的充电与放电，共四组。',
+  repair?'已改回低通。用相同输入、相同时间再量两个点，核对 B 的变化。':
+  '本来要做低通。输入从 0 V 升到 3.3 V 后一直保持，输出 B 却慢慢回落。先按设计猜，再用两点读数判断接错了哪里。'
+ ][n]);
+ show('params',n!==2);show('source',n===0);show('study',n===1);
+ show('neg',n===1);
+ refresh();
+}
+function pickSource(s){
+ source=s;refresh();
+}
+function config(){
+ latest={r:$('r').value,c:$('c').value};
+ record[0]={};record[1]={};refresh();
+}
+$('r').onchange=config;
+$('c').onchange=config;
+controls('stage',n=>enter(+n));
+controls('mode',m=>{mode=m;refresh()});
+controls('source',pickSource);
+controls('guess',g=>{
+ guess=g;pressed('guess',g);
+ if(seen.A&&seen.B){feedback();return}
+ note('预测已选。把示波器参考线接 GND，分别测 A 输入和 B 输出。');
+ controlsState();focus(seen.A?'probeB':'probeA');
+});
+function stepLabel(){
+ if(stage===0)return done[0]?'换测点，比较高通':'测另一种输入';
+ if(stage===1)return done[1]?'到错接电路排故':'测下一种接法';
+ const pending=done.findIndex(v=>!v);
+ return pending===-1?'回到滤毛刺':pending===0?'继续滤毛刺':'继续换测点';
+}
+function feedback(){
+ const v=at(target), predicted=RC.band(v.b)===guess;
+ const msg=(predicted?'预测吻合。':'和预测不同。')+'读点 A 为 '+volts(v.a)+'，B 为 '+volts(v.b)+'。';
+ let next=false;
+ if(stage===0){
+  const book=record[0];book[source]=v;
+  const ok=RC.pass(source,v.b);
+  const pair=book.pulse&&book.held;
+  const pass=pair&&RC.pass('pulse',book.pulse.b)&&RC.pass('held',book.held.b);
+  if(pass)done[0]=true;
+  next=!!pass||!pair;
+  let why=source==='pulse'?(ok?'毛刺结束前，电容还来不及充到门限。':'毛刺期间已达到门限，试着增大 R 或 C。'):
+   (ok?'真信号能及时达到要求。':'电容充得太慢，试着减小 R 或 C。');
+  if(pair&&!pass)why=!RC.pass('pulse',book.pulse.b)?'毛刺超过允许范围。增大 R 或 C，再测两组。':'真信号响应太慢。减小 R 或 C，再测两组。';
+  note(msg+why+(pass?' 两项都通过。':'')+' 可拖动游标或慢放。',pass||ok&&!pair?'good':'warn');
+ }else if(stage===1){
+  record[1][mode+'-'+source]=v;
+  if(modes.every(k=>record[1][k]))done[1]=true;
+  const why=mode==='low'?(source==='rise'?'电容充到终值约 63.2%。':'电容还保留起始电压的 36.8%。'):
+    (source==='rise'?'电阻分到剩余的 36.8%，继续等会趋近 0 V。':'A 已降到 0 V。电容两端仍有正电压，B 因此低于地电位。');
+  note(msg+why+(modes.every(k=>record[1][k])?' 四组测量完成。':''),predicted?'good':'warn');
+  next=true;
+ }else if(!repair){
+  record[2].before=v;
+  note('按低通设计应为 2.086 V。实际 A 为 '+volts(v.a)+'，B 为 '+volts(v.b)+'。慢放观察 B 的趋势，选择符合读数的接法。','warn');
+ }else{
+  record[2].after=v;done[2]=true;next=true;
+  note(msg+'同一时刻 B 从 1.214 V 变为 2.086 V，随后继续上升。复测通过。'+(done.every(Boolean)?' 本节三个实验全部完成。':''),'good');
+ }
+ mark();records();controlsState();
+ show('next',next);text('next',stepLabel());
+}
+function probe(point){
+ focusPoint=point;seen[point]=true;
+ circuit();snap();controlsState();
+ if(seen.A&&seen.B){
+  feedback();
+  if(matchMedia('(max-width:760px)').matches)$('note').scrollIntoView({block:'nearest'});
+ }else note('已测 '+point+'，再测 '+(point==='A'?'B':'A')+'。');
+}
+$('probeA').onclick=()=>probe('A');
+$('probeB').onclick=()=>probe('B');
+controls('cause',k=>{
+ pressed('cause',k);
+ if(k==='off')return note('A 是 3.300 V，输入已升高。再看 B 的变化方向。','warn');
+ if(k==='short')return note('如果 B 短接地，应该始终是 0 V，和 1.214 V 不符。','warn');
+ rewiring=true;stop();t=target;seen={};focusPoint='';
+ $('first').value=$('second').value='';
+ note('找到了，原来测的是电阻两端。要让 B 跟着电容电压变化，两件器件该怎么排？','good');
+ controlsState();circuit();graph();frame();focus('first');
+});
+$('first').onchange=$('second').onchange=()=>{circuit();frame()};
+$('repair').onclick=()=>{
+ const a=$('first').value,b=$('second').value;
+ if(!a||!b||a===b)return note('两处各放一个器件，一只电阻和一只电容。','warn');
+ if(a!=='R')return note('这仍然是高通。B 对地应当读到电容两端电压。','warn');
+ repair=true;enter(2);focus('positive');
+};
+$('next').onclick=()=>{
+ if(stage===0){
+   if(done[0])enter(1);else pickSource(source==='pulse'?'held':'pulse');
+ }else if(stage===1){
+   const key=modes.find(k=>!record[1][k]);
+   if(!key||done[1])enter(2);else{[mode,source]=key.split('-');refresh()}
+ }else enter(done.findIndex(v=>!v)===1?1:0);
+ focus('positive');
+};
+function reset(){
+ delete document.documentElement.dataset.complete;
+ real=false;repair=false;record=[{},{},{}];done=[false,false,false];
+ latest={r:'10',c:'100'};
+ document.querySelector('details').open=false;enter(0);
+}
+$('reset').onclick=reset;
+reset();
+</script>
+<script>
+(() => {
+  if (parent === window) return;
+  const root = document.documentElement;
+  const notify = () => parent.postMessage({type:'pulselab:chapter2:completion',done:root.dataset.complete==='true'},'*');
+  new MutationObserver(notify).observe(root,{attributes:true,attributeFilter:['data-complete']});
+  notify();
+})();
+</script>
+</body>
+</html>

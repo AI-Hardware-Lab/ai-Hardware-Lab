@@ -11,7 +11,7 @@
 | 2.6 浏览器验收（两种初态/边界/两路回到 1600 mV/反复移动/重置） | **组合实跑通过** | 同上；含 1400/1800 等号、1396/1404 与 1796/1804 邻近值、键盘 Home/End/←/→ 只读核对 |
 | 断网桌面 1440×960 / 窄屏 390×844、切小节重做、键盘、提示与反馈、旧版进度隔离 | **组合实跑通过** | 同上；旧版键 `pulselab:lessons:v2`、`pulselab:workbook:v2`、`pulselab:workspace:1` 用合成值种入并核对原样，外部请求与页面错误均为 0 |
 | 目录规划（`curriculum.md` 的 3.5 通信专题、4.5 布线、5.5 排故） | **规划文本已核** | `start-logic.test.cjs` 对 `curriculum.md` 结构检查；样章合入后实跑通过 |
-| 六章目录静态契约（`directory.test.cjs`） | **组合实跑通过（1 项）** | 37 节、第一章七节与章末验收、三个工作台各两处入口、3 个通信专题、工程入口及电容页回链 |
+| 六章目录静态契约（`directory.test.cjs`） | **组合实跑通过（1 项）** | 37 节、第一章七节与第二章六节、两章验收、三个原工作台各两处入口、3 个通信专题、工程入口及电容页回链 |
 | 六章目录浏览器验收（`directory-ui.cjs`） | **组合实跑通过（4 场景）** | 目录结构、原两节跳转、电容实验、工程库往返。电容和工程库另测 320 像素宽度 |
 
 ## 独立复算（节选自 `reference-model.cjs`）
@@ -64,7 +64,7 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 
 `directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
 
-- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。第二章 2.1、2.2 和 2.6 已开放，2.1 与 2.2 另有联练。其余 27 节为 `lesson--planned`。
+- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。第二章 2.1 至 2.6 均有实验，保留 2.6 原试学与工作台，另有两节联练和作品验收。其余 24 节为 `lesson--planned`。
 - 电容实验核对 100 ms 两种容量的读数、299/300 ms 断开及 499/500 ms 放电边界、暂停、重置、夜灯有效容量选型与两条返回路径。
 - 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。

@@ -2,9 +2,9 @@
 
 [确认版目录](curriculum.md) · [课程讨论 #33](https://github.com/AI-Hardware-Lab/ai-Hardware-Lab/issues/33)
 
-保留 `lab-next/` 的目录结构，解压后用浏览器打开[六章目录](directory/index.html)。先选 **1.1 认识电阻**，接着试 [1.2 电容充放电](teaching/capacitor.html)，再从 **2.1 认图和画图** 逐步走到 **2.6 自动夜灯**。也可进入[第一章七节实验](chapter1/index.html#1)，测完每节两组读数，再做[章末验收](chapter1/index.html#8)。第二章开放 [2.1 认图和画图](chapter2/index.html#reading)、[2.2 限流和带载分压](chapter2/index.html#divider) 和 2.6。可在[两节联练](chapter2/index.html#check)里比较固定压降估算和工作台仿真，排查错装负载。切换 2.1、2.2 与联练保留本页输入，刷新或离开页面后清空。目录共开放十节，其余 27 节仅展示规划。教师可对照[讲解和独立复测](teaching/README.md)备课。
+保留 `lab-next/` 的目录结构，解压后用浏览器打开[六章目录](directory/index.html)。先选 **1.1 认识电阻**，接着试 [1.2 电容充放电](teaching/capacitor.html)，再从 **2.1 认图和画图** 逐步走到 **2.6 自动夜灯**。也可进入[第一章七节实验](chapter1/index.html#1)，测完每节两组读数，再做[章末验收](chapter1/index.html#8)。[第二章六节实验](chapter2/index.html#reading)依次练习识图接线、带载分压、按键、RC 滤波、低端驱动和自动夜灯。可在[两节联练](chapter2/index.html#check)核对四项读数，再到[章末验收](chapter2/index.html#exam)检查完成状态并导出记录。第二章只保留当前页面的记录，刷新前请导出。目录共开放十三节，其余 24 节仅展示规划。教师可对照[讲解和独立复测](teaching/README.md)备课。
 
-离线使用请解压整个项目，再双击 [六章目录](directory/index.html)。工作台使用同级 `sim/` 下的仿真器和项目根目录的元件助手脚本。切换小节会重做目标演示，请先记下读数。
+离线使用请解压整个项目，再双击 [六章目录](directory/index.html)。工作台使用同级 `sim/` 下的仿真器和项目根目录的元件助手脚本。原试学页切换时会重做演示。第二章内切换实验可保留本页记录，详见[第二章实验与单页打包](chapter2/README.md)。
 
 ## 从演示进入仿真工作台
 
