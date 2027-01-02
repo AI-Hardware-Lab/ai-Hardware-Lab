@@ -4,7 +4,7 @@
 //   NODE_PATH=<playwright 所在 node_modules> node lab-next/qa/directory-ui.cjs
 // 可选：LAB_NEXT_DIR=<directory/index.html 路径> 覆盖目录位置；LAB_NEXT_SAMPLE=<index.html 路径> 覆盖样章位置。
 // 目录未提供时显式 SKIP（exit 0，不计为通过，也不需要 Playwright）；目录存在但缺少约定结构或链接时 FAIL（exit 1）。
-// 第一、二章与 3.1 可试学，其余 23 节规划中且无交互入口；
+// 第一、二章与 3.1、3.2 可试学，其余 22 节规划中且无交互入口；
 // 3.5 含 RS-485 与 CAN 专题，4.5 标布线练习，5.5 标排故练习；不伪造进度，不读写浏览器存储。
 const fs = require('node:fs');
 const path = require('node:path');
@@ -192,8 +192,8 @@ async function structureScenario(url) {
       const open = info.lessons.filter(l => l.open);
       const planned = info.lessons.filter(l => l.planned);
       assert.equal(info.lessons.length, 37);
-      assert.deepEqual(open.map(l => l.id), ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '3.1']);
-      assert.equal(planned.length, 23);
+      assert.deepEqual(open.map(l => l.id), ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '3.1', '3.2']);
+      assert.equal(planned.length, 22);
       for (const lesson of open) {
         assert.equal(lesson.status, '可试学', lesson.id + ' 应标为可试学');
         assert.ok(lesson.links.length >= 1, lesson.id + ' 应提供试学链接');
@@ -210,7 +210,7 @@ async function structureScenario(url) {
       assert.equal(info.anchors.filter(h => h === gateway).length, 1);
       const chapterLinks = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
       const capacitor = '../teaching/capacitor.html';
-      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', capacitor]);
+      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../chapter3/system/index.html', '../index.html#loop', '../index.html#night', capacitor, '../teaching/first-light/index.html']);
       assert.deepEqual(info.lessons.find(l => l.id === '1.2').links, [capacitor, chapterLinks[1]]);
       assert.equal(info.anchors.filter(h => h === capacitor).length, 2);
       const l11 = info.lessons.find(l => l.id === '1.1');
@@ -220,13 +220,13 @@ async function structureScenario(url) {
       assert.deepEqual(l26.links, ['../chapter2/index.html#light','../index.html#night'], '2.6 小节链接应为 ../index.html#night');
       assert.ok(!info.anchors.some(h => /^https?:|^javascript:|^\/\//i.test(h)), '不应含外部或脚本链接');
 
-      // 首屏：两张试学卡片说明“练什么”，1.1 明确作为第一次打开的起点。
+      // 首屏：两张试学卡片说明“练什么”，1.1 明确作为已有基础的起点。
       assert.equal(info.cards.length, 2, '首屏应有两张试学卡片');
       const [first, second] = info.cards;
       assert.equal(first.num, '1.1');
       assert.equal(first.title, '认识电阻');
       assert.match(first.desc, /换一颗电阻.*抽掉回线/);
-      assert.match(first.flag, /从这里开始/, '1.1 卡片应标明第一次打开的起点：' + first.flag);
+      assert.match(first.flag, /从这里开始/, '1.1 卡片应标明已有基础的起点：' + first.flag);
       assert.match(first.desc, /练什么/, '1.1 卡片应说明练什么');
       assert.match(first.desc, /抽掉回线/, '1.1 卡片应说明抽掉回线');
       assert.match(first.desc, /对调表笔/, '1.1 卡片应说明对调表笔');
@@ -240,7 +240,7 @@ async function structureScenario(url) {
       assert.match(second.desc, /回差/, '2.6 卡片应包含回差');
       assert.equal(second.status, '可试学');
       assert.equal(second.href, '../index.html#night');
-      assert.match(info.tryIntro, /第一次打开[\s\S]*1\.1[\s\S]*认识电阻/, '首屏应写明第一次从 1.1 认识电阻开始');
+      assert.match(info.tryIntro, /第一次打开先试入门篇[\s\S]*1\.1[\s\S]*认识电阻/, '首屏应写明基础课程从 1.1 认识电阻开始');
       assert.match(info.tryIntro, /2\.6[\s\S]*自动夜灯/, '首屏应写明接着试 2.6 自动夜灯');
       for (const card of info.cards) {
         assert.equal(card.visible, true, `${viewport.label} 首屏应完整显示 ${card.title} 卡片：` + JSON.stringify(card.rect));
@@ -514,7 +514,7 @@ async function projectsScenario(url) {
   try {
     const url = pathToFileURL(DIRECTORY).href;
     const sampleExists = fs.existsSync(SAMPLE);
-    await scenario('目录结构与两档首屏（1366×768、390×844）：37 节/第一、二章与 3.1 可试学/相对链接/RS-485 与 CAN 专题/零外链/零存储', () => structureScenario(url));
+    await scenario('目录结构与两档首屏（1366×768、390×844）：37 节/第一、二章与 3.1、3.2 可试学/相对链接/RS-485 与 CAN 专题/零外链/零存储', () => structureScenario(url));
     await scenario('键盘可达性与试学跳转：skip-link/卡片 Enter/小节行 Enter → ../index.html#loop 与 #night', () => keyboardScenario(url, sampleExists));
     await scenario('1.2 电容两处入口、断开放电边界、容量对照、选型和键盘往返', () => capacitorScenario(url));
     await scenario('第六章、工程过渡页、四个入口与返回，1366 / 390 / 320 断网键盘操作',()=>projectsScenario(url));

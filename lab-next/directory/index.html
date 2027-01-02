@@ -103,6 +103,9 @@
   }
   .hero h1 .mark{color:#ffd28a}
   .lead{margin:0;max-width:40em;font-size:clamp(.94rem,1.2vw,1.04rem);line-height:1.72;color:#c5d9d4}
+  #start-light{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border-radius:10px;color:#102626;background:#ffd28a;font-weight:750;text-decoration:none}
+  #start-light:hover{background:#ffe6bc}
+  #start-light:focus-visible{outline:3px solid white;outline-offset:4px}
   .facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
   .facts li{
     display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
@@ -388,11 +391,11 @@
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">新硬件实验室 · 六章学习目录</p>
-        <h1 id="hero-title">从一颗电阻开始，<br><span class="mark">做出一块能用的板。</span></h1>
-        <p class="lead">先看看电阻怎样保护小灯，再试电容怎样储能，最后让夜灯在暗处亮起。</p>
+        <h1 id="hero-title">从点亮小灯开始，<br><span class="mark">做出一块能用的板。</span></h1>
+        <p class="lead"><a id="start-light" href="../teaching/first-light/index.html">零基础入门 · 10 节　点亮第一盏灯 →</a></p>
         <ul class="facts" aria-label="目录概况">
           <li>六章 · 37 个小节</li>
-          <li>14 节可试学</li>
+          <li>15 节可试学</li>
           <li>离线可用 · 第一章可存进度</li>
         </ul>
       </div>
@@ -423,13 +426,13 @@
       <div class="section-head">
         <p class="section-kicker">试学入口</p>
         <h2 id="try-title">电阻是怎样保护小灯的？</h2>
-        <p class="section-sub">第一次打开，从 <strong>1.1 认识电阻</strong> 开始，接着试 <a href="../teaching/capacitor.html"><strong>1.2 电容充放电</strong></a>，然后到第二章练习认图、分压和 <strong>2.6 自动夜灯</strong>。</p>
+        <p class="section-sub">第一次打开先试入门篇。学过电路，从 <strong>1.1 认识电阻</strong> 开始，接着试 <a href="../teaching/capacitor.html"><strong>1.2 电容充放电</strong></a>，然后到第二章练习认图、分压和 <strong>2.6 自动夜灯</strong>。</p>
       </div>
 
       <div class="try-grid">
         <article class="try-card try-card--first" aria-labelledby="try-loop-title">
           <div class="try-kicker">
-            <span class="try-flag">建议从这里开始</span>
+            <span class="try-flag">有基础从这里开始</span>
             <span class="status status--open">可试学</span>
           </div>
           <div class="try-title">
@@ -460,7 +463,7 @@
         </article>
       </div>
 
-      <p class="try-note">第一章七节都能动手实验。第二章六节从接线、分压和按键出发，经滤波、开关驱动，最后搭出自动夜灯。再试试 3.1，给夜灯加入延时和调光。其余 23 节仍在规划中。</p>
+      <p class="try-note">第一章七节都能动手实验。第二章六节从接线、分压和按键出发，经滤波、开关驱动，最后搭出自动夜灯。再用 3.1 和 3.2 为延时调光夜灯拆需求、设计供电。其余 22 节仍在规划中。</p>
     </div>
   </section>
 
@@ -681,13 +684,16 @@
               <a class="lesson-link" href="../chapter3/requirements/index.html" aria-label="3.1 拆需求，给夜灯加入延时和调光">进入实验<span aria-hidden="true"> →</span></a>
             </div>
           </li>
-          <li class="lesson lesson--planned" data-lesson="3.2">
+          <li class="lesson lesson--open" data-lesson="3.2">
             <span class="lesson-no">3.2</span>
             <div class="lesson-body">
               <h3>供电和稳压</h3>
-              <p>从输入接口、保护到 LDO 和 Buck；对比压差、发热、纹波、输入输出电容和使能。</p>
+              <p>为延时夜灯算电流预算，比较 LDO 与 Buck，选出输入、输出电容，再测使能端，修复并复测。</p>
             </div>
-            <div class="lesson-side"><span class="status status--planned">规划中</span></div>
+            <div class="lesson-side">
+              <span class="status status--open">可试学</span>
+              <a class="lesson-link" href="../chapter3/power/index.html" aria-label="3.2 供电和稳压，给夜灯选电源并排故">进入实验<span aria-hidden="true"> →</span></a>
+            </div>
           </li>
           <li class="lesson lesson--planned" data-lesson="3.3">
             <span class="lesson-no">3.3</span>
@@ -777,6 +783,7 @@
         <aside class="milestone">
           <span class="milestone-label">阶段作品</span>
           <p>给夜灯增加可调门限和亮度，比较继续用模拟电路和引入单片机的代价；提交原理图、关键物料选型依据和各测点的正常范围。通信只在相应扩展中增加。</p>
+          <a class="lesson-link" href="../chapter3/system/index.html">打开夜灯设计台 · 测量与作品导出 →</a>
         </aside>
       </section>
 

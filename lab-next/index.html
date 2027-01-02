@@ -375,7 +375,10 @@ function init(){
  }else{
   for(const item of $('moreBasics').querySelectorAll('details'))item.open=false;
   compareResistor(330);resistorStep(true);say('beginLoop','下一步，用 330 Ω 电阻接线　→');
-  stage=0;onR=mirror=wrong=reverse=false;observed.clear();connected=true;drawLoop();
+  const fromLight=location.hash==='#loop-closed'||location.hash==='#loop-break';
+  connected=location.hash!=='#loop-break';stage=connected?0:1;
+  onR=mirror=wrong=reverse=false;observed.clear();drawLoop();
+  if(fromLight)resistorStep(false);
  }
  window.scrollTo(0,0);
 }
