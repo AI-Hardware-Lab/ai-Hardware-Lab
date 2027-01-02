@@ -190,6 +190,22 @@ function message(content,style=''){
 function next(text){
   $('next').hidden=!text;$('next').textContent=text||'';
 }
+function revealFeedback(control){
+  const view=window.visualViewport;
+  const margin=8,top=(view?.offsetTop??0)+margin,bottom=top+(view?.height??innerHeight)-2*margin;
+  const option=control.getBoundingClientRect(),feedback=$('note').getBoundingClientRect();
+  const start=Math.min(option.top,feedback.top);
+  let end=Math.max(option.bottom,feedback.bottom);
+  const space=bottom-top;
+  // If both cannot fit (e.g. after zooming), do not scroll the active control away.
+  if(end-start>space)return;
+  if(!$('next').hidden){
+    const nextEnd=$('next').getBoundingClientRect().bottom;
+    if(nextEnd-start<=space)end=Math.max(end,nextEnd);
+  }
+  if(end>bottom)window.scrollBy(0,Math.ceil(end-bottom));
+  else if(start<top)window.scrollBy(0,Math.floor(start-top));
+}
 function mark(){
   $('progress').textContent='已完成 '+done.filter(Boolean).length+' / 4';
   [...$('steps').children].forEach((b,i)=>{
@@ -216,7 +232,7 @@ function wire(key,current,fn){
     b.setAttribute('aria-pressed',String(String(current)===b.dataset[key]));
     b.onclick=()=>{
       buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===b)));
-      fn(b.dataset[key]);
+      fn(b.dataset[key],b);
     };
   });
 }
@@ -269,8 +285,10 @@ function draw(){
 function setLoad(l,d,key){
   if(l===lamp&&d===duty)return;
   lamp=l;duty=d;invalidate();enter(0,false);
-  document.querySelector('[data-'+key+'="'+(key==='lamp'?lamp:duty)+'"]').focus({preventScroll:true});
+  const control=$('controls').querySelector('[data-'+key+'="'+(key==='lamp'?lamp:duty)+'"]');
+  control.focus({preventScroll:true});
   message('工况已改变，旧的预算与后续实验记录已清空。请从稳压器输出电流重新判断。');
+  revealFeedback(control);
 }
 function inputBudget(){
   renderGuide('先看电流从哪里来','沿用 3.1 的延时夜灯。灯还亮着，控制域一直工作。U1 是线性稳压器（LDO），自身消耗 1 mA。',
@@ -300,11 +318,12 @@ function inputBudget(){
     }
     mark();
   }
-  for(const key of ['out','pair','supply'])wire(key,answers[key],v=>{
+  for(const key of ['out','pair','supply'])wire(key,answers[key],(v,control)=>{
     if(done[0]&&answers[key]!==v){
       const keep=answers;invalidate();answers=keep;
     }
     answers[key]=v;check();
+    revealFeedback(control);
   });
   check();
 }
@@ -339,9 +358,10 @@ function compare(){
     }
     mark();
   }
-  ['quiet','efficient'].forEach((key,i)=>wire(key,choice[i],v=>{
+  ['quiet','efficient'].forEach((key,i)=>wire(key,choice[i],(v,control)=>{
     if(done[1]&&choice[i]!==v){caps=[];clearMeter();done[2]=false}
     choice[i]=v;check();
+    revealFeedback(control);
   }));
   check();
 }
@@ -380,7 +400,9 @@ function capacitors(){
     else if(t)message(t[4][caps[i]],caps[i]===t[3]?'good':'warn');
     else message('每个位置选一项。入口跌落的算法在下方「课堂参数与公式」中。');
   }
-  tasks.forEach((item,i)=>wire('cap'+i,caps[i],v=>{caps[i]=v;check(i)}));
+  tasks.forEach((item,i)=>wire('cap'+i,caps[i],(v,control)=>{
+    caps[i]=v;check(i);revealFeedback(control);
+  }));
   check();
 }
 
@@ -415,11 +437,14 @@ function bench(){
     else message('3.2 已完成。修复后 EN 从 0 回到 5.00 V，输出从 0 回到 3.30 V，与正常板一致。下一节可用这路电源检查单片机最小系统。','good');
     mark();
   }
-  wire('probe',probe,key=>{probe=key;log[phase][key]=measure(phase,key);update()});
-  wire('repair',null,key=>{
+  wire('probe',probe,(key,control)=>{
+    probe=key;log[phase][key]=measure(phase,key);update();revealFeedback(control);
+  });
+  wire('repair',null,(key,control)=>{
     if(!metered()||phase!==1)return;
     if(key!=='bridge'){
       message(key==='fuse'?'若 F1 断路，保护后的 TP_IN 不应仍有 5.00 V。':'灯组开路不能把独立的 EN 引脚拉到 0 V。','warn');
+      revealFeedback(control);
       return;
     }
     fixed=true;phase=2;probe=null;enter(3);
