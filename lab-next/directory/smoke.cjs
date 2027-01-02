@@ -261,13 +261,13 @@ const STRUCTURE = `(() => {
       assert.equal(info.lang, 'zh-CN');
       assert.deepEqual(info.chapters, ['ch1', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6']);
       assert.equal(info.lessons, 37);
-      assert.equal(info.plannedCount, 23);
-      assert.deepEqual(info.openIds, ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '3.1']);
+      assert.equal(info.plannedCount, 22);
+      assert.deepEqual(info.openIds, ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '2.1', '2.2', '2.3', '2.4', '2.5', '2.6', '3.1', '3.2']);
       assert.equal(info.plannedLinks, 0, 'planned lessons must not expose links or buttons');
       assert.deepEqual(info.tryTargetCounts, { loop: 2, capacitor: 2, night: 2 });
       assert.deepEqual(info.projectEntries, ['../projects/navigation/index.html']);
       const chapter = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
-      assert.deepEqual(info.nonHashAnchors, [...chapter, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html']);
+      assert.deepEqual(info.nonHashAnchors, [...chapter, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html', '../teaching/first-light/index.html']);
       assert.equal(info.hasScriptSrc, 0);
       assert.equal(info.hasExternalStyles, 0);
       assert.equal(info.mediaSrcs, 0);
@@ -304,7 +304,7 @@ const STRUCTURE = `(() => {
       })()`);
       assert.deepEqual(fold.cards.map(card => card.title), ['认识电阻', '自动夜灯']);
       assert.deepEqual(fold.cards.map(card => card.href), ['../index.html#loop', '../index.html#night']);
-      assert.equal(fold.cards[0].flag, '建议从这里开始');
+      assert.equal(fold.cards[0].flag, '有基础从这里开始');
       assert.match(fold.cards[0].desc, /练什么.*抽掉回线.*对调表笔/);
       assert.match(fold.cards[1].desc, /练什么.*1\.40\s*V.*1\.80\s*V.*回差/);
       for (const card of fold.cards) {

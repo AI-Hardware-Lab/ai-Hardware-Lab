@@ -55,14 +55,14 @@ figure,.card,#beyond{border:1px solid var(--line);border-radius:17px;background:
 #scene{font-size:15px;font-weight:650}
 #state{font-size:13px;font-weight:700;padding:4px 10px;border-radius:7px;color:#a1f3d8;background:#214750}
 #picture{background:radial-gradient(#244750 0.9px,transparent 1px) center/16px 16px}
-#picture svg{display:block;width:100%;max-width:590px;margin:auto}
-#picture text{font:600 19px "Microsoft YaHei UI",system-ui,sans-serif;fill:#f1fffb}
-#picture .minor{font-size:17px;fill:#bed9d9}
-#picture .hl{fill:#ffda95}
-#picture .plus{fill:#122f38}
-#picture .wire{fill:none;stroke:#9fe1d7;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
-#picture .accent{stroke:#ffcb82}
-#picture .broken{stroke:#ffab86;stroke-width:2.5;stroke-dasharray:4 7}
+:is(#picture,#live) svg{display:block;width:100%;max-width:590px;margin:auto}
+:is(#picture,#live) text{font:600 19px "Microsoft YaHei UI",system-ui,sans-serif;fill:#f1fffb}
+:is(#picture,#live) .minor{font-size:17px;fill:#bed9d9}
+:is(#picture,#live) .hl{fill:#ffda95}
+:is(#picture,#live) .plus{fill:#122f38}
+:is(#picture,#live) .wire{fill:none;stroke:#9fe1d7;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+:is(#picture,#live) .accent{stroke:#ffcb82}
+:is(#picture,#live) .broken{stroke:#ffab86;stroke-width:2.5;stroke-dasharray:4 7}
 #meters{display:flex;margin:0 17px;padding:14px 0;gap:8px;border-top:1px solid #3c5960}
 #meters>div{flex:auto;min-width:0}
 #meters span{font-size:13px;color:#c0dcdb;display:block}
@@ -146,7 +146,7 @@ footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
  .pins>div{padding:9px}
  .pins .row{gap:5px}
  .pins button{font-size:14px}
- #picture svg{max-width:490px}
+ :is(#picture,#live) svg{max-width:490px}
 }
 @media(max-width:390px){
  .wrap{width:calc(100% - 20px)}
@@ -159,6 +159,38 @@ footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
  .card,figcaption{padding:12px}
  .pins{gap:6px}
  .pins h3{font-size:15px}
+}
+
+a.course{display:inline-flex;align-items:center;min-height:44px;color:var(--sea);font-weight:650;text-underline-offset:4px}
+#freeLab{margin:12px 0 0;width:100%;background:var(--mint);color:var(--sea)}
+#lightLab{padding:0;color:var(--ink);background:var(--paper);border:none;border-radius:18px;
+ width:min(860px,100% - 16px);max-width:none;max-height:94dvh;overscroll-behavior:contain}
+#lightLab::backdrop{background:#05272bc2}
+#lightLab .between{padding:10px 16px;border-bottom:1px solid var(--line);background:white}
+#lightLab h2{font-size:18px}
+.instruments{display:grid;grid-template-columns:1.15fr 1fr;align-items:start;gap:16px;padding:16px}
+#live{border-radius:14px;background:var(--board);color:white;overflow:hidden}
+#live svg{display:block;width:100%;margin:auto;max-width:430px}
+#liveRead{padding:10px 15px;background:#0c252e;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;font-size:14px;color:#b1d8d1}
+#display{font:700 clamp(21px,4vw,29px) ui-monospace,monospace;color:var(--gold)}
+#liveState{grid-column:1/-1;color:#f4fffd}
+#reason{font-size:14px;min-height:3em;margin-top:10px}
+#meterForm,.adjust{display:grid;gap:10px}
+#meterForm{grid-template-columns:1fr 1fr}
+#meterForm label{font-size:14px;font-weight:600;min-width:0}
+#meterForm select{display:block;width:100%;margin-top:3px;padding:6px;font-size:14px}
+#pointLabel{grid-column:1/-1}
+.adjust .row{gap:7px}
+.adjust button{flex:auto;padding:8px}
+#compare{border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+@media(max-width:680px){
+ .instruments{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px}
+ #lightLab .between{padding:7px 10px}
+ #live svg{max-height:21dvh}
+ #reason{margin-top:6px}
+ .adjust,#meterForm{gap:6px}
+ #liveRead{padding:5px 10px}
+ #closeLab,.adjust button{font-size:14px;padding:6px}
 }
 </style>
 </head>
@@ -177,7 +209,7 @@ footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
     <select id="picker" aria-label="选择练习"></select>
   </aside>
   <main>
-    <div class="eyebrow" id="where"></div>
+    <div class="between"><div class="eyebrow" id="where"></div><a class="course" href="../../directory/index.html">← 学习目录</a></div>
     <h1 id="title" tabindex="-1"></h1>
     <p id="lead"></p>
     <div class="exercise">
@@ -197,6 +229,7 @@ footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
           <div class="notice" id="wiring" role="status"></div>
           <ol id="links" aria-label="已接导线"></ol>
         </section>
+        <button id="freeLab" hidden>打开小灯实验台</button>
         <section id="recall" hidden><h3>换个条件，再想想</h3><p id="reflect"></p><details id="solution"><summary>核对理由</summary><p id="why"></p></details></section>
       </div>
       <section class="card" aria-label="练习与反馈">
@@ -218,11 +251,44 @@ footer button{font-size:14px;color:var(--sea);background:transparent;border:0}
       <p>第一遍先看「基础必学」，把动手的结果讲清楚。第二遍再问为什么。要为一块板选器件时，再看工程条件。这里是阅读建议，原来的章末验收规则照旧。</p>
       <label for="levels"><strong>挑一节看学习顺序</strong></label>
       <select id="levels"></select><div id="levelsText" aria-live="polite"></div>
+      <a class="course" id="study" target="_blank" rel="noopener"></a>
     </details>
   </main>
 </div>
 <footer class="between"><span>虚拟低压图例 · 课堂读数，未经实板验证。进度只在本页保留，关闭或刷新后清空。</span><button id="reset">重做全部练习</button></footer>
 </div>
+
+<dialog id="lightLab" aria-labelledby="labTitle">
+  <div class="between"><h2 id="labTitle">小灯实验台</h2><button id="closeLab" autofocus>回到练习</button></div>
+  <div class="instruments">
+    <div>
+      <div id="live">
+        <svg viewBox="0 0 460 255" id="liveCircuit" role="img" aria-label="开关、限流电阻、小灯与回线"></svg>
+        <div id="liveRead" role="status"><span id="quantity"></span><b id="display"></b><span id="liveState"></span></div>
+      </div>
+      <p id="reason" role="status"></p>
+    </div>
+    <div class="adjust">
+      <div class="row">
+        <button id="supply"></button><button id="contact"></button><button id="wire"></button>
+      </div>
+      <div id="meterForm">
+        <label>挡位<select id="mode"><option value="V">直流 V</option><option value="I">直流 mA</option><option value="R">电阻 Ω</option></select></label>
+        <label>红笔插孔<select id="jack"><option>VΩ</option><option>mA</option></select></label>
+        <label id="pointLabel">测量位置 · 黑笔接 COM<select id="point">
+          <option value="source">电源正、负端</option><option value="drop">电阻两端</option>
+          <option value="line">串入回路</option><option value="isolated">取下电阻，单独测量</option>
+        </select></label>
+      </div>
+      <div class="row"><button id="swap">对调表笔</button><button id="restartLab">还原本题</button></div>
+      <p class="mini" id="labHint"></p>
+      <div id="compare">
+        <a class="course" id="benchLink" target="_blank" rel="noopener">把通断状态带到 1.1 仿真 →</a>
+        <p>1.1 用回线缺口表示断路。再点「进入仿真工作台」。本题把亮灯压降固定为 2.00 V，读到 3.94 mA。工作台用另一种 LED 模型，接通时约 4.50 mA。断路时电流都为零。已有搭建会保留，点「参考电路」可重新载入。</p>
+      </div>
+    </div>
+  </div>
+</dialog>
 <script id="material">
 'use strict';
 
@@ -408,6 +474,33 @@ const groups=[['电源 · 3.30 V','正端','负端'],['开关','脚 1','脚 2'],
 const labels=['电源正端','电源负端','开关 1','开关 2','电阻 1','电阻 2','LED A','LED K'];
 
 // 只检查纸上的四对端点。开关、电阻可调换位置和接线方向，允许 LED 出现在串联回路的任意位置。
+
+// 仅计算题设的一个串联回路。仪表无压降，电源断开时不推断悬空点电势。
+function lampReading(s){
+  const live=s.power&&s.closed&&s.wire;
+  const amps=live?(3.30-2.00)/330:0;
+  const sign=s.reverse?-1:1;
+  const result=(value,reason)=>({value,reason,live,amps});
+  const stop=reason=>({value:'—',reason,live:false,amps:0});
+  if(s.jack==='mA'&&s.point==='source')return stop('禁止用电流孔跨接电源。请保持断电，把红笔移回 VΩ 孔。');
+  if((s.mode==='I')!==(s.jack==='mA'))return stop('挡位与红笔插孔不匹配。断电后，电压和电阻选 VΩ 孔，电流选 mA 孔。');
+  if(s.mode==='R'){
+    if(s.power)return stop('禁止带电测阻。先断电，确认放电完成，再单独测量电阻。');
+    if(s.point!=='isolated')return stop('把电阻从回路中取下，避免其他通路影响读数。');
+    return result('330 Ω','虚拟电源已断开，放电完成。电阻已隔离，对调表笔不会改变阻值。');
+  }
+  if(s.mode==='I'){
+    if(s.point!=='line')return stop('测电流要把表串入回路。请在断电时更换接法。');
+    return result((amps*1000*sign).toFixed(2)+' mA',live?'回路闭合，电流处处相等。换回电压挡前，断电并恢复原来的支路。':'回路没有电流。检查电源、开关和回线。');
+  }
+  if(s.point!=='source'&&s.point!=='drop')return stop('测电压时，选电源或电阻的两个端点。');
+  if(!s.power)return result('—','虚拟电源已移开。确认接法后再恢复供电。');
+  const voltage=s.point==='source'?3.30:amps*330;
+  return result((voltage&&!s.reverse?'+':'')+(sign*voltage).toFixed(2)+' V',
+    s.point==='source'?'量的是电源两端。抽掉回线不会让电源失去电压。':
+    live?'红笔的电势减去黑笔的电势。对调表笔试试，灯会改变吗？':'电流为零，电阻两端没有压降。');
+}
+
 function reviewPlan(pairs){
   if(pairs.length!==4)return 'incomplete';
   const mate=Array(8);
@@ -582,6 +675,7 @@ function nextAction(lesson,record){
   return needed===undefined?'':'请先点「'+lesson.views[needed][0]+'」，观察变化。';
 }
 function updateQuiz(){
+  $('freeLab').hidden=!(current===1||current===8||(current===9&&verified&&phase===2));
   const challenge=current===9, record=historyByLesson[current];
   const q=challenge?diagnosis[phase]:lessons[current];
   const correct=record.answer===q.answer;
@@ -765,7 +859,10 @@ $('continue').onclick=()=>{
   }
 };
 function levelText(){
-  const row=levels[$('levels').selectedIndex];
+  const n=$('levels').selectedIndex,row=levels[n];
+  const sections=['reading','divider','pulls','filter','drive','light'];
+  $('study').href=n<7?'../../chapter1/index.html#'+(n+1):'../../chapter2/index.html#'+sections[n-7];
+  $('study').textContent='进入 '+row[0]+' →';
   $('levelsText').innerHTML=['基础必学','原理理解','工程进阶'].map((label,i)=>
     '<div class="level"><b>'+label+'</b><span>'+row[i+1]+'</span></div>').join('');
 }
@@ -800,6 +897,80 @@ $('picker').onchange=()=>enter($('picker').selectedIndex);
 $('reset').onclick=()=>{
   fresh();$('beyond').open=false;$('levels').selectedIndex=0;levelText();enter(0);
 };
+
+let labState;
+function loadBench(){
+  const kind=lessons[current].views?.[historyByLesson[current].view]?.[1];
+  const repair=current===9,off=repair&&(repairIndex===1||repairIndex===2);
+  const mode=kind==='meterI'?'I':kind==='meterR'?'R':'V';
+  labState={
+    power:!off&&mode!=='R',closed:!repair||repairIndex!==4,
+    wire:repair?repairIndex>=2:kind!=='gap',
+    point:mode==='R'?'isolated':mode==='I'?'line':kind==='meterV'?'drop':'source',
+    mode,jack:mode==='I'?'mA':'VΩ',reverse:false
+  };
+  $('labTitle').textContent='0.'+(current+1)+' · 小灯实验台';
+  $('labHint').textContent=current===1?'先抽掉回线，再接回去。对照灯和两个读数，最后试试只断开开关。':
+    '只在虚拟电路中操作。换插孔、挡位、接法或回线前先断电，系统会模拟放电。这里只试测，不改变答题进度。';
+  for(const key of ['point','jack','mode'])$(key).value=labState[key];
+  renderBench();
+}
+function renderBench(){
+  const s=labState,r=lampReading(s),simple=current===1;
+  const isolated=s.point==='isolated'&&!s.power;
+  const supplyName=s.power?'断开电源':'恢复供电';
+  $('supply').hidden=$('meterForm').hidden=$('swap').hidden=simple;
+  $('supply').textContent=supplyName;
+  $('wire').textContent=s.wire?'抽掉回线':'接回负端';
+  $('contact').textContent=s.closed?'断开开关':'合上开关';
+  $('wire').disabled=!simple&&s.power;
+  for(const key of ['mode','jack','point'])$(key).disabled=s.power;
+  $('swap').disabled=s.mode!=='V'||r.value==='—';
+  // 挡位、插孔与接法须同时有效。拒绝的连接不参与求解，也不能恢复供电。
+  const canStart=s.mode!=='R'&&lampReading({...s,power:true}).value!=='—';
+  $('supply').disabled=!s.power&&!canStart;
+  $('quantity').textContent=simple?'电源电压':s.mode==='V'?'直流电压':s.mode==='I'?'直流电流':'电阻';
+  $('display').textContent=simple?'3.30 V':r.value;
+  $('liveState').textContent=[s.power?'已供电':'已断电',r.live?'灯亮':'灯灭','回路电流 '+(r.amps*1000).toFixed(2)+' mA'].join(' · ');
+  $('reason').textContent=simple?(!s.wire?'回线有缺口，电流为零。电源仍然有电压。':s.closed?'回线接好，开关合上，电流能绕一圈。':'回线完好，但开关处还有缺口。'):r.reason;
+  $('compare').hidden=simple||!s.power;
+  $('benchLink').href='../../index.html#loop-'+(r.live?'closed':'break');
+  let art=path('M60 91V52H130 M190 52H226 M346 52H398V118 M398 170V214H290 M159 214H60V182')+
+    dot(130,52)+dot(190,52)+path(s.closed?'M130 52H190':'M130 52L180 28','accent')+
+    text(156,20,'开关','minor')+text(286,20,simple?'电阻':'330 Ω','minor')+lamp(r.live,'#ffd083')+
+    (s.power?battery():dot(60,91)+dot(60,182)+text(60,144,'断电','minor'))+
+    (isolated?dot(226,52)+dot(346,52)+path('M226 105H346')+resistor(286,105):path('M226 52H346')+resistor(286,52))+
+    (s.wire?path('M159 214H290'):dot(159,214)+dot(290,214)+path('M174 214H274','broken'))+
+    text(224,246,s.wire?'回线':'回线断开','minor');
+  if(!simple&&r.value!=='—'){
+    if(s.mode==='I')art+=rect(305,197,64,34,'#27505a')+text(337,221,'mA');
+    else if(s.point==='source')art+=path('M60 80H168 M60 196H222')+probe(168,80,!s.reverse)+probe(222,196,s.reverse,true);
+    else art+=probe(226,isolated?105:52,!s.reverse)+probe(346,isolated?105:52,s.reverse);
+  }
+  $('liveCircuit').innerHTML=art;
+  $('liveCircuit').setAttribute('aria-label',[$('liveState').textContent,s.closed?'开关闭合':'开关断开',s.wire?'回线接好':'回线断开'].join('，'));
+  if($('lightLab').open&&$('liveRead').getBoundingClientRect().top<$('lightLab').getBoundingClientRect().top){
+    $('liveRead').scrollIntoView({block:'start'});
+  }
+}
+for(const [id,key] of [['supply','power'],['wire','wire'],['contact','closed'],['swap','reverse']]){
+  $(id).onclick=()=>{
+    labState[key]=!labState[key];
+    if(!labState.power)labState.reverse=false;
+    renderBench();
+  };
+}
+for(const key of ['mode','jack','point']){
+  $(key).onchange=()=>{
+    labState[key]=$(key).value;
+    labState.reverse=false;
+    renderBench();
+  };
+}
+$('freeLab').onclick=()=>{loadBench();$('lightLab').showModal();$('lightLab').scrollTop=0};
+$('closeLab').onclick=()=>$('lightLab').close();
+$('restartLab').onclick=loadBench;
+
 fresh();levelText();enter(0,false);
 </script>
 </body>
