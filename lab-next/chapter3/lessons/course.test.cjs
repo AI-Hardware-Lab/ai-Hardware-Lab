@@ -83,3 +83,21 @@ test('动作只对当前练习的当前步骤有效，视图和参数均不共�
   assert.equal(lab.step(s2, {type:'set',id:'pin',value:'vref'}), s2);
   assert.equal(lab.view(lab.step(s2, {type:'reset'})).controls[0].value, 'vdd');
 });
+
+test('章末图沿用设计台标号，入口瞬态与静态电压分开、通信未并入基础板', () => {
+  const board = lab.create('review-board');
+  for(const [lamp,dip] of [['80','0.116 V'],['120','0.174 V']]) {
+    const state = lab.step(board,{type:'set',id:'lamp',value:lamp});
+    const v = lab.view(state);
+    const diagram = v.circuit.join(' ');
+    for (const node of ['J1.1','F1','Q1','U1','U2.VDD','VREF','U2.ADC','J2.SWDIO','SWCLK','L1','Q2','R1','R2','R3','R4','C1','C2','C3']) {
+      assert.ok(diagram.includes(node),node);
+    }
+    for(let i=0;i<=6;i++)assert.ok(diagram.includes('TP'+i));
+    assert.doesNotMatch(diagram,/CANH|RS-485|电机|继电器/);
+    assert.ok(v.guide.join(' ').includes(dip));
+    assert.equal(v.points.find(p=>p.id==='tp1').range,'5.00 V');
+    assert.deepEqual(v.records,[]);
+    assert.doesNotMatch(JSON.stringify(v),/原脚位连接|L1 连接器脱落|R3 开路|NRST 到地的短接/);
+  }
+});

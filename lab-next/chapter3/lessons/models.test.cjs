@@ -177,3 +177,119 @@ test('3.5 C 按位异或求第一处分歧，另验无 ACK、时钟与采样位�
     near(bad.period,timing==='segment'?1000/rate:2000/rate);
   }
 });
+
+test('3.6 八个载荷与占空比组合的输入电流、引脚限制和驱动故障', () => {
+  for (const lamp of ['80','120']) for (const duty of ['25','50','75','100']) {
+    const r = inspect('drive-pwm',{lamp,duty});
+    const peak = +lamp + 18 + 2 + 1;
+    const average = (duty * peak + (100-duty)*21) / 100;
+    near(r.normal.peak,peak); near(r.normal.avg,average);
+    near(r.answers.predict,average); near(r.bad.avg,21); near(r.bad.peak,21);
+    near(r.bad.tp5,+duty); near(r.bad.tp6,0);
+  }
+  const led = inspect('drive-select',{load:'indicator'});
+  near(led.normal.load,(3.30-2.00)/650*1000);
+  assert.match(led.normal.part,/限流电阻/);
+  assert.match(led.bad.gpio,/停用/);
+  for(const load of ['lamp','bright']) {
+    const r=inspect('drive-select',{load});
+    assert.ok(parseFloat(r.normal.load)>4);
+    assert.match(r.normal.part,/MOS/);
+    assert.match(r.bad.gpio,/停用/);
+  }
+});
+
+test('3.6 关断储能、静止需求与两种跨地路径', () => {
+  for (const inductance of ['100','200']) {
+    const r=inspect('drive-relay',{inductance});
+    const current = 5/100;
+    near(r.normal.steady,current*1000);
+    near(r.normal.energy,inductance*1e-3*current*current/2*1000,.00051);
+    assert.match(r.bad.clamp,/峰值未知/);
+    assert.match(r.answers.repair,/A 接开关节点，K 接电源正端/);
+  }
+  for (const winding of ['10','20']) {
+    const r=inspect('drive-motor',{winding});
+    near(r.normal.run,(5-4)*1000/winding);
+    near(r.normal.stall,5*1000/winding);
+    assert.ok(parseFloat(r.normal.run)<150 && parseFloat(r.normal.stall)>150);
+  }
+  for(const returnPath of ['cable','power']) {
+    const r=inspect('drive-isolation',{returnPath});
+    assert.equal(r.normal.debug===r.bad.debug,returnPath==='power');
+    assert.equal(r.normal.power===r.bad.power,returnPath==='cable');
+    assert.equal(r.bad.return,'两地相连');
+  }
+});
+
+test('3.7 保护功能、异常持续时间和关断回路独立审查', () => {
+  const link = inspect('review-reverse',{defect:'link'});
+  const pins = inspect('review-reverse',{defect:'pins'});
+  assert.match(link.bad.reverse,/旁路/); assert.match(pins.bad.map,/对调/);
+  assert.match(link.answers.predict,/Q1/);
+  for (const lamp of ['80','120']) {
+    const r=inspect('review-current',{lamp});
+    near(r.normal.budget,+lamp+21);
+    near(r.answers.predict,lamp==='80'?150:200);
+    assert.match(r.bad.trip,/电流未知/);
+  }
+  for (const port of ['io','clock']) {
+    const r=inspect('review-esd',{port});
+    assert.equal(r.normal.first===r.bad.first,port==='clock');
+    assert.notEqual(r.normal.return,r.bad.return);
+    assert.match(r.bad.pulse,/残余电压未知/);
+  }
+  for(const vin of ['6','7']){
+    const r=inspect('review-overvoltage',{vin});
+    assert.ok(parseFloat(r.normal.in)>5.50);
+    assert.match(r.normal.out,/断开/); assert.match(r.bad.out,/停用/);
+  }
+  for (const kind of ['relay','motor']) {
+    const r=inspect('review-off',{kind});
+    assert.equal(r.normal.diode,'DRAIN / +5 V');
+    assert.match(r.bad.path,/回路中断/);
+    assert.match(r.answers.repair,/A 到 DRAIN/);
+  }
+});
+
+test('3.7 从脚号反查功能，区分浮空电源输入和推挽冲突', () => {
+  for (const pkg of ['a','b']) {
+    const r = inspect('review-pinout',{package:pkg});
+    const pins = pkg==='a'?['GATE','GND','SW']:['GND','GATE','SW'];
+    assert.equal(r.normal.pads,pins.map((p,i)=>(i+1)+'='+p).join('，'));
+    assert.equal(parseInt(r.answers.predict),pins.indexOf('GATE')+1);
+    assert.equal(r.bad.gate,'S'); assert.equal(r.bad.drain,'D');
+  }
+  const open = inspect('review-erc',{sheet:'open'});
+  const clash = inspect('review-erc',{sheet:'clash'});
+  assert.equal(open.normal.log,'0 条'); assert.equal(clash.normal.log,'0 条');
+  assert.match(open.bad.log,/3V3_.*未驱动.*U2.VREF/);
+  assert.match(clash.bad.log,/PWM.*冲突.*U2.TIM.*TEST_OUT/);
+  assert.equal(parseInt(open.bad.pwm),1);
+  assert.equal(parseInt(clash.bad.pwm),2);
+});
+
+test('整板 32 种参数与故障组合都可区分，恢复相同工况才保留结论', () => {
+  const proof = {
+    a:[0,0,0,'TP4','NRST'], b:[3.30,1,0,'TP5','R3'],
+    c:[3.30,0,0,'采样','光敏'], d:[3.30,1,1,'负载','L1']
+  };
+  for (const lamp of ['80','120']) for (const duty of ['25','50','75','100']) {
+    const fingerprints = new Set();
+    for(const [board,[rst,ctrl,gate,cause,fix]] of Object.entries(proof)) {
+      const r = inspect('review-board',{lamp,duty,case:board});
+      const {normal:v,bad:b,answers:a} = r;
+      near(v.tp1,5); near(v.tp2,3.3); near(v.tp3,3.3*10000/30000); near(v.tp4,3.3);
+      near(v.adc,1365); near(v.tp5,+duty); near(v.tp6,+duty);
+      near(v.avg,(21*100+lamp*duty)/100);
+      const min = [100,150,200].find(ma=>100*ma >= 120*(+lamp+21));
+      near(a.predict,min);
+      near(b.tp1,5); near(b.tp2,3.3); near(b.tp3,board==='c'?2.2:1.1); near(b.tp4,rst);
+      assert.equal(b.adc,rst===0?'停用':board==='c'?'2730 码':'1365 码');
+      near(b.tp5,duty*ctrl); near(b.tp6,duty*gate); near(b.avg,21);
+      assert.ok(a.diagnose.includes(cause)); assert.ok(a.repair.includes(fix));
+      fingerprints.add(JSON.stringify(b));
+    }
+    assert.equal(fingerprints.size,4);
+  }
+});

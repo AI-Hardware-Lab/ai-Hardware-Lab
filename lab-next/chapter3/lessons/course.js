@@ -89,9 +89,9 @@
     return {
       goal: '分清入口储能、稳压器输出稳定和芯片脚边去耦，定位长回路。',
       guide: [
-        'C3 让芯片在短时间内从附近取得电流。连到同一个网络，走线长短仍会影响瞬态。',
+        '小电容 C3 放在芯片脚边，就近提供短时电流，这叫去耦。走线电感会阻碍电流快速改变。',
         '本题规定电流在 5 ns 内线性上升，近端回路 3 nH、远端 40 nH。用 L × ΔI / Δt 估算走线电感造成的瞬时压差。',
-        '按 nH、mA 和 ns 代入，结果是 mV。只比较这部分压差，忽略电容压降、损耗和振铃。'
+        '用纳亨（nH）、毫安（mA）和纳秒（ns）代入，结果是毫伏（mV）。只比较这部分压差，忽略电容压降、损耗和振铃。'
       ],
       circuit: ['5V → U1 → TP2（3V3）', 'TP2 → U2.VDD，U2.VSS → TP0', 'C3 100 nF 紧靠 U2.VDD，短路径回到 VSS'],
       points: [
@@ -121,7 +121,7 @@
     return {
       goal: '分开检查供电和复位，找出控制器一直停在复位的原因。',
       guide: [
-        'NRST 为低时保持复位。本题释放条件为电压升至 3.30 V 的 70%，即 2.31 V。',
+        '复位让控制器回到启动前的状态。NRST 为低时保持复位。本题释放条件为电压升至 3.30 V 的 70%，即 2.31 V。',
         '在基础板的 R2 上拉支路加一颗练习电容。初始电压为零，释放按键后经 10 kΩ 充电。',
         '时间常数 τ = R × C = ' + tau.toFixed(2) + ' ms。t 时刻电压为 3.30 × (1 − exp(−t/τ)) V。5 ms 后再确认一次。'
       ],
@@ -213,7 +213,7 @@
     return {
       goal: '沿 J2 下载接口检查共地、目标参考电压、时钟和双向数据。',
       guide: [
-        'SWD 是这里的调试下载接口。SWCLK 由下载器送出，SWDIO 在请求和回答时交替换向。',
+        '下载器能把程序写入控制器。SWD 是这块板上连接两者的调试接口。SWCLK 由下载器送出，SWDIO 在请求和回答时交替换向。',
         'J2.VTref 只告诉本题下载器目标板使用什么电平。板子由 J1 供电，参考缺失时本题下载器停止发时钟。',
         '先断电核对线序，再读取虚拟上电记录。U2 的时钟测点位于连接器之后。'
       ],
@@ -724,6 +724,448 @@
         [extra ? '断电移除支线终端' : '断电补回远端终端','复核安装位置与线对等效电阻。'],
         ['在软件里增加发送次数','不能修复物理端接。']),
       summary:'装配和静态检查通过。真实链路仍需结合边沿、支线、速率和共模范围复核。'
+    };
+  });
+
+  // 3.6　基础板同 #80。其余负载各用独立的虚拟低压夹具。
+  const lampControl = values('lamp','灯组导通电流',[80,120],' mA');
+  const dutyControl = values('duty','亮度占空比',[50,25,75,100],'%');
+  const lampCircuit = ['TP5（U2.TIM）→ R3 100 Ω → TP6（Q2.G）','TP6 → R4 100 kΩ → TP0','5V → L1 限流灯组 → SW → Q2.D / Q2.S → TP0'];
+  function demand(lamp,duty) {
+    const peak = 21 + +lamp;
+    const avg = 21 + lamp * duty / 100;
+    return {peak,avg,min:peak*1.2};
+  }
+  const pwmRecord = (id,label,expected,actual) =>
+    point(id,label,GND,'虚拟示波器 · 高电平时间占比',pct(expected),pct(expected),pct(actual));
+  const currentRecord = (expected,actual) =>
+    point('avg','J1 平均电流','J1 流入板内为正','虚拟串联探头 · 整周期平均',expected + ' mA',expected + ' mA',actual + ' mA');
+  const mainBoard = '基础板由 5 V 给灯组和线性稳压器分别供电。控制电路取 2 + 18 mA，稳压器自耗 1 mA，合计常开 21 mA。';
+  const outputGuide = '脉宽调制（PWM）通过改变高电平持续时间来调光。占空比表示高电平在一个周期内的比例。100% 时保持高电平。';
+  add('drive','drive-pwm','灯不亮，控制器还在输出吗？',[lampControl,dutyControl],({lamp,duty}) => {
+    const {peak,avg} = demand(lamp,duty);
+    return {
+      goal:'沿 TP5、TP6 和灯组支路区分控制、栅极和负载。对照峰值与平均值。',
+      guide:[outputGuide,mainBoard,'按天暗且复位已释放观察。Q2 是低端开关。R3 把控制脉冲送到栅极，R4 在没有驱动时将栅极拉低。',
+        '本题用整周期平均。平均值为 21 mA 加上灯组电流乘占空比，导通峰值为 21 mA 加上全部灯组电流。'],
+      circuit:lampCircuit,
+      points:[pwmRecord('tp5','TP5 控制端',duty,duty),pwmRecord('tp6','TP6 栅极',duty,0),
+        currentRecord(avg,21),point('peak','J1 导通峰值','J1 流入板内为正','虚拟输入电流探头',peak+' mA',peak+' mA','21 mA')],
+      predict:ask('天暗正常工作，J1 平均为多少？',
+        [avg+' mA','灯组按占空比取平均，控制域一直用电。'],
+        [lamp*duty/100+' mA','漏掉了控制域和稳压器自身的用电。'],
+        ['21 mA','这个数只包含常开的控制域。']),
+      inject:'重放一块天暗仍不亮的板',
+      diagnose:ask('哪条记录能把故障缩小到驱动通路？',
+        ['TP5 正常，TP6 为低，优先查 R3 与焊点','R4 会把断开后的栅极拉低。'],
+        ['只凭灯灭就认定程序没有输出','控制脚的高电平时间占比仍然正确。'],
+        ['只有灯组开路','单独的灯组开路无法解释 TP6 一直为低。']),
+      repair:ask('断电查到 R3 开路，怎样恢复？',
+        ['恢复 R3 及焊点，保留栅极下拉','保持天暗和原占空比，重新测两侧及输入电流。'],
+        ['把灯组改由控制脚直接供电','控制脚只负责控制，不承担这个灯组的负载电流。']),
+      summary:'到设计台手动选同一档位，比较天暗和转亮满 5 s 的电流。通信扩展不计入本预算。'
+    };
+  });
+
+  add('drive','drive-select','一只引脚能直接带多大的负载？',[
+    control('load','低压负载',[['indicator','指示灯与限流电阻 · 2 mA'],['lamp','灯组 · 80 mA'],['bright','灯组 · 120 mA']])
+  ],({load}) => {
+    const indicator = load === 'indicator';
+    const current = {indicator:2,lamp:80,bright:120}[load];
+    const right = indicator ? '带限流电阻的引脚输出' : '外部 MOS 管驱动';
+    return {
+      goal:'用引脚允许电流、负载电压和可用栅压确定驱动方式。',
+      guide:['GPIO 是可编程输入输出脚。题设只允许它在满足电平的前提下提供 4 mA，供电 3.3 V，禁止给它接入 5 V。',
+        '本题指示灯串 650 Ω，点亮时约 2.0 V。灯组则由 5 V 支路供电。先在图上作预算，越限样例不通电。',
+        '使用 MOS 开关时，要查实际栅源电压下有保证的导通电阻。刚开始有电流的门槛电压不能代表已经充分导通。'],
+      circuit:indicator ? ['GPIO（3.3 V）→ 650 Ω → 指示灯 → TP0'] : lampCircuit,
+      points:[
+        point('load','负载需求','题设导通工况','按支路规格核对',current+' mA',current+' mA',indicator?'失去限流，电流未知':current+' mA'),
+        point('gpio','控制脚承担的任务','题设 3.3 V 与 4 mA 上限','断电设计核算',indicator?'限流至 2 mA':'只给栅极控制信号',
+          indicator?'限流至 2 mA':'只给栅极控制信号',indicator?'限流电阻被旁路，停用':current+' mA 负载误接引脚，停用'),
+        point('part','输出接法','题设允许范围','虚拟图纸审查',right,right,indicator?'引脚直接接 LED':'5 V 灯组直连 GPIO')],
+      predict:ask('在给定条件下，哪个方案足够且符合引脚限制？',
+        [right,indicator?'(3.3 − 2.0) V / 650 Ω = 2 mA，低于 4 mA。':'负载电流超过 4 mA，且电压域不同。'],
+        [indicator?'无需限流直接接 LED':'把 5 V 灯组直接接在 3.3 V 引脚','检查引脚能否限制负载电流并承受端口电压。']),
+      inject:'审查一份未通电的改版图纸',
+      diagnose:ask('该图纸为什么不能上电？',
+        [indicator?'限流电阻被旁路':'负载电源与控制端混接','输出电流与引脚电平都要在允许范围内。'],
+        ['只是亮度设置太高','减小平均值不能解决导通瞬间的越限。']),
+      repair:ask('按原需求选回哪种接法？',
+        [indicator?'恢复串联 650 Ω':'用在 2.5 V 栅压下已有导通电阻保证、额定满足负载的 MOS 管','恢复原电路，再核对输出电流路径。'],
+        [indicator?'去掉所有限流元件':'只按门槛电压选管','这个修改不能证明工作电流符合要求。']),
+      summary:'这是静态选型练习。实物还需核对端口总电流、动态栅极电流、温升、开关时间与额定余量。'
+    };
+  });
+
+  const coilPath = ['+5 V → 线圈 → 开关节点 → 低端开关 → 地','续流二极管 A 接开关节点，K 接 +5 V；正常吸合时反偏'];
+  add('drive','drive-relay','松开继电器，线圈电流往哪里走？',[
+    values('inductance','练习线圈电感',[100,200],' mH')
+  ], ({inductance}) => {
+    const energy = .5 * +inductance * .05**2;
+    return {
+      goal:'在独立继电器夹具中追踪断开瞬间的电流，检查储能和续流方向。',
+      guide:['继电器线圈电流产生磁场，吸合触点。这里只看低压线圈，触点不接外部电路。',
+        '线圈直流电阻 100 Ω，忽略驱动压降，长时间吸合后电流约为 5 V / 100 Ω。储能为 L × I² / 2。',
+        '关断时线圈电流需要延续，二极管给它一条回路。本题正向压降按 0.70 V 估计，无回路时只做图纸检查。'],
+      circuit:coilPath,
+      points:[point('steady','断开前线圈电流','从供电端进入线圈','题设稳态计算','50 mA','50 mA','50 mA'),
+        point('energy','断开前磁场储能','以零电流为零点','按电感和电流计算',number(energy,'mJ',3),number(energy,'mJ',3),number(energy,'mJ',3)),
+        point('clamp','关断时开关节点','夹具地','虚拟续流通路检查','约 5.70 V','约 5.70 V','二极管断路，未给寄生与钳位参数，峰值未知')],
+      predict:ask('开关刚断开时，线圈电流最初怎样变化？',
+        ['仍沿原方向流过线圈，经二极管回到线圈上端','储能随后消耗，电流逐渐下降。'],
+        ['立刻变成零','电感电流不能在有限电压下瞬间跳变。'],
+        ['线圈内电流方向立刻反转','反转的是线圈端电压极性，电流最初仍沿原方向。']),
+      inject:'回放一次关断路径异常的图纸检查',
+      diagnose:ask('吸合正常，关断却没有可验证的回路，优先查哪里？',
+        ['续流二极管和回路是否开路','吸合时二极管反偏，不能仅凭吸合正常判定它完好。'],
+        ['一定是线圈没有电流','关断前的电流和储能都非零。']),
+      repair:ask('断电核对后，二极管哪种方向正确？',
+        ['A 接开关节点，K 接电源正端','正常吸合时截止，关断时才为电流提供通路。'],
+        ['A 接正端，K 接开关节点','这样吸合时会使二极管正向导通，禁止上电。']),
+      summary:'还有释放速度与驱动耐压要复核。不能凭这个简化估计代替关断波形实测。'
+    };
+  });
+
+  add('drive','drive-motor','电机转起来很省电，启动也一样吗？',[
+    values('winding','电机绕组电阻',[10,20],' Ω')
+  ], ({winding}) => {
+    const demand = 5000 / +winding;
+    const running = 1000 / +winding;
+    return {
+      goal:'比较电机转动与不转时的电流需求，按较大的工况检查外部驱动。',
+      guide:['独立 5 V 电机夹具。转动时的反电动势会抵消部分电源电压。给定转动时为 4 V，静止时为 0 V。',
+        '用 (供电电压 − 反电动势) / 绕组电阻估算稳态需求。启动初始电流受电感影响，不能把堵转估计当成零时刻电流。',
+        '只审查虚拟规格，不在实物上阻挡电机。示例驱动有独立电流限制和关断续流通路。'],
+      circuit:['5 V → 驱动桥 → 电机 → 驱动桥回路','控制器 → 使能与方向，驱动桥内部提供续流'],
+      points:[point('run','运转需求','同一绕组','4 V 反电动势下计算',running+' mA',running+' mA',running+' mA'),
+        point('stall','静止稳态需求','不计限流，纯计算','零反电动势下预算',demand+' mA',demand+' mA',demand+' mA'),
+        point('driver','候选驱动电流能力','题设允许时间内','规格对照','至少 ' + demand + ' mA','800 mA，满足本题','150 mA，低于静止需求')],
+      predict:ask('哪一个是静止时的稳态电流需求？',
+        [demand+' mA','静止时没有这 4 V 的反电动势。'],
+        [running+' mA','这是已经转动后的电流。']),
+      inject:'审查一块只能在轻载转动的驱动板',
+      diagnose:ask('驱动器标为 150 mA，为什么只测转动电流不够？',
+        ['静止需求超过 150 mA，原选型没有覆盖','实际可能限流或保护，不能保证启动转矩。'],
+        ['反电动势在静止时最大','本题静止时反电动势为零。']),
+      repair:ask('在本题的候选中如何改？',
+        ['恢复 800 mA 规格，保留限流和驱动桥续流路径','检查这两种工况。实际还要验证启动时长、堵转保护和散热。'],
+        ['把电机直接改接单片机引脚','控制脚不是电机供电支路，虚拟板拒绝。']),
+      summary:'额定值只是选型第一步。还要看负载、热条件、衰减模式和换向瞬态。'
+    };
+  });
+
+  add('drive','drive-isolation','信号隔离了，两侧的地还连着吗？',[
+    control('returnPath','夹具连接图',[['cable','连接线 A'],['power','连接线 B']])
+  ], ({returnPath}) => {
+    const cable = returnPath === 'cable';
+    const culprit = cable ? '调试线地线' : '共地供电模块';
+    return {
+      goal:'按功能隔离需求追踪信号和供电两条路径，找到绕过隔离器的连接。',
+      guide:['本低压练习要求控制地与电机地之间没有直流连接。信号通过隔离器传递，电机侧由独立隔离电源供电。',
+        '先区分两个地，再追踪线束、电源和调试口。两边电压各对本侧地定义。',
+        '只在离线图纸和断电模型中查网络。这项检查不能证明耐压、安全距离或人员防护合格。'],
+      circuit:['控制器（GND_A）→ 隔离器 → 驱动器（GND_B）','隔离供电输出只接 B 侧，调试口仅留在 A 侧'],
+      points:[point('return','GND_A 与 GND_B','两区域网络表','断电连通关系检查','无直流连接','无直流连接','两地相连'),
+        point('debug','调试线地','GND_A','断电原理图追踪','只接 A 侧','只接 A 侧',cable?'跨接 A、B 两侧':'只接 A 侧'),
+        point('power','供电模块输入地和输出地','模块接口图','断电原理图追踪','两侧隔离','两侧隔离',cable?'两侧隔离':'模块内部共地')],
+      predict:ask('有信号隔离器，能否直接判定两地已隔离？',
+        ['还要核对供电与所有外接线','任何跨接的直流回路都可能绕过隔离。'],
+        ['一定可以','隔离器只覆盖经过它的信号路径。']),
+      inject:'接入带外部附件的图纸',
+      diagnose:ask('哪条路径造成了直流跨接？',
+        [culprit,'沿记录追踪到了跨越两侧地的连接。'],
+        [cable?'共地供电模块':'调试线地线','对应路径的记录仍然合格，查另一条。']),
+      repair:ask('按本板的功能隔离目标如何改？',
+        [cable?'改回只接 A 侧的调试线':'恢复独立隔离供电模块','重新核查两地、附件与电源。'],
+        ['再并一条共地线','这会直接违反本题不允许直流连接的条件。']),
+      summary:'已完成低压网络检查。只有需求明确要求隔离时才按此拓扑设计，不把它套到共地夜灯上。'
+    };
+  });
+
+  // 3.7　只使用理想功能块、断电网络表与给定异常记录。不能由此推出安全等级。
+  const paper = '只读虚拟记录。不要在实物上制造反接、过流、过压或静电事件。';
+  const inputCircuit = ['J1.1 → F1 → VIN → Q1（防反接）→ 5V（TP1）','J1.2 → TP0','5V → U1 → 3V3（TP2），5V → 限流灯组'];
+  const inspectNet = (id,label,ref,range,normal,fault) =>
+    point(id,label,ref,'断电连接审查',range,normal,fault);
+  const replay = (id,label,reference,range,normal,fault) =>
+    point(id,label,reference,'题设事件回放，禁止实物复现',range,normal,fault);
+
+  add('review','review-reverse','反接时谁应该切断输入？',[
+    control('defect','装配记录',[['link','图纸 A'],['pins','图纸 B']])
+  ], ({defect}) => {
+    const link = defect === 'link';
+    return {
+      goal:'沿 J1 到 TP1 检查正向供电和反向隔断，分清 F1 与 Q1 的作用。',
+      guide:['保险元件 F1 关注电流，Q1 负责阻止反极性。这里只按给定的防反接功能块检查通路，忽略正常压降。',
+        '功能块要求输入 VIN 接指定输入端，输出接 5V 网，不能跨接。检查实际 MOS 管时还要看体二极管方向和栅极电路。',paper],
+      circuit:inputCircuit,
+      points:[inspectNet('map','Q1 网络与封装','功能块方向图','VIN → Q1 → 5V','输入输出匹配，无旁路',link?'VIN 和 5V 误接为同网':'封装输入输出脚对调'),
+        replay('forward','正常极性路径','J1.2','VIN 向 TP1 供电','导通，TP1 约 5 V',link?'绕过 Q1 仍能供电':'方向错误，停止验证'),
+        replay('reverse','反极性隔断','Q1 输入与输出','不能有反接直通路径','隔断',link?'旁路仍连通':'不能保证隔断')],
+      predict:ask('若输入极性颠倒，图上哪个功能块必须先阻止反向供电？',
+        ['Q1 防反接','本图由 Q1 负责方向判断。'],
+        ['只靠 F1 保险元件','反接未必产生可及时熔断的电流。']),
+      inject:'打开一份未通过反向路径检查的图纸',
+      diagnose:ask('比较网络与封装记录，问题在哪里？',
+        [link?'Q1 被同名网络旁路':'Q1 的输入与输出脚映射错误','先查有没有绕过保护器件的通路，再核对脚号。'],
+        ['仅仅是输入电源额定电流不够','电源额定值不会改变原理图的网络连接。']),
+      repair:ask('应怎样修改图纸？',
+        [link?'分开 VIN 与 5V，所有输入经过 Q1':'按本功能块的脚号恢复输入输出','重新检查两种极性的路径。'],
+        ['用导线替代 F1','这会失去过流保护，也不能修复反向隔断。']),
+      summary:'正常供电不代表保护方向正确。还需按具体器件的反向额定值与瞬态限制验证。'
+    };
+  });
+
+  add('review','review-current','电源额定、电流限制和保险有什么区别？',[lampControl],({lamp}) => {
+    const {peak,min} = demand(lamp,100);
+    const rating = min<=150 ? 150 : 200;
+    return {
+      goal:'先算正常导通预算，再独立核对过流保护。区分电源能提供多少与保护何时动作。',
+      guide:[mainBoard,'按本题峰值的 120% 选 100、150、200 mA 中能满足要求的最小电源。额定值不代表保护动作点。',
+        '独立夹具用电子保护开关替代 F1。模型在需求超过 160 mA 时切断，忽略延迟。它不代表实际保险丝的时间电流特性。',paper],
+      circuit:['J1 → 电子保护开关 → VIN → Q1 → TP1','对照故障为保护开关被导线跨接'],
+      points:[point('budget','正常峰值需求','J1','按两条支路求和','低于 160 mA',peak+' mA',peak+' mA'),
+        inspectNet('bypass','保护开关两端','装配图','没有并联导线','无旁路','存在跨接导线'),
+        replay('trip','异常需求 250 mA','虚拟保护动作记录','切断路径','切断，模型输出归零','旁路未断开，实际电流未知')],
+      predict:ask('正常峰值留 20% 余量，最小的合格电源是哪个？',
+        [rating + ' mA','最低需要 ' + number(min,'mA',1) + '。'],
+        [rating === 150?'200 mA':'150 mA',rating === 150?'这档也足够，但题目要最小的合格档。':'150 mA 大于峰值，却没留够本题的 20%。'],
+        ['100 mA','连常开控制电流也要计入峰值。']),
+      inject:'读取保护动作异常的样机记录',
+      diagnose:ask('哪项会使保护器件断开后负载仍存在供电通路？',
+        ['板上导线绕过保护开关','负载有一条不受保护控制的并行路径。'],
+        ['灯组峰值超过 160 mA','两种正常灯组的总峰值都低于这个动作点。']),
+      repair:ask('怎样让保护开关控制整条输入路径？',
+        ['移除跨接导线，恢复串联保护','先核正常预算，再核对异常路径。'],
+        ['只换更大额定电源','更大电源无法移除旁路。']),
+      summary:'基础板 F1 仍需按实际曲线、浪涌和导线承受能力选型。不能把夹具的 160 mA 当作保险丝规格。'
+    };
+  });
+
+  add('review','review-esd','保护器件装了，静电电流走哪条路？',[
+    control('port','外部信号脚',[['io','J2.SWDIO'],['clock','J2.SWCLK']])
+  ], ({port}) => {
+    const pin = port === 'io' ? 'SWDIO' : 'SWCLK';
+    const origin = 'J2.'+pin;
+    const late = port === 'io';
+    return {
+      goal:'审查接口静电放电（ESD）的分流路径，判断布局中漏掉哪一段。',
+      guide:['接口保护件应在脉冲进入敏感走线之前提供低电感分流路径。还要核对反向工作电压、钳位特性和信号电容。',
+        '本题给定连接器处的保护回流点 RET。只按虚拟布局追踪通路，不给出缺少器件曲线和寄生参数的钳位波形。',paper],
+      circuit:[origin+' → 接口分流点 → U2.'+pin,'分流点 → 低电容保护件 → RET（本板指定回流点）'],
+      points:[inspectNet('first',origin+' 走线顺序','连接器入口','先到分流点','分流点 → U2',late ? '先经过 U2，再绕到保护件' : '分流点 → U2'),
+        inspectNet('return','保护件回流','RET','短路径回 RET','直达 RET','绕经采样地才到 RET'),
+        replay('pulse','事件路径','连接器入口','优先在入口分流','在入口处分流','敏感区也在脉冲路径上，残余电压未知')],
+      predict:ask('应优先检查哪一段？',
+        ['信号从连接器到分流点，再到保护回流点','去程和回程共同决定分流回路。'],
+        ['只看原理图上有没有保护符号','同一张原理图也可能布出不同的回流路径。']),
+      inject:'打开另一份接口布局',
+      diagnose:ask('结合走线顺序与回流，哪里需要修改？',
+        [late ? '保护件位置过晚，回流还经过敏感区' : '入口处已经分流，回流却穿过采样区',late ? '脉冲先经过敏感引脚，分流回路也被拉长。' : '入口顺序正确仍要查回程。共用采样回流会把干扰带进敏感区。'],
+        [late ? '分流点已在入口，只剩下回程问题' : '保护器件已经远离连接器入口','重新按入口、分流点与 U2 三者的次序核对。'],
+        ['只需要修改软件上拉','上拉设置不会改变保护走线顺序。']),
+      repair:ask('按本板约定如何重排？',
+        ['靠近连接器先分流，再以短路径回 RET','按原连接器复核信号去向和返回路径。'],
+        ['改用入口储能电容替代信号保护件','储能电容并不提供这根高速信号所需的接口保护。']),
+      summary:'位置和回流检查通过。实际保护效果还要结合器件与合规测试验证。'
+    };
+  });
+
+  add('review','review-overvoltage','持续过压和短暂脉冲怎样分开处理？',[
+    values('vin','给定异常输入',[6,7],' V')
+  ],({vin}) => ({
+    goal:'对照正常输入和持续异常记录，区分限流、过压切断与瞬态抑制。',
+    guide:['独立夹具要求输入高于 5.5 V 时切断下游。输入电流需求仅 40 mA，始终低于本夹具的 160 mA 过流门限。',
+      '短暂静电与持续输入过高的持续时间和能量条件不同。未给额定功率时，不能假定瞬态保护件能持续承受过压。',paper],
+    circuit:['输入端 → 过压检测与串联开关 → 受保护输出','正常输入为 5.00 V，比较器阈值按 5.50 V 处理'],
+    points:[replay('in','异常输入记录','夹具地','本档 ' + vin + ' V',vin+' V',vin+' V'),
+      inspectNet('sense','过压检测脚','输入端','检测输入已接入','从输入端取样','误接低电平'),
+      replay('out','输出通路','保护开关两端','超过 5.50 V 后隔断','开关断开','错误保持导通，停用')],
+    predict:ask('给定 ' + vin + ' V、40 mA 需求，应由谁切断？',
+      ['过压检测','超过电压上限，即使电流较小也要处理。'],['只能等待过流','电流仍低于过流阈值。']),
+    inject:'查看一次漏动作的记录',
+    diagnose:ask('输入确实偏高，为什么开关没断开？',
+      ['检测脚没有看到实际输入','检测点误接低电平，不能反映端口电压。'],
+      ['输入电压没到 5.5 V','对照记录，两个异常档都超过了题设阈值。']),
+    repair:ask('如何恢复检测功能？',
+      ['恢复输入取样路径，复核阈值与开关方向','用相同的给定记录复验。'],
+      ['只把保险元件额定电流调大','这与检测端的电压没有对应关系。']),
+    summary:'审查记录已恢复。持续过压的保护边界由具体器件的允许电压、响应时间和能量能力决定。'
+  }));
+
+  add('review','review-off','断开后还有回路吗？',[
+    control('kind','审查对象',[['relay','继电器低端驱动'],['motor','单向电机低端驱动']])
+  ],({kind}) => {
+    const name = kind === 'relay' ? '继电器线圈' : '电机绕组';
+    return {
+      goal:'在两张独立低压图中找到关断瞬间的闭合路径，不把它与普通灯组混淆。',
+      guide:['本题只看单向低端开关。开关关闭时，感性负载中的电流最初仍沿原方向，需要能返回绕组上端的路径。',
+        '二极管 K 接供电侧，A 接低端开关的负载侧。题设不含反转电机的全桥模式。',paper],
+      circuit:['+5 V → '+name+' → DRAIN → 开关 → 地','关断回路为 DRAIN → 二极管 → +5 V → '+name+' → DRAIN'],
+      points:[inspectNet('load','负载类型','电路图','感性负载',name,name),
+        inspectNet('diode','续流二极管 A / K','DRAIN 与 +5 V','DRAIN / +5 V','DRAIN / +5 V','A 脚悬空 / +5 V'),
+        replay('path','关断回路','沿原线圈电流方向','闭合','经二极管返回','回路中断，尖峰数值未知')],
+      predict:ask('开关关断后，哪段还必须能通？',
+        ['开关节点经二极管回到绕组供电端','这样电流才能沿原方向继续流过绕组。'],
+        ['只看开关到地的通路','开关已经切断这条路。']),
+      inject:'检查一版关断通路缺失的图纸',
+      diagnose:ask('哪一处断开了？',
+        ['二极管 A 端没有接到开关节点','K 端仍在正端，但另一端悬空。'],
+        ['控制脚缺少上拉','这不能解释二极管的悬空节点。']),
+      repair:ask('怎样完成原图的关断回路？',
+        ['恢复 A 到 DRAIN 的网络','复查闭合路径，同时确认正常驱动时二极管反偏。'],
+        ['把 A 与 K 交换','方向反了，驱动时可能形成低阻通路。']),
+      summary:'同样是保护，电感关断与输入过压需要分开审查。'
+    };
+  });
+
+  add('review','review-pinout','符号接对了，封装脚号也对吗？',[
+    control('package','虚拟物料封装',[['a','Q2-A'],['b','Q2-B']])
+  ],({package:pkg}) => {
+    const a = pkg === 'a';
+    const topView = a ? ['G','S','D'] : ['S','G','D'];
+    const map = {G:'GATE',S:'GND',D:'SW'};
+    const describe = pads => pads.map((name,i) => (i+1)+'='+name).join('，');
+    const pin = describe(topView);
+    const pads = topView.map(key => map[key]);
+    const other = [pads[1],pads[0],pads[2]];
+    const expected = describe(pads), actual = describe(other);
+    const tracePad = (names,net) => topView[names.indexOf(net)];
+    return {
+      goal:'把原理图的功能脚、器件顶视图脚号和 PCB 焊盘网络逐一对齐。',
+      guide:['Q2 是本题的调光开关管。栅极 G 接 GATE，源极 S 接 GND，漏极 D 接 SW。',
+        '虚拟封装 Q2-' + pkg.toUpperCase() + ' 顶视图为 ' + pin + '。从定位点找 1 脚。换封装后必须查该物料的连接表。',
+        '这里的脚号只属于题设，不能套到实物。断电核对脚序，未通过时不能通电。'],
+      circuit:[...lampCircuit,'顶视图 · ' + pin],
+      points:[inspectNet('pads','封装焊盘网络','顶视图定位点',expected,expected,actual),
+        inspectNet('gate','TP6 到 Q2','按物料表核对 G 脚','G',tracePad(pads,'GATE'),tracePad(other,'GATE')),
+        inspectNet('drain','SW 到 Q2','按物料表核对 D 脚','D',tracePad(pads,'SW'),tracePad(other,'SW'))],
+      predict:ask('按顶视图，哪只焊盘应该接 TP6？',
+        [a?'1 脚':'2 脚','TP6 属于栅极网 GATE。'],
+        [a?'2 脚':'1 脚','这只脚在所选封装上对应源极。'],['3 脚','这是负载侧的漏极。']),
+      inject:'审查一次替代物料后的焊盘表',
+      diagnose:ask('符号正确，哪两个实际功能接反了？',
+        ['G 与 S','TP6 到了源极，SW 仍到漏极。'],
+        ['G 与 D','3 脚仍在 SW 网上。']),
+      repair:ask('怎样修改？',
+        ['按当前封装重新映射焊盘 1 与 2，核对定位点','保留功能网络，再查每只实际焊盘。'],
+        ['只改器件位号 Q2','位号不会改变焊盘归属。']),
+      summary:'脚序核对要落到焊盘。原理图中可见的连接正确，不能替代封装检查。'
+    };
+  });
+
+  // 两条有限规则，仅用于本题的符号类型。按网络分组，不用图上位置猜连通性。
+  function runErc(pins) {
+    const nets = new Map();
+    for (const [name, type, net] of pins) {
+      if (!nets.has(net)) nets.set(net, []);
+      nets.get(net).push({name, type});
+    }
+    const issues = [];
+    for (const [net, nodes] of nets) {
+      const inputs = nodes.filter(p => p.type === 'power-in');
+      if (inputs.length && !nodes.some(p => p.type === 'supply')) {
+        issues.push(net + ' · 电源输入未驱动（' + inputs.map(p => p.name).join('、') + '）');
+      }
+      const drivers = nodes.filter(p => p.type === 'push-pull');
+      if (drivers.length > 1) {
+        issues.push(net + ' · 推挽输出冲突（' + drivers.map(p => p.name).join('、') + '）');
+      }
+    }
+    return issues.length ? issues.join('，') : '0 条';
+  }
+
+  add('review','review-erc','规则检查通过，板子就一定能工作吗？',[
+    control('sheet','审图记录',[['open','图页甲'],['clash','图页乙']])
+  ], ({sheet}) => {
+    const open = sheet === 'open';
+    const pins = [
+      ['U1.OUT','supply','3V3'], ['U2.VDD','power-in','3V3'], ['U2.VREF','power-in','3V3'],
+      ['U2.TIM','push-pull','PWM'], ['R3.1','passive','PWM'], ['TEST_OUT','push-pull','TEST']
+    ];
+    const broken = pins.map(([name,type,net]) => {
+      if (open && name === 'U2.VREF') net = '3V3_';
+      if (!open && name === 'TEST_OUT') net = 'PWM';
+      return [name,type,net];
+    });
+    const sources = table => table.filter(([,type,net]) => net === 'PWM' && type === 'push-pull');
+    const count = table => sources(table).length + ' 个，' + sources(table).map(([name])=>name).join(' 与 ');
+    return {
+      goal:'读取一份简化电气规则检查（ERC）报告，把告警定位到实际引脚。',
+      guide:['本题只实现两条图纸规则。必连电源输入要有指定的电源来源，两个持续推挽输出不能直接共网。',
+        '推挽输出可以主动拉高或拉低。两个独立输出相反时会互相争用。不要把开漏总线或可控三态端口按同一规则误判。',
+        'ERC 依据的是符号、网络和设置。它不能自动保证阻值合适、方向正确或焊盘映射无误。'],
+      circuit:['U1.OUT → 3V3 → U2.VDD 与 U2.VREF','U2.TIM（唯一推挽输出）→ PWM → R3','调试器测试输出 TEST_OUT 应与 PWM 分开'],
+      points:[inspectNet('vref','U2.VREF','3V3 供电表','有 U1.OUT 来源','连到 3V3',open?'网名误写为 3V3_，无来源':'连到 3V3'),
+        inspectNet('pwm','PWM 网主动驱动数','引脚类型表','仅 U2.TIM',count(pins),count(broken)),
+        inspectNet('log','本题 ERC','只检查两条规则','无这两类告警',runErc(pins),runErc(broken))],
+      predict:ask('即使本题 ERC 为零条告警，还必须做什么？',
+        ['核对封装、数值、工作范围与异常路径','规则只覆盖已声明的检查。'],
+        ['可以直接认定板子通过实测','软件规则不能代替样板测量。']),
+      inject:'载入存在一条规则错误的网表',
+      diagnose:ask('告警指向哪一个根因？',
+        [open?'VREF 网名多了下划线':'TEST_OUT 和 PWM 误用同一个网络',open?'同一电源要按实际网名合并。':'两个推挽输出可能同时给出相反电平。'],
+        [open?'两个输出直接相连':'供电输入没有驱动',open?'PWM 上只有一个主动输出。':'VREF 的供电来源在表中可见。']),
+      repair:ask('先纠正哪一处？',
+        [open?'按供电要求将 U2.VREF 连接回 3V3':'分开测试输出和 PWM 网，再核对引脚类型','恢复连接后重新生成报告。'],
+        ['把错误标为忽略','忽略报告不会修复实际连接。']),
+      summary:'本页两项规则通过。请继续比较原理图、布局、物料和实物的差异。'
+    };
+  });
+
+  const capGuide = '入口 C1 储能，100 μF 标称、有效 80 μF。U1 输出 C2 标称 10 μF、有效 6 μF，满足题设至少 4.7 μF 的稳定条件。C3 为 U2 脚边 100 nF 去耦。';
+  const projectDiagram = [
+    ...inputCircuit, 'TP1 → U1.EN，TP2 → U2.VDD、VREF 与 J2.VTref',
+    '3V3 → 光敏电阻 → S（TP3、U2.ADC）→ R1 10 kΩ → TP0',
+    '3V3 → R2 10 kΩ → NRST（TP4、U2.NRST、J2.NRST）',
+    ...lampCircuit, 'J2.SWDIO ↔ U2.SWDIO，J2.SWCLK → U2.SWCLK',
+    'TP0 ← J1.2、U1.GND、U2.VSS、J2.GND',
+    'C1 跨接 TP1 与 TP0，C2 和 C3 分别在稳压器与 U2 就近跨接 3V3 与地'
+  ];
+  add('review','review-board','整板审查 · 天暗仍不亮，从哪里查？',[
+    lampControl,dutyControl,control('case','匿名故障板',[['a','样板 A'],['b','样板 B'],['c','样板 C'],['d','样板 D']])
+  ], ({lamp,duty,case:board}) => {
+    const {peak, avg, min} = demand(lamp,duty);
+    const dip = +lamp / 1000 * (100 / 80 + 0.2);
+    const rating = min > 150 ? 200 : 150;
+    const faults = {
+      a:['TP4 持续被拉低','供电和采样电压正常，TP4 使控制器停在复位，采样结果也停用。','断电排除 NRST 到地的短接'],
+      b:['TP5 与 TP6 间开路','TP5 有输出而 TP6 被 R4 拉低。断电检查确认 R3 开路。','断电恢复 R3 100 Ω 及两端焊点'],
+      c:['采样路径给出了错误的亮环境信号','实际天暗，TP3 却为 2.20 V。固定暗态光敏电阻为 20 kΩ，检查发现上下臂装反。','把光敏电阻恢复到上臂，R1 恢复到下臂'],
+      d:['负载支路断开','控制信号已到达栅极。断电核对发现 L1 连接器脱落。','断电恢复 L1 插接并复核限流规格']
+    };
+    const [cause,proof,fix] = faults[board];
+    const reset = board === 'a', swapped = board === 'c';
+    const pin = reset || swapped ? 0 : duty;
+    const gate = board === 'b' ? 0 : pin;
+    const incorrect = (type) => Object.entries(faults).filter(([k]) => k !== board).map(([k, r]) =>
+      [r[type], ({a:'先看 TP4 是否为零。',b:'查 TP5 正常而 TP6 异常的证据。',c:'找出感光电压有没有偏离暗态。',d:'排除控制和栅极问题后，才能把范围缩小到负载。'})[k]]);
+    return {
+      goal:'按需求选择电源，逐网检查一块有单一故障的夜灯。修复后用相同的灯组和占空比复测。',
+      guide:[mainBoard,capGuide,
+        '按 3.2 入口阶跃条件，C1 独立供给增量电流 100 μs，等效串联电阻 0.20 Ω。此档跌落估计 ' + number(dip,'V',3) + '，不超出 0.30 V。下方 TP1 记录静态电压。',
+        '已在断电状态核对外观、极性与电源地之间无直接短接。以下只查看给定低压仿真记录。先找 TP0，再看供电、采样、复位、控制、栅极和负载。',
+        '保持暗态超过 5 s，光敏电阻固定 20 kΩ，门限为 1.65 V。按 3.1 的要求留 20% 峰值余量。四块板各有一个故障，只在本题给定候选中判断。',
+        '设计台里调光管标为 Q2。采样臂装反和 L1 插接故障是额外练习。按固定控制支路预算，忽略故障附加电流。'],
+      circuit:projectDiagram,
+      points:[dc('tp1','TP1 · 输入','5.00 V','5.00 V'),dc('tp2','TP2 · 控制电源','3.30 V','3.30 V'),
+        dc('tp3','TP3 · 暗态分压','1.10 V','1.10 V',swapped?'2.20 V':'1.10 V'),
+        dc('tp4','TP4 · 复位','3.30 V','3.30 V',reset?'0.00 V':'3.30 V'),
+        point('adc','U2.ADC 采样码','VREF 对 VSS','虚拟转换记录','1365 码','1365 码',reset?'停用':swapped?'2730 码':'1365 码'),
+        pwmRecord('tp5','TP5 · 控制输出',duty,pin),pwmRecord('tp6','TP6 · 栅极',duty,gate),
+        currentRecord(avg,21)],
+      predict:ask('在 5 V 的三个候选中，哪个是留足余量的最小额定值？',
+        [rating + ' mA','峰值 ' + peak + ' mA，最低 ' + number(min,'mA',1) + '，正常平均 ' + avg + ' mA。'],
+        ['100 mA','不要按平均值选电源。控制器与灯组导通时需要同时取电。'],
+        [rating===150?'200 mA':'150 mA',rating===150?'也能工作，但还可降低一档。':'峰值乘 1.2 后已经超过这档。']),
+      inject:'切换到天暗不亮的样板 ' + board.toUpperCase(),
+      diagnose:ask('四块板的电流都可能只剩 21 mA。哪些测点能把本板的故障范围缩小？',
+        [cause,proof],...incorrect(0)),
+      repair:ask('根据刚刚的证据，断电后修哪一处？',
+        [fix,'按同一份暗态条件逐项复测，不能只看灯亮。'],...incorrect(2)),
+      summary:'故障前后已对照。请在设计台手动同步 ' + lamp + ' mA、' + duty + '%、1.65 V 门限和 ' + rating +
+        ' mA 电源，再核对刚转亮、亮后 4 s、5 s 的状态。向同伴解释哪条记录排除了另三个原因。'
     };
   });
 
