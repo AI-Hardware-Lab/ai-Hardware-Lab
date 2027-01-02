@@ -40,7 +40,7 @@ test('六章目录：第一、二章与 3.1、3.2 可试学，22 节仍规划中
   const external = [...new Set(hrefs.filter(h => !h.startsWith('#') && h !== gateway))].sort();
   const chapterLinks = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
   const capacitor = '../teaching/capacitor.html';
-  assert.deepEqual(external, [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', capacitor, '../teaching/first-light/index.html']);
+  assert.deepEqual(external, [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../chapter3/system/index.html', '../index.html#loop', '../index.html#night', capacitor, '../teaching/first-light/index.html']);
   assert.equal(hrefs.filter(h => h === capacitor).length, 2);
   assert.match(html, /data-lesson="1\.2"(?:(?!<\/li>)[\s\S])*href="\.\.\/teaching\/capacitor\.html"/);
   for (const [i, href] of chapterLinks.entries()) {

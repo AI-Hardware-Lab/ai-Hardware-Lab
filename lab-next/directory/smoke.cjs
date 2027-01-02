@@ -267,7 +267,7 @@ const STRUCTURE = `(() => {
       assert.deepEqual(info.tryTargetCounts, { loop: 2, capacitor: 2, night: 2 });
       assert.deepEqual(info.projectEntries, ['../projects/navigation/index.html']);
       const chapter = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
-      assert.deepEqual(info.nonHashAnchors, [...chapter, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html', '../teaching/first-light/index.html']);
+      assert.deepEqual(info.nonHashAnchors, [...chapter, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../chapter3/system/index.html', '../index.html#loop', '../index.html#night', '../projects/navigation/index.html', '../teaching/capacitor.html', '../teaching/first-light/index.html']);
       assert.equal(info.hasScriptSrc, 0);
       assert.equal(info.hasExternalStyles, 0);
       assert.equal(info.mediaSrcs, 0);

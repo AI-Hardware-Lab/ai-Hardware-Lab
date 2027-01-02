@@ -210,7 +210,7 @@ async function structureScenario(url) {
       assert.equal(info.anchors.filter(h => h === gateway).length, 1);
       const chapterLinks = Array.from({length: 8}, (_,i) => '../chapter1/index.html#' + (i+1));
       const capacitor = '../teaching/capacitor.html';
-      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../index.html#loop', '../index.html#night', capacitor, '../teaching/first-light/index.html']);
+      assert.deepEqual(info.nonHashAnchors.filter(h => h !== gateway), [...chapterLinks, '../chapter2/index.html#check', '../chapter2/index.html#divider', '../chapter2/index.html#drive', '../chapter2/index.html#exam', '../chapter2/index.html#filter', '../chapter2/index.html#light', '../chapter2/index.html#pulls', '../chapter2/index.html#reading', '../chapter3/power/index.html', '../chapter3/requirements/index.html', '../chapter3/system/index.html', '../index.html#loop', '../index.html#night', capacitor, '../teaching/first-light/index.html']);
       assert.deepEqual(info.lessons.find(l => l.id === '1.2').links, [capacitor, chapterLinks[1]]);
       assert.equal(info.anchors.filter(h => h === capacitor).length, 2);
       const l11 = info.lessons.find(l => l.id === '1.1');
