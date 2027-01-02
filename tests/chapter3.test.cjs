@@ -47,18 +47,21 @@ test('3.1 选型与接口方向，四条路径只接受对应的电源或信号�
     assert.equal(model.check('avg',n,m),false,n);
   }
 });
-test('3.1 自包含离线页面，唯一外跳为课程目录，未使用旧存档',()=>{
+test('3.1 自包含离线页面，仅跳转至课程目录和 3.2，未使用旧存档',()=>{
   assert.doesNotMatch(page,/\b(?:fetch|localStorage|sessionStorage|indexedDB|XMLHttpRequest)\b|\bsrc=|<link\b/);
-  assert.deepEqual([...page.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['../../directory/index.html#ch3']);
+  assert.deepEqual([...page.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),['../../directory/index.html#ch3','../power/index.html']);
   for(const m of page.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(m[1]);
   const ids=[...page.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
 });
 
-test('3.1 单页仅移除上级目录链接，保留实验逻辑',()=>{
+test('3.1 单页仅移除目录和下一节链接，保留实验逻辑',()=>{
   const pack=require('../lab-next/chapter3/requirements/pack.cjs');
   const result=pack();
   assert.equal(pack(),result);
-  assert.equal(result.slice(result.indexOf('<main>')),page.slice(page.indexOf('<main>')));
+  assert.equal(result.slice(result.indexOf('<main>')),page.slice(page.indexOf('<main>')).replace(
+    '<a href="../power/index.html">下一节 · 3.2 供电和稳压 →</a>', '下一节将核对稳压方案与电容选型。'));
   assert.doesNotMatch(result,/<[a-z][^>]*\s(?:href|src)\s*=/i);
 });
+
+require('../lab-next/chapter3/power/power.test.cjs');

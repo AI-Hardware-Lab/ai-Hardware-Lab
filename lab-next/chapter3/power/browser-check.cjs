@@ -17,19 +17,36 @@ async function exercise(browser,width,height,touch){
     await page.goto(url);
     const el=q=>page.locator(q);
     const text=q=>el(q).innerText();
-    const hit=async q=>{
+    const hit=async (q,key='Enter',direction='Tab')=>{
       if(touch)return el(q).tap();
       // 用真实 Tab 顺序找到按钮，避免强行 focus 掩盖键盘不可达。
       for(let i=0;i<40;i++){
         if(await el(q).evaluate(b=>document.activeElement===b)){
-          await page.keyboard.press('Enter');return;
+          await page.keyboard.press(key);return;
         }
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(direction);
       }
       assert.fail('键盘不可达 '+q);
     };
-    const pick=(key,v)=>hit('[data-'+key+'="'+v+'"]');
+    const choice=(key,v)=>'[data-'+key+'="'+v+'"]';
+    const pick=(key,v,activation,direction)=>hit(choice(key,v),activation,direction);
     const note=async re=>assert.match(await text('#note'),re);
+    const inView=async q=>{
+      const {top,bottom,min,max}=await el(q).evaluate(e=>{
+        const {top,bottom}=e.getBoundingClientRect();
+        const min=visualViewport.offsetTop;
+        return {top,bottom,min,max:min+visualViewport.height};
+      });
+      assert.ok(top>=min-1&&bottom<=max+1,`${q}: ${top}–${bottom} outside ${min}–${max}`);
+    };
+    const focusOn=async q=>assert.ok(await el(q).evaluate(e=>document.activeElement===e),'焦点未留在 '+q);
+    const feedback=async (key,v,ready=false)=>{
+      const q=choice(key,v);
+      if(!touch)await focusOn(q);
+      await inView(q);
+      await inView('#note');
+      if(ready)await inView('#next');
+    };
     const progress=async n=>{
       assert.equal(await text('#progress'),'已完成 '+n+' / 4');
       assert.equal(await el('html').getAttribute('data-complete'),n===4?'true':null);
@@ -49,16 +66,17 @@ async function exercise(browser,width,height,touch){
     const blocked=async()=>assert.ok(await el('#next').isHidden());
     await layout();await progress(0);
     assert.equal(await el('#steps button:disabled').count(),3);
-    await pick('out',21);await note(/自耗/);await blocked();
-    await pick('out',20);await pick('pair','omit');await note(/少了/);
+    await pick('out',21,'Space');await note(/自耗/);await blocked();await feedback('out',21);
+    await pick('out',20);await pick('pair','omit');await note(/少了/);await feedback('pair','omit');
     await pick('pair','both');await pick('supply',100);await blocked();
-    await pick('supply',150);await note(/101 mA，平均 61 mA.*121.2 mA/);await progress(1);
-    await next();await layout();
+    await pick('supply',150);await note(/101 mA，平均 61 mA.*121.2 mA/);await progress(1);await feedback('supply',150,true);
+    await next();await focusOn('#heading');await inView('#heading');await layout();
     assert.match(await text('table'),/39 mW\s+9 mW/);
     assert.match(await text('table'),/101 mA\s+95 mA/);
-    await pick('quiet','Buck');await note(/26 mV/);
-    await pick('quiet','LDO');await pick('efficient','LDO');await note(/效率/);await blocked();
-    await pick('efficient','Buck');await progress(2);await next();await layout();
+    await pick('quiet','Buck');await note(/26 mV/);await feedback('quiet','Buck');
+    await pick('quiet','LDO','Space','Shift+Tab');await pick('efficient','LDO');await note(/效率/);await blocked();
+    await feedback('efficient','LDO');
+    await pick('efficient','Buck');await progress(2);await feedback('efficient','Buck',true);await next();await layout();
     await pick('cap0','bank');await note(/预算/);
     await pick('cap0','small');await note(/上限/);
     await pick('cap0','bulk');await note(/0.116 V/);
@@ -93,8 +111,8 @@ async function exercise(browser,width,height,touch){
     assert.equal(await el('#controls [aria-pressed="true"]').count(),0);
     await hit('#steps button:first-child');await pick('pair','lamp');await progress(0);
     await pick('pair','both');await progress(1);
-    await pick('lamp',120);await progress(0);
-    await pick('duty',100);await layout();
+    await pick('lamp',120);await progress(0);await feedback('lamp',120);
+    await pick('duty',100);await feedback('duty',100);await layout();
     await pick('out',20);await pick('pair','both');await pick('supply',150);await blocked();
     await pick('supply',200);await note(/141 mA，平均 141 mA.*169.2 mA/);
     await next();await pick('quiet','LDO');await pick('efficient','Buck');await next();

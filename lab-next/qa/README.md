@@ -64,7 +64,7 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 
 `directory-ui.cjs` 按目录原型的现有结构与行为编写（若目录改版，只更新断言与本节）：
 
-- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。第二章 2.1 至 2.6 均有实验，保留 2.6 原试学与工作台，另有两节联练和作品验收。3.1 提供[夜灯需求拆解](../chapter3/requirements/index.html)与电流预算实验。其余 23 节为 `lesson--planned`。
+- 目录共 37 节。1.1 和 2.6 保留首屏卡片与小节行，1.2 由首屏说明和小节行进入 `../teaching/capacitor.html`。第一章七节另有对照实验，章节标题下提供验收入口。第二章 2.1 至 2.6 均有实验，保留 2.6 原试学与工作台，另有两节联练和作品验收。3.1 提供[夜灯需求拆解](../chapter3/requirements/index.html)与电流预算实验。3.2 提供[供电和稳压](../chapter3/power/index.html)实验。[零基础入门篇](../teaching/first-light/index.html)的十节独立计数。其余 22 节为 `lesson--planned`。
 - 电容实验核对 100 ms 两种容量的读数、299/300 ms 断开及 499/500 ms 放电边界、暂停、重置、夜灯有效容量选型与两条返回路径。
 - 工程库入口独立于 37 个小节。第六章章末 `#go-projects` 单独指向 `../projects/navigation/index.html`。用键盘进入过渡页，检查回到 `#ch6` 和进入工程库 `#lab`、`#map`、`#c2`、`#d1` 的实际落点。联调时设置环境变量 `PULSE_NAV_INTEGRATED=1`，同时运行 `node --test lab-next/projects/navigation/navigation.test.cjs`。
 - 通信：`#comm-topics .topic` 三个专题（3.5 A UART、I²C、SPI / 3.5 B RS-485 / 3.5 C CAN），各含 `4.5 布线练习`、`5.5 排故练习` 且均为规划中；`[data-lesson="4.5"] .lesson-flag` 含 RS-485/CAN 通信布线练习，`[data-lesson="5.5"] .lesson-flag` 含 RS-485/CAN 通信排故练习。
@@ -77,6 +77,12 @@ NODE_PATH=<playwright node_modules 路径> node lab-next/qa/directory-ui.cjs
 - 导航：`#aLoop` / `#aNight`（`#loop` / `#night` 哈希路由）、`#other`、`#reset`（重做本节）。
 - 1.1 从 `#intro` 通过 `#beginLoop` 进入 `#loopTools`，操作 `#cut`（抽掉回线）→ `#wrong`（A 回正端，灯仍灭、电流 0.00 mA、有反馈）与 `#correct`（B 回负端，可直接改接亮灯）；`#rotate`（左右镜像）；`#flat` / `#drop`（测点）与 `#swap`（对调表笔）；读数 `#meter`（电源 / 预置电流探头 / 电压表）、`#lamp`、`#loopNote`、`#next`（四种测点×方向组合全部观察后出现）。
 - 2.6：`#light`（range `1000–2200`，步长 1 mV）、`#reading`、`#meter`（上臂光敏电阻 / 采样点对地 / 输出状态）、`#ldr`、`#lamp`、`#tracks`、`#middle`（调到 1.60 V 并记录）、`#bright` / `#dark`（出发点）、`#offBoot` / `#onBoot`（初始灭/亮对照）、`#nightNote`；越过另一门限后 `#middle` 禁用。
+
+## 入门篇与第三章联验
+
+在仓库根目录运行 `node lab-next/qa/first-light-ui.cjs`，或在末尾追加新课联调版 HTML 的路径。使用离线 Edge 和 Playwright，分别检查 1366、390、320 像素宽度。从目录进入 0.2、小灯仪表和 0.10 修复流程。核对电流孔误接保护、断电隔离、对调表笔、1.1 与 S1 通断、13 个分层入口，以及 3.1、3.2、目录之间的跳转和答错提示可见性。
+
+完整静态检查用 `node tests/run.cjs`。原有十节教学流程与第三章两节的专项浏览器检查仍各自运行 `node lab-next/teaching/first-light/browser-check.cjs`、`node lab-next/chapter3/requirements/browser-check.cjs`、`node lab-next/chapter3/power/browser-check.cjs`。
 
 ## 结果口径
 
