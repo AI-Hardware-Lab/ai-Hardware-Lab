@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第三章 · 夜灯设计台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;padding:clamp(12px,3vw,34px);background:#eef4f2;color:#173b40;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+nav,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav{justify-content:space-between}a{color:#04695d}
+header,section{border-radius:18px;padding:clamp(15px,3vw,28px);margin-top:16px}
+header{background:#103e46;color:#efffff}header small{color:#a5e8d6;letter-spacing:.09em}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:20px}
+section{background:white;border:1px solid #d3e3de}
+button,select{max-width:100%;font:inherit;color:inherit;background:white;border:1px solid #9cbab8;border-radius:9px;padding:9px;cursor:pointer}
+button{color:#075952;font-weight:600}button[aria-pressed=true],.primary{background:#006957;color:white}
+:focus-visible{outline:3px solid #dc8321;outline-offset:2px}
+label{display:grid;gap:5px;flex:1 1 130px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.grid div,output{display:block;background:#edf6f3;padding:12px;border-radius:10px}
+strong{display:block;font-size:22px;color:#056355}
+output{margin:12px 0;border-left:4px solid #208670}
+#diagram{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:8px}
+svg{width:100%;display:block;background:#f2f7f6;border-radius:8px}
+li{margin:5px 0}ul{padding-left:22px}
+small{color:#4d6869}
+@media print{body{padding:0}section,svg{break-inside:avoid}}
+</style>
+<nav><a href="../../directory/index.html#ch3">← 第三章目录</a><a href="../requirements/index.html">3.1 需求</a><a href="../power/index.html">3.2 供电</a></nav>
+<header><small>第三章　/　阶段作品　·　教学仿真</small>
+<h1>延时调光夜灯设计台</h1>
+<p>把 3.1 的负载与占空比填在这里。沿用 3.2 的 5 V 输入和 3.3 V 线性稳压方案。通信扩展单独测试，不计入基础板。</p>
+当前记录只保留到刷新。离开前请导出，读数未做实板验证。</header>
+<main>
+<section><h2>01　设定夜灯</h2>
+<div class="row" id="config">
+<label>灯组导通电流<select id="lamp"><option>80 mA</option><option>120 mA</option></select></label>
+<label>亮度占空比<select id="duty"><option>25%</option><option selected>50%</option><option>75%</option><option>100%</option></select></label>
+<label>转亮门限<select id="threshold"><option>1.40 V</option><option selected>1.65 V</option><option>1.90 V</option></select></label>
+<label>5 V 电源额定值<select id="rating"><option>100 mA</option><option selected>150 mA</option><option>200 mA</option></select></label>
+</div>
+<p id="budget"></p><div class="grid" id="meters"></div>
+</section>
+<section><h2>02　检查信号与回路</h2>
+<p>先在正常接线下记录天暗、刚转亮、4 秒与 5 秒，再断开一路信号，测量、修复并在相同条件下复测。</p>
+<div id="scenes" class="row"></div>
+<div class="row"><label>虚拟接线<select id="fault"><option value="ok">正常接线</option><option value="reset">复位脚短接到地</option><option value="gate">栅极串联电阻开路</option></select></label>
+<button id="read" class="primary">记录测量</button><button id="clear">清除记录</button></div>
+<output id="feedback" aria-live="polite"></output><div id="log"></div>
+</section>
+<section><h2>03　核对夜灯原理图</h2>
+<p>同名网络相连。沿 5V 追到灯组，再从 ADC 追到 PWM。这里用 Q1 表示 3.2 的防反接管，3.1 的调光管改标 Q2。</p>
+<div id="diagram"></div>
+<div id="caps" class="row"></div><output id="helper" aria-live="polite"></output>
+<div id="details"></div></section>
+<section><h2>04　导出作品</h2><p id="status"></p>
+<button class="primary" id="save">导出离线作品</button>
+<p><small>含原理图、网络连接、选型、测试点和本次读数。未完成检查时导出为草稿。仅覆盖本设计台，不计作整章成绩。</small></p></section>
+</main>
+<script id="model">
+'use strict';
+const NightLab=(()=>{
+  function budget({lamp,duty,rating}){
+    const peak=lamp+21, minimum=peak*1.2;
+    return {peak,avg:21+lamp*duty/100,minimum:minimum.toFixed(1),ok:rating>=minimum};
+  }
+  function probe({lamp,duty,threshold},time,fault){
+    const reset=fault==='reset';
+    const sense=time<0?1.10:time>=10?threshold+(time-11)*.05:2.20;
+    // Each scenario starts in the dark. Threshold sweeps hold the new level for 5 s.
+    const pwm=!reset&&(sense<threshold||time<5)?duty:0;
+    const gate=fault==='gate'?0:pwm;
+    return {sense:sense.toFixed(2),adc:reset?null:Math.round(sense/3.3*4095),
+      nrst:reset?0:3.3,pwm,gate,current:21+lamp*gate/100};
+  }
+  function session(){
+    const normal=new Map();
+    let pending=null,repair=null;
+    function record(config,time,fault){
+      const row={time,fault,...probe(config,time,fault)};
+      if(fault!=='ok'){
+        if(time!==-1)return '请在天暗时排故。这时应有驱动，能区分栅极断路和正常熄灯。';
+        pending=row;
+        repair=null;
+        return row.nrst===0?'复位脚为低，控制器停在复位。恢复正常接线后在天暗复测。':'PWM 有输出，栅极却为低。检查串联电阻，恢复接线后在天暗复测。';
+      }
+      normal.set(time,row);
+      if(pending&&pending.time===time){
+        repair=[pending,row];
+        pending=null;
+        return '复测完成，栅极驱动与输入电流已恢复。';
+      }
+      return pending?'已记录。请回到天暗复测故障点。':'已更新该工况的记录。';
+    }
+    function report(config,fault){
+      const missing=[];
+      if(!budget(config).ok)missing.push('提高电源额定值');
+      if(fault!=='ok')missing.push('恢复正常接线');
+      if(![-1,0,4,5].every(t=>normal.has(t)))missing.push('补齐四个延时工况');
+      if(!repair)missing.push('完成一次故障测量和同条件复测');
+      return {missing,rows:[...normal.values(),...(repair||pending&&[pending]||[])]};
+    }
+    return {record,report};
+  }
+  return {budget,probe,session};
+})();
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const scenes=new Map([[-1,'天暗'],[0,'刚转亮'],[4,'亮后 4 s'],[5,'亮后 5 s'],[10,'门限下 50 mV'],[11,'门限处'],[12,'门限上 50 mV']]);
+let time=-1,book=NightLab.session();
+const config=()=>Object.fromEntries(['lamp','duty','threshold','rating'].map(k=>[k,parseFloat($(k).value)]));
+const caps=[
+ ['C1','5V','100 μF','入口储能，正极接保护后的 5V。有效 80 μF、ESR 0.20 Ω。换成有效 11 μF 时跌落超出 0.30 V，在 TP1 看负载阶跃。'],
+ ['C2','3V3','10 μF','U1 输出稳定。有效 6 μF、ESR 0.02 Ω，换成有效 3 μF 会低于本题 4.7 μF 下限，在 TP2 查纹波。'],
+ ['C3','3V3','100 nF','贴近 U2 供电脚，缩短瞬态电流回路。移到入口会增大路径电感，在 U2 的 VDD 对 VSS 测。']
+];
+const nets=[
+ ['J1.1','F1','VIN'],['VIN','Q1 防反接','5V'],['5V','U1 IN → OUT','3V3'],
+ ['3V3','光敏电阻','S'],['S','R1 10 kΩ','GND'],
+ ['3V3','R2 10 kΩ','NRST'],['PWM','R3 100 Ω','GATE'],['GATE','R4 100 kΩ','GND'],
+ ['5V','L1 限流灯组','SW'],['SW','Q2 D → S','GND'],
+ ...caps.map(([id,net,value])=>[net,id+' '+value,'GND'])
+];
+const pins=['GND · J1.2 / U1.GND / U2.VSS / TP0 / J2.GND','5V · U1.EN / TP1','3V3 · U2.VDD / U2.VREF / TP2 / J2.VTref','S · U2.ADC / TP3','NRST · U2.NRST / J2.NRST / TP4','PWM · U2.TIM / TP5','GATE · Q2.G / TP6','U2.SWDIO ↔ J2.SWDIO · U2.SWCLK ← J2.SWCLK'];
+const list=items=>'<ul>'+items.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
+$('diagram').innerHTML=nets.map(([a,b,c])=>`<svg viewBox="0 0 350 54" role="img" aria-label="${a} 经 ${b} 接 ${c}">
+<path d="M64 27H286" stroke="#117367" stroke-width="2"/>
+<rect x="97" y="6" width="156" height="42" rx="6" fill="white" stroke="#569c93"/>
+<g text-anchor="middle" fill="#11474c" font-size="16"><text x="34" y="33">${a}</text><text x="175" y="33">${b}</text><text x="316" y="33">${c}</text></g></svg>`).join('');
+for(const [id,net,value,note] of caps){
+  const b=document.createElement('button');
+  b.textContent='查 '+id;
+  b.onclick=()=>$('helper').textContent=id+' · '+net+' 与 GND · '+value+'。'+note+' 实际选型还需型号、温度和偏压曲线。';
+  $('caps').append(b);
+}
+$('caps').firstChild.click();
+for(const [t,name] of scenes){
+  const b=document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>{time=t;render(t>=10?'从天暗切到指定电压并保持 5 秒，等于门限算亮。':'已切换工况，按记录测量保存读数。')};
+  $('scenes').append(b);
+}
+function reading(r){
+  return 'S '+r.sense+' V，ADC '+(r.adc??'停用')+'，NRST '+r.nrst+' V，PWM '+r.pwm+'%，栅极 '+r.gate+'%，J1 平均 '+r.current+' mA';
+}
+function render(message){
+  const c=config(),fault=$('fault').value,m=NightLab.budget(c),r=NightLab.probe(c,time,fault);
+  const {rows,missing}=book.report(c,fault);
+  Array.from($('scenes').children).forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===scenes.get(time))));
+  $('budget').textContent='正常点亮 · J1 峰值 '+m.peak+' mA，平均 '+m.avg+' mA。峰值留 20% 后至少 '+m.minimum+' mA。'+(m.ok?'额定值合格。':'当前电源不足，以下仅给出需求值。');
+  $('meters').innerHTML=[['TP3 · 感光',r.sense+' V'],['12 位 ADC',r.adc??'停用'],['TP4 · 复位',r.nrst+' V'],['TP5 · 控制',r.pwm+'%'],['TP6 · 栅极',r.gate+'%'],['J1 · 平均',r.current+' mA']].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
+  $('feedback').textContent=scenes.get(time)+' · '+message;
+  $('log').innerHTML=rows.length?list(rows.map((v,i)=>(v.fault!=='ok'?'故障 · '+(v.fault==='reset'?'复位短地':'栅极断路'):rows[i-1]?.fault&&rows[i-1].fault!=='ok'?'复测':'正常')+' · '+scenes.get(v.time)+' · '+reading(v))):'暂无记录';
+  $('details').innerHTML='<h3>网络与引脚</h3>'+list(pins)+'<h3>选型与正常范围</h3>'+list([
+    '固定门限可用比较器，延时需额外定时电路。U2 用内部时钟、默认从应用区启动，ADC 和定时器可调门限和亮度，代价是固件与下载接口。',
+    'U1 输出 20 mA，自耗 1 mA。Q2 用 3.3 V 栅压下有导通规格的 N 沟道管，持续电流需覆盖 '+c.lamp+' mA。R4 在复位期间下拉。',
+    ...caps.map(([id,net,value,note])=>id+' '+value+' · '+note),
+    '参考 TP0。理想静态 TP1 为 5 V，入口阶跃跌落 ≤ 0.30 V。TP2 与释放后的 TP4 为 3.3 V。',
+    'TP3 暗 1.10 V、亮 2.20 V。ADC 按输入除以 3.3 V 再乘 4095 取整。TP5 和 TP6 为 0～3.3 V，达到门限满 5 s 后占空比归零。',
+    '合成模型忽略保护压降和故障附加电流。断电核对极性、封装、脚序和电源对地短路。此图用于教学，未定具体料号及保护额定值。'
+  ]);
+  $('status').textContent=missing.length?'草稿 · '+missing.join('、'):'设计台检查完成 · 正常读数和排故复测已齐';
+}
+function reset(){
+  book=NightLab.session();
+  render('已清除旧记录，请重新测量。');
+}
+$('config').onchange=reset;
+$('clear').onclick=reset;
+$('fault').onchange=()=>render('接线已切换，请记录当前读数。');
+$('read').onclick=()=>render(book.record(config(),time,$('fault').value));
+$('save').onclick=()=>{
+  const c=config();
+  const body=['budget','status','diagram','details','log'].map(id=>$(id).outerHTML).join('');
+  const doc='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>夜灯作品</title>'+document.querySelector('style').outerHTML+
+    '<h1>延时调光夜灯 · 教学仿真</h1><p>基础板 · 正常设计图 · 未实测</p><p>灯组 '+c.lamp+' mA · 占空比 '+c.duty+'% · 门限 '+c.threshold.toFixed(2)+' V · 电源 5 V / '+c.rating+' mA</p><p>导出时虚拟接线 · '+$('fault').selectedOptions[0].textContent+'</p>'+body+'</html>';
+  const url=URL.createObjectURL(new Blob([doc],{type:'text/html;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='PulseLab-第三章-'+($('status').textContent.startsWith('草稿')?'草稿':'夜灯作品')+'.html';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+render('从天暗开始记录。');
+</script>
+</html>
